@@ -3,6 +3,7 @@ package io.github.teamcreating.mtrmap.integration.journeymap;
 import io.github.teamcreating.mtrmap.MTRDataSummary;
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
+import io.github.teamcreating.mtrmap.extension.MtrNameFormat;
 import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
 import io.github.teamcreating.mtrmap.mapdata.MapLandmark;
 import journeymap.api.v2.common.Context;
@@ -141,12 +142,12 @@ final class JourneyMapLandmarkManager {
             icon.setDisplayHeight(size);
             icon.centerAnchors();
 
-            final StringBuilder title = new StringBuilder(landmark.name());
+            final StringBuilder title = new StringBuilder(MtrNameFormat.format(landmark.name()));
             if (landmark.type() == MapLandmark.Type.PLATFORM) {
-                title.append("\n").append(net.minecraft.network.chat.Component.translatable("mtrmap.ui.platform_label",landmark.symbol()).getString());
+                title.append("\n").append(net.minecraft.network.chat.Component.translatable("mtrmap.ui.platform_label", MtrNameFormat.format(landmark.symbol())).getString());
             }
             if (!landmark.description().isEmpty()) {
-                title.append("\n").append(net.minecraft.network.chat.Component.translatable("mtrmap.ui.routes_label").getString()).append("\n- ").append(landmark.description().replace(", ", "\n- "));
+                title.append("\n").append(net.minecraft.network.chat.Component.translatable("mtrmap.ui.routes_label").getString()).append("\n- ").append(MtrNameFormat.format(landmark.description()).replace(", ", "\n- "));
             }
 
             final MarkerOverlay marker = new MarkerOverlay(MTRMap.MOD_ID,

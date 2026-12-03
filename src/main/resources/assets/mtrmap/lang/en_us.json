@@ -98,5 +98,18 @@
   "mtrmap.pids_style.european": "European",
   "mtrmap.ui.state.unavailable": "Predictions unavailable",
   "mtrmap.ui.state.ambiguous": "Multiple matching services",
-  "mtrmap.ui.short.ambiguous": "Multiple matching services"
+  "mtrmap.ui.short.ambiguous": "Multiple matching services",
+  "mtrmap.train.nearby_sync_off": "MTR · Nearby trains (full-network sync off)",
+  "mtrmap.train.disabled": "MTR · Trains hidden",
+  "mtrmap.ui.menu_tooltip": "Open MTR overlay settings",
+  "mtrmap.ui.layers_on": "LAYERS OPEN",
+  "mtrmap.ui.layers_off": "LAYERS",
+  "mtrmap.ui.layers_tooltip": "MTR Map Overlay layers & display settings",
+  "mtrmap.ui.dock_position": "Controls: %s",
+  "mtrmap.dock.top_right": "Top right",
+  "mtrmap.dock.left": "Left",
+  "mtrmap.ui.status_title": "MTR Map Overlay Status",
+  "mtrmap.ui.status_network_full": "Static network: Full server snapshot (%s routes, %s landmarks)",
+  "mtrmap.ui.status_network_nearby": "Static network: Nearby client fallback (%s routes, %s landmarks)",
+  "mtrmap.ui.status_trains_off": "Live trains: Disabled in layer settings"
 }

@@ -439,3 +439,9 @@ Claim PR27/28 conflict resolution and CI validation. Merge the current base with
 ### 2026-11-11T17:27:00+08:00 — Verify release PR conflict resolution
 
 Preserve the newer PR records, including all base history. Compare each file present in old PR21/22, excluding newly added replacement evidence from the equality test; all original evidence/diagnostic blobs match. The initial verifier incorrectly treated new evidence as a mismatch and the PowerShell command chain continued; immediately repair the compatibility bookkeeping markers and require checked subprocess execution before further commits. Verify no conflict markers remain. Production files, release assets and tags are unchanged. CI gates and normal PR merges follow.
+
+### 2026-12-04T02:21:00+08:00 (UTC+08:00) — UI optimization across Xaero and JourneyMap (1.20.1 & 1.20.4)
+
+Ported the map UI optimization (`OverlayHostLayout`, `OverlayUi`, `MtrNameFormat`, `PidsBoardModel`, `ClientTrainStream.StatusInfo`, `XaeroRouteRenderer`, `TrainMapTooltip`, Forge/Fabric `MTRMapConfig` & `CommandRegistration`, plus both JourneyMap 6 and `compat/mc1204` JourneyMap 5 `JourneyMapForegroundRenderer`/`JourneyMapToolbar`/`JourneyMapIntegration`) onto `feat/ui-optimization-mc120` while keeping text labels on Xaero buttons (`Routes`, `Tracks`, `MTR ▾`) and preserving world-scaled carriages with no upright cab marker.
+
+Verified `python tools/validate_languages.py` (113 keys × 4 locales), Forge 1.20.1 & Forge 1.20.4 `./gradlew test build` (JDK 17), Fabric 1.20.1 & Fabric 1.20.4 `./fabric/gradlew -p fabric build` (JDK 21), `python tools/verify_artifacts.py` (`1.20.1-forge` and `1.20.1-fabric` 110 tests OK), and `python tools/verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge` 110 tests / `1.20.4-fabric` 113 tests OK).

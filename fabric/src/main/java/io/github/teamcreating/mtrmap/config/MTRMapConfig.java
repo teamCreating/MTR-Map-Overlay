@@ -24,6 +24,7 @@ public final class MTRMapConfig {
     public final Value<Boolean> routeLinesEnabled = bool("routeLinesEnabled", true);
     public final Value<Boolean> trainCarsEnabled = bool("trainCarsEnabled", true);
     public final Value<String> pidsStyle = value("pidsStyle", "british", s -> PidsStyle.parse(s).key);
+    public final Value<String> hudDock = value("hudDock", "top_right", s -> io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.parse(s).key);
     public final Value<Boolean> trackLinesEnabled = bool("trackLinesEnabled", true);
     public final Value<Boolean> networkSyncEnabled = bool("networkSync.enabled", true);
     public final Value<Integer> networkSyncIntervalSeconds = value("networkSync.refreshIntervalSeconds", 300,
@@ -37,6 +38,7 @@ public final class MTRMapConfig {
     private MTRMapConfig() {
     }
     public static void setPidsStyle(String style) { INSTANCE.pidsStyle.set(PidsStyle.parse(style).key); }
+    public static void setHudDock(String dock) { INSTANCE.hudDock.set(io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.parse(dock).key); }
 
     private static Value<Boolean> bool(String key, boolean fallback) {
         return value(key, fallback, Boolean::parseBoolean);
@@ -58,7 +60,7 @@ public final class MTRMapConfig {
         }
     }
 
-    private static synchronized void save() {
+    public static synchronized void save() {
         if (file == null) {
             return;
         }

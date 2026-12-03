@@ -3,69 +3,125 @@ package io.github.teamcreating.mtrmap.extension;
 import io.github.teamcreating.mtrmap.api.MtrMapApi.*;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
 import io.github.teamcreating.mtrmap.config.PidsStyle;
+import io.github.teamcreating.mtrmap.integration.TrainMapTooltip;
+import io.github.teamcreating.mtrmap.integration.journeymap.JourneyMapIntegration;
 import io.github.teamcreating.mtrmap.mapdata.*;
+import io.github.teamcreating.mtrmap.train.ClientTrainStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 import java.util.*;
 import java.util.function.DoubleBinaryOperator;
 
-/** Classic station tooltip with an optional native arrival board. Host retains the camera. */
+/** Classic station tooltip, native arrival board, layer menu, and unified host-safe HUD. */
 public final class OverlayUi {
     private record Button(int x, int y, int w, int h, Component label, boolean enabled, Runnable action) {
         boolean contains(double mx, double my) { return mx >= x && my >= y && mx < x + w && my < y + h; }
     }
     private record Target(double x, double y, String station, MapLandmark marker) {}
+
     private static final List<Button> buttons = new ArrayList<>();
     private static final List<Target> targets = new ArrayList<>(), choices = new ArrayList<>();
     private static Object screen;
     private static String dimension, selected;
     private static MapLandmark marker;
-    private static boolean expanded, press, dragged, uiPress, navigationChoices;
+    private static boolean expanded, press, dragged, uiPress, navigationChoices, layersMenuOpen;
     private static double pressX, pressY;
     private static Button pressed;
-    private static int width, height, panelX, panelY, panelW, panelH, anchorX, anchorY, scroll, visibleRows, leftSafe, focus = -1;
+    private static int width, height, panelX, panelY, panelW, panelH, anchorX, anchorY;
+    private static int choiceAnchorX, choiceAnchorY, scroll, visibleRows, focus = -1;
+    private static OverlayHostLayout.Rect layersRect = new OverlayHostLayout.Rect(0, 0, 0, 0);
+    private static OverlayHostLayout.Layout hostLayout;
     private static long lastSeen, boardReceived, rowSecond = Long.MIN_VALUE;
     private static BoardSubscription subscription;
     private static Board board;
     private static Catalog targetCatalog;
-    private static Map<String,String> platformStations = Map.of();
+    private static Map<String, List<TrackRoutePalette.Entry>> cachedPalette;
+    private static Map<String, String> platformStations = Map.of(), routeDestinations = Map.of();
+    private static Map<String, Integer> routeColors = Map.of();
     private static List<PidsBoardModel.Row> rows = List.of();
+    private static List<Component> pendingTooltip;
+    private static int pendingTipX, pendingTipY;
+
     private static final int PAD = 8, ROW_HEIGHT = 22;
+    private static final double PLATFORM_MIN_SCALE = 0.45;
+    private static final ResourceLocation ROUTE_GLYPH_ON = new ResourceLocation("mtrmap", "textures/gui/route_glyph_on.png");
+    private static final ResourceLocation ROUTE_GLYPH_OFF = new ResourceLocation("mtrmap", "textures/gui/route_glyph_off.png");
+    private static final ResourceLocation TRACK_GLYPH_ON = new ResourceLocation("mtrmap", "textures/gui/track_glyph_on.png");
+    private static final ResourceLocation TRACK_GLYPH_OFF = new ResourceLocation("mtrmap", "textures/gui/track_glyph_off.png");
+    private static final ResourceLocation LAYERS_GLYPH = new ResourceLocation("mtrmap", "textures/gui/layers_glyph.png");
+
     private OverlayUi() {}
+
     private static Component text(String key, Object... args) { return Component.translatable("mtrmap.ui." + key, args); }
-    private static String clean(String value) { return value == null ? "" : value.replace('|', ' '); }
+    private static String clean(String value) { return MtrNameFormat.format(value); }
+
     public static boolean live() { return valid() && expanded && selected != null && MTRMapConfig.INSTANCE.enabled.get(); }
+    public static boolean isLayersMenuOpen() { return valid() && layersMenuOpen; }
+    public static void toggleLayersMenu() {
+        if (!valid()) return;
+        layersMenuOpen = !layersMenuOpen;
+        if (layersMenuOpen) { navigationChoices = false; choices.clear(); }
+        JourneyMapIntegration.refreshToolbar();
+    }
+
     private static boolean valid() { return screen != null && Minecraft.getInstance().screen == screen && System.nanoTime() - lastSeen < 2_000_000_000L; }
+
     public static boolean blocks(double x, double y) {
-        return valid() && (buttons.stream().anyMatch(b -> b.contains(x, y)) || !choices.isEmpty() || navigationChoices
-                || selected != null && x >= panelX && x < panelX + panelW && y >= panelY && y < panelY + panelH);
+        return valid() && (buttons.stream().anyMatch(b -> b.contains(x, y)) || layersMenuOpen || !choices.isEmpty() || navigationChoices
+                || (hostLayout != null && hostLayout.statusPill().contains(x, y))
+                || (selected != null && x >= panelX && x < panelX + panelW && y >= panelY && y < panelY + panelH));
     }
-    public static boolean hasPoint(double x, double y) { return valid() && !near(x, y).isEmpty(); }
-    private static List<Target> near(double x, double y) {
-        return targets.stream().filter(t -> Math.hypot(t.x - x, t.y - y) <= 9)
-                .sorted(Comparator.comparingDouble(t -> Math.hypot(t.x - x, t.y - y))).limit(13).toList();
+
+    public static boolean hasPoint(double x, double y) { return valid() && !uniqueNear(x, y).isEmpty(); }
+
+    private static List<Target> uniqueNear(double x, double y) {
+        record Candidate(Target target, double dist, boolean isStation) {}
+        var bestByStation = new LinkedHashMap<String, Candidate>();
+        for (var t : targets) {
+            double dist = Math.hypot(t.x - x, t.y - y);
+            if (dist > 9) continue;
+            boolean isStation = t.marker != null && t.marker.type() == MapLandmark.Type.STATION;
+            var prev = bestByStation.get(t.station);
+            if (prev == null || (isStation && !prev.isStation) || (isStation == prev.isStation && dist < prev.dist)) {
+                bestByStation.put(t.station, new Candidate(t, dist, isStation));
+            }
+        }
+        return bestByStation.values().stream()
+                .sorted(Comparator.comparingDouble(Candidate::dist))
+                .limit(13)
+                .map(Candidate::target)
+                .toList();
     }
+
     public static void render(GuiGraphics g, String dim, MapDataCache.DimensionData data, double scale,
                               DoubleBinaryOperator projectX, DoubleBinaryOperator projectY, int mouseX, int mouseY, boolean markers) {
+        render(g, dim, data, scale, projectX, projectY, mouseX, mouseY, markers, null, List.of());
+    }
+
+    public static void render(GuiGraphics g, String dim, MapDataCache.DimensionData data, double scale,
+                              DoubleBinaryOperator projectX, DoubleBinaryOperator projectY, int mouseX, int mouseY, boolean markers,
+                              MapCar hoveredCar, List<Component> routeTooltip) {
         var mc = Minecraft.getInstance();
         if (screen != mc.screen || !Objects.equals(dimension, dim)) { clear(); screen = mc.screen; dimension = dim; }
         if (screen == null) return;
         lastSeen = System.nanoTime(); width = g.guiWidth(); height = g.guiHeight(); buttons.clear(); targets.clear();
-        leftSafe = markers ? 32 : 88;
+        pendingTooltip = null;
+
         var runtime = ClientOverlayRuntime.INSTANCE;
-        var catalog = runtime.world(dim.replaceFirst("/", ":")).map(runtime::catalog).orElse(null);
-        if (catalog != null && (targetCatalog == null || catalog.platforms() != targetCatalog.platforms())) {
-            var index = new HashMap<String,String>(); catalog.platforms().forEach(p -> index.put(p.id(),p.stationId()));
-            platformStations = Map.copyOf(index); targetCatalog = catalog;
-        }
+        var worldRef = runtime.world(dim.replaceFirst("/", ":")).orElse(null);
+        var catalog = worldRef == null ? null : runtime.catalog(worldRef);
+        syncMetadataCaches(data, catalog);
+
         if (MTRMapConfig.INSTANCE.enabled.get()) for (var value : data.landmarks) {
             boolean station = value.type() == MapLandmark.Type.STATION, platform = value.type() == MapLandmark.Type.PLATFORM;
             var c = MTRMapConfig.INSTANCE;
-            if (station && !c.showStationLandmarks.get() || platform && (!c.showPlatformLandmarks.get() || scale < .15)
+            if (station && !c.showStationLandmarks.get() || platform && (!c.showPlatformLandmarks.get() || scale < PLATFORM_MIN_SCALE)
                     || value.type() == MapLandmark.Type.DEPOT && !c.showDepotLandmarks.get()
                     || !value.hasRoutes() && !c.showEmptyStation.get() && value.type() != MapLandmark.Type.DEPOT) continue;
             double x = projectX.applyAsDouble(value.x(), value.z()), y = projectY.applyAsDouble(value.x(), value.z());
@@ -73,8 +129,8 @@ public final class OverlayUi {
             if (markers) {
                 int size = platform ? 5 : 12;
                 var icon = new ResourceLocation("mtrmap", "textures/atlas/marker/train_" + (value.type() == MapLandmark.Type.DEPOT ? "depot" : "station") + ".png");
-                if (platform) { g.fill((int)x - 3, (int)y - 3, (int)x + 4, (int)y + 4, 0xDD101010); g.fill((int)x - 2, (int)y - 2, (int)x + 3, (int)y + 3, 0xFFE6D25A); }
-                else g.blit(icon, (int)x - size / 2, (int)y - size / 2, size, size, 0, 0, 32, 32, 32, 32);
+                if (platform) { g.fill((int) x - 3, (int) y - 3, (int) x + 4, (int) y + 4, 0xDD101010); g.fill((int) x - 2, (int) y - 2, (int) x + 3, (int) y + 3, 0xFFE6D25A); }
+                else g.blit(icon, (int) x - size / 2, (int) y - size / 2, size, size, 0, 0, 32, 32, 32, 32);
             }
             String id = null;
             try {
@@ -86,215 +142,698 @@ public final class OverlayUi {
                 if (id.equals(selected) && (marker == null || value.id().equals(marker.id()))) marker = value;
             }
         }
-        // Restore Xaero's original two route/track controls. JourneyMap keeps its native toolbar buttons.
-        if (!markers) { toggle(g, 0, "route", MTRMapConfig.INSTANCE.routeLinesEnabled.get()); toggle(g, 1, "track", MTRMapConfig.INSTANCE.trackLinesEnabled.get()); }
-        if (selected != null && MTRMapConfig.INSTANCE.enabled.get()) renderPanel(g, mouseX, mouseY);
-        if (!choices.isEmpty()) {
-            int y = 58, w = Math.min(248, width - 64); frame(g, 32, y, w, Math.min(height - y - 32, choices.size() * 20 + 8));
-            for (var target : List.copyOf(choices).subList(0, Math.min(choices.size(), Math.max(1, (height - y - 48) / 20)))) {
-                action(g, 36, y + 4, w - 8, 20, Component.literal(clean(target.marker.name())), true, () -> select(target)); y += 20;
-            }
+
+        var font = mc.font;
+        var statusInfo = ClientTrainStream.statusInfo(dim);
+        Component statusText = Component.translatable("mtrmap.train." + statusInfo.key(), statusInfo.trains());
+        if (statusInfo.unlocatable() > 0 && (statusInfo.key().equals("global") || statusInfo.key().equals("slow"))) {
+            statusText = statusText.copy().append(Component.translatable("mtrmap.train.unlocatable", statusInfo.unlocatable()));
         }
-        var registry = runtime.views(); var active = registry.focus(dim.replaceFirst("/", ":"));
-        if (active.isPresent() || registry.overview()) action(g, Math.max(88, width - 212), height - 22, Math.min(200, width - 96), 18,
-                registry.overview() ? text("resume_focus") : text("focus", active.get().name()), true, registry::toggleOverview);
-        if (!blocks(mouseX, mouseY) && MTRMapConfig.INSTANCE.enabled.get()) {
-            var candidates = near(mouseX, mouseY);
-            if (!candidates.isEmpty() && !Objects.equals(candidates.get(0).station, selected)) {
-                var lines = new ArrayList<>(metadata(candidates.get(0).marker));
-                lines.add(candidates.size() > 1 ? text("overlap", candidates.size()) : text("expand").copy().withStyle(ChatFormatting.GRAY));
-                g.renderComponentTooltip(mc.font, lines, mouseX, mouseY);
+        int statusW = 14 + font.width(statusText) + 8;
+
+        var registry = runtime.views();
+        var activeFocus = registry.focus(dim.replaceFirst("/", ":"));
+        boolean hasFocusPill = activeFocus.isPresent() || registry.overview();
+        Component focusText = hasFocusPill ? (registry.overview() ? text("resume_focus") : text("focus", activeFocus.get().name())) : Component.empty();
+        int focusW = hasFocusPill ? font.width(focusText) + 16 : 0;
+
+        Component routesLbl = text("routes"), tracksLbl = text("tracks"), menuLbl = text("menu");
+        int w0 = 22 + font.width(routesLbl) + 6;
+        int w1 = 22 + font.width(tracksLbl) + 6;
+        int w2 = 22 + font.width(menuLbl) + 6;
+        int horizW = w0 + 4 + w1 + 4 + w2;
+        int vertW = Math.max(w0, Math.max(w1, w2));
+        int vertH = 20 * 3 + 4 * 2;
+        var dock = OverlayHostLayout.Dock.parse(MTRMapConfig.INSTANCE.hudDock.get());
+        hostLayout = OverlayHostLayout.compute(markers ? OverlayHostLayout.Host.JOURNEYMAP : OverlayHostLayout.Host.XAERO,
+                dock, width, height, statusW, focusW, horizW, vertW, vertH);
+
+        g.pose().pushPose();
+        try {
+            if (markers) {
+                g.flush();
+                g.pose().translate(0, 0, 400);
+            }
+
+            if (!markers) {
+                renderXaeroDock(g, mouseX, mouseY, routesLbl, tracksLbl, menuLbl, w0, w1, w2, vertW);
+            }
+
+            renderStatusPill(g, data, statusInfo, statusText, mouseX, mouseY);
+
+            if (hasFocusPill) {
+                var fp = hostLayout.focusPill();
+                boolean hovered = fp.contains(mouseX, mouseY) && !layersMenuOpen;
+                g.fill(fp.x(), fp.y(), fp.right(), fp.bottom(), hovered ? 0xF0251C38 : 0xEA161124);
+                border(g, fp.x(), fp.y(), fp.w(), fp.h(), hovered ? 0xFFA27AE0 : 0xFF6B46A8);
+                buttons.add(new Button(fp.x(), fp.y(), fp.w(), fp.h(), focusText, true, registry::toggleOverview));
+                int tw = Math.min(fp.w() - 10, font.width(focusText));
+                labelEllipsis(g, focusText, fp.x() + (fp.w() - tw) / 2, fp.y() + 4, fp.w() - 10, 0xFFEAE2FF);
+            }
+
+            g.flush();
+            g.pose().translate(0, 0, 50);
+
+            if (selected != null && MTRMapConfig.INSTANCE.enabled.get()) {
+                renderPanel(g, mouseX, mouseY);
+            }
+
+            g.flush();
+            g.pose().translate(0, 0, 50);
+
+            if (!choices.isEmpty()) {
+                renderStationChooser(g);
+            }
+
+            if (layersMenuOpen) {
+                renderLayersMenu(g, markers);
+            }
+
+            if (!blocks(mouseX, mouseY) && MTRMapConfig.INSTANCE.enabled.get()) {
+                var candidates = uniqueNear(mouseX, mouseY);
+                if (!candidates.isEmpty() && !Objects.equals(candidates.get(0).station, selected)) {
+                    var lines = new ArrayList<>(metadata(candidates.get(0).marker));
+                    lines.add(candidates.size() > 1 ? text("overlap", candidates.size()) : text("station_hint").copy().withStyle(ChatFormatting.GRAY));
+                    queueTooltip(lines, mouseX, mouseY);
+                } else if (candidates.isEmpty() && hoveredCar != null) {
+                    queueTooltip(TrainMapTooltip.lines(hoveredCar), mouseX, mouseY);
+                } else if (candidates.isEmpty() && routeTooltip != null && !routeTooltip.isEmpty()) {
+                    queueTooltip(routeTooltip, mouseX, mouseY);
+                }
+            }
+
+            if (pendingTooltip != null && !pendingTooltip.isEmpty()) {
+                g.flush();
+                g.pose().translate(0, 0, 200);
+                g.renderComponentTooltip(font, pendingTooltip, pendingTipX, pendingTipY);
+            }
+        } finally {
+            g.pose().popPose();
+        }
+    }
+
+    private static void syncMetadataCaches(MapDataCache.DimensionData data, Catalog catalog) {
+        if (catalog != null && (targetCatalog == null || catalog.revision() != targetCatalog.revision()
+                || catalog.platforms() != targetCatalog.platforms())) {
+            var pIndex = new HashMap<String, String>();
+            catalog.platforms().forEach(p -> pIndex.put(p.id(), p.stationId()));
+            platformStations = Map.copyOf(pIndex);
+
+            var stationNames = new HashMap<String, String>();
+            catalog.stations().forEach(s -> stationNames.put(s.id(), clean(s.name())));
+
+            var dests = new HashMap<String, String>();
+            var colors = new HashMap<String, Integer>();
+            for (var route : catalog.routes()) {
+                String formattedName = clean(route.name());
+                if (!formattedName.isEmpty()) {
+                    colors.putIfAbsent(formattedName, route.color());
+                    String rawBase = route.name() == null ? "" : route.name().split("\\|\\|", 2)[0].replace('|', ' ').trim();
+                    if (!rawBase.isEmpty()) colors.putIfAbsent(rawBase, route.color());
+                }
+                if (!route.stops().isEmpty()) {
+                    var last = route.stops().get(route.stops().size() - 1);
+                    String d = clean(last.destination());
+                    if (d.isEmpty()) d = stationNames.getOrDefault(last.stationId(), "");
+                    if (!d.isEmpty()) dests.put(route.id(), d);
+                }
+            }
+            if (data != null) addPaletteColors(data, colors);
+            routeDestinations = Map.copyOf(dests);
+            routeColors = Map.copyOf(colors);
+            cachedPalette = data == null ? null : data.routePalette;
+            targetCatalog = catalog;
+        } else if (data != null && data.routePalette != cachedPalette) {
+            var colors = new HashMap<>(routeColors);
+            addPaletteColors(data, colors);
+            routeColors = Map.copyOf(colors);
+            cachedPalette = data.routePalette;
+        }
+    }
+
+    private static void addPaletteColors(MapDataCache.DimensionData data, Map<String, Integer> colors) {
+        for (var entries : data.routePalette.values()) {
+            for (var entry : entries) {
+                String name = clean(entry.name());
+                if (!name.isEmpty()) colors.putIfAbsent(name, entry.color());
             }
         }
     }
+
+    private static void renderXaeroDock(GuiGraphics g, int mouseX, int mouseY,
+                                        Component routesLbl, Component tracksLbl, Component menuLbl,
+                                        int w0, int w1, int w2, int vertW) {
+        var area = hostLayout.dockArea();
+        boolean horiz = hostLayout.dockHorizontal();
+        var c = MTRMapConfig.INSTANCE;
+        boolean overlayOn = c.enabled.get();
+
+        int x0 = area.x(), y0 = area.y(), bw0 = horiz ? w0 : vertW;
+        int x1 = horiz ? x0 + w0 + 4 : area.x(), y1 = horiz ? y0 : y0 + 24, bw1 = horiz ? w1 : vertW;
+        int x2 = horiz ? x1 + w1 + 4 : area.x(), y2 = horiz ? y0 : y1 + 24, bw2 = horiz ? w2 : vertW;
+
+        drawDockButton(g, x0, y0, bw0, 20, routesLbl, c.routeLinesEnabled.get(), overlayOn, false,
+                c.routeLinesEnabled.get() ? ROUTE_GLYPH_ON : ROUTE_GLYPH_OFF, mouseX, mouseY,
+                text("toggle_routes"), () -> {
+                    c.routeLinesEnabled.set(!c.routeLinesEnabled.get());
+                    MTRMapConfig.save();
+                    JourneyMapIntegration.refreshToolbar();
+                });
+        drawDockButton(g, x1, y1, bw1, 20, tracksLbl, c.trackLinesEnabled.get(), overlayOn, false,
+                c.trackLinesEnabled.get() ? TRACK_GLYPH_ON : TRACK_GLYPH_OFF, mouseX, mouseY,
+                text("toggle_tracks"), () -> {
+                    c.trackLinesEnabled.set(!c.trackLinesEnabled.get());
+                    MTRMapConfig.save();
+                    JourneyMapIntegration.refreshToolbar();
+                });
+        drawDockButton(g, x2, y2, bw2, 20, menuLbl, layersMenuOpen, true, true,
+                LAYERS_GLYPH, mouseX, mouseY, text("menu_tooltip"), OverlayUi::toggleLayersMenu);
+    }
+
+    private static void drawDockButton(GuiGraphics g, int x, int y, int w, int h, Component lbl,
+                                       boolean active, boolean overlayEnabled, boolean accentPurple,
+                                       ResourceLocation glyph, int mouseX, int mouseY, Component tip, Runnable action) {
+        var b = new Button(x, y, w, h, lbl, true, action);
+        buttons.add(b);
+        boolean hovered = b.contains(mouseX, mouseY) || focus == buttons.size() - 1;
+        int bg = !overlayEnabled ? 0xCC111419 : hovered ? 0xF21E2632 : 0xEB141A22;
+        int borderColor = hovered ? 0xFFFFFFFF
+                : !overlayEnabled ? 0xFF3A3F47
+                : active ? (accentPurple ? 0xFF7B57B8 : 0xFF4CA873) : 0xFF454E5B;
+        int barColor = !overlayEnabled ? 0xFF4E5560
+                : accentPurple ? (active ? 0xFF8C62D6 : 0xFF5D4B82)
+                : (active ? 0xFF38C46D : 0xFFB83E54);
+
+        g.fill(x, y, x + w, y + h, bg);
+        border(g, x, y, w, h, borderColor);
+        g.fill(x + 1, y + 1, x + 3, y + h - 1, barColor);
+        g.blit(glyph, x + 5, y + (h - 12) / 2, 12, 12, 0, 0, 16, 16, 16, 16);
+        int txtColor = !overlayEnabled ? 0xFF7A808A : active || hovered ? 0xFFF0F4F8 : 0xFFB0B8C4;
+        labelEllipsis(g, lbl, x + 20, y + (h - 8) / 2, w - 24, txtColor);
+
+        if (b.contains(mouseX, mouseY) && !layersMenuOpen && pendingTooltip == null) {
+            queueTooltip(List.of(tip), mouseX, mouseY + 12);
+        }
+    }
+
+    private static void renderStatusPill(GuiGraphics g, MapDataCache.DimensionData data,
+                                         ClientTrainStream.StatusInfo info, Component statusText, int mouseX, int mouseY) {
+        var sp = hostLayout.statusPill();
+        boolean hovered = sp.contains(mouseX, mouseY) && !layersMenuOpen && choices.isEmpty() && !navigationChoices
+                && !(selected != null && mouseX >= panelX && mouseX < panelX + panelW && mouseY >= panelY && mouseY < panelY + panelH);
+        int bg = hovered ? 0xE618202B : 0xCC11161F;
+        int borderColor = hovered ? 0xFF7B8FA6 : info.error() ? 0xFFB84A4A : info.warning() ? 0xFF9C7A3C : 0xFF344456;
+        int dotColor = !info.enabled() ? 0xFF7D8590 : info.error() ? 0xFFE05252 : info.warning() ? 0xFFE2A83B : 0xFF39C16C;
+        int textColor = !info.enabled() ? 0xFF9AA3AE : info.error() ? 0xFFFF8E8E : info.warning() ? 0xFFFFCA74 : 0xFFD9E6F2;
+
+        g.fill(sp.x(), sp.y(), sp.right(), sp.bottom(), bg);
+        border(g, sp.x(), sp.y(), sp.w(), sp.h(), borderColor);
+        g.fill(sp.x() + 5, sp.y() + 5, sp.x() + 9, sp.y() + 9, dotColor);
+        labelEllipsis(g, statusText, sp.x() + 12, sp.y() + 3, sp.w() - 16, textColor);
+
+        if (hovered && pendingTooltip == null) {
+            boolean synced = MapDataCache.hasServerData(dimension);
+            String netKey = synced ? "status_network_full" : "status_network_nearby";
+            var lines = new ArrayList<Component>();
+            lines.add(text("status_title").copy().withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
+            lines.add(text(netKey, data.routes.size(), data.landmarks.size()).copy().withStyle(ChatFormatting.GRAY));
+            lines.add((info.enabled() ? statusText : text("status_trains_off")).copy().withStyle(info.warning() ? ChatFormatting.GOLD : ChatFormatting.AQUA));
+            queueTooltip(lines, mouseX, sp.y() - 4);
+        }
+    }
+
+    private static void renderLayersMenu(GuiGraphics g, boolean markers) {
+        var c = MTRMapConfig.INSTANCE;
+        var bounds = hostLayout.safePanelBounds();
+        int rowCount = markers ? 9 : 10;
+        int maxMenuH = Math.max(120, bounds.h());
+        int rowH = Math.min(18, Math.max(13, (maxMenuH - 18) / rowCount));
+        int menuH = rowCount * rowH + 18;
+        int menuW = Math.min(204, Math.max(156, width - 16));
+        int mx, my;
+        if (markers) {
+            mx = Math.max(bounds.x(), bounds.right() - menuW - 2);
+            my = Math.max(bounds.y(), Math.min(bounds.bottom() - menuH, (height - menuH) / 2));
+        } else {
+            var area = hostLayout.dockArea();
+            mx = Math.max(4, Math.min(width - menuW - 4, area.right() - menuW));
+            my = area.bottom() + 4;
+            if (my + menuH > height - 20) my = Math.max(4, area.y() - menuH - 4);
+        }
+        layersRect = new OverlayHostLayout.Rect(mx, my, menuW, menuH);
+        g.fill(mx, my, mx + menuW, my + menuH, 0xFF120E1C);
+        border(g, mx, my, menuW, menuH, 0xFF6B46A8);
+
+        int y = my + 5;
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("enabled"), c.enabled.get(), () -> {
+            c.enabled.set(!c.enabled.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync(); JourneyMapIntegration.refreshToolbar();
+        });
+        g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, 0xFF39304B); y += 4;
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("routes"), c.routeLinesEnabled.get(), () -> {
+            c.routeLinesEnabled.set(!c.routeLinesEnabled.get()); MTRMapConfig.save(); JourneyMapIntegration.refreshToolbar();
+        });
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("tracks"), c.trackLinesEnabled.get(), () -> {
+            c.trackLinesEnabled.set(!c.trackLinesEnabled.get()); MTRMapConfig.save(); JourneyMapIntegration.refreshToolbar();
+        });
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("trains"), c.trainCarsEnabled.get(), () -> {
+            c.trainCarsEnabled.set(!c.trainCarsEnabled.get()); MTRMapConfig.save();
+        });
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("stations"), c.showStationLandmarks.get(), () -> {
+            c.showStationLandmarks.set(!c.showStationLandmarks.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync();
+        });
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("platforms"), c.showPlatformLandmarks.get(), () -> {
+            c.showPlatformLandmarks.set(!c.showPlatformLandmarks.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync();
+        });
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("depots"), c.showDepotLandmarks.get(), () -> {
+            c.showDepotLandmarks.set(!c.showDepotLandmarks.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync();
+        });
+        y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("empty"), c.showEmptyStation.get(), () -> {
+            c.showEmptyStation.set(!c.showEmptyStation.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync();
+        });
+        g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, 0xFF39304B); y += 4;
+
+        var currentStyle = PidsStyle.parse(c.pidsStyle.get());
+        Component styleLabel = text("pids_style", Component.translatable("mtrmap.pids_style." + currentStyle.key));
+        action(g, mx + 4, y, menuW - 8, rowH, styleLabel, true, () -> {
+            MTRMapConfig.setPidsStyle(currentStyle == PidsStyle.BRITISH ? PidsStyle.EUROPEAN.key : PidsStyle.BRITISH.key);
+        });
+        y += rowH;
+
+        if (!markers) {
+            var currentDock = OverlayHostLayout.Dock.parse(c.hudDock.get());
+            Component dockLabel = text("dock_position", Component.translatable("mtrmap.dock." + currentDock.key));
+            action(g, mx + 4, y, menuW - 8, rowH, dockLabel, true, () -> {
+                MTRMapConfig.setHudDock(currentDock == OverlayHostLayout.Dock.TOP_RIGHT
+                        ? OverlayHostLayout.Dock.LEFT.key : OverlayHostLayout.Dock.TOP_RIGHT.key);
+            });
+        }
+        int actualBottom = y + (markers ? 5 : rowH + 5);
+        if (actualBottom != my + menuH) {
+            layersRect = new OverlayHostLayout.Rect(mx, my, menuW, actualBottom - my);
+        }
+    }
+
+    private static int menuToggle(GuiGraphics g, int x, int y, int w, int h, Component labelText, boolean on, Runnable toggle) {
+        var b = new Button(x, y, w, h, labelText, true, toggle);
+        buttons.add(b);
+        var mc = Minecraft.getInstance();
+        double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
+        if (b.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, 0x60483868);
+        int boxX = x + 4, boxY = y + (h - 10) / 2;
+        g.fill(boxX, boxY, boxX + 10, boxY + 10, on ? 0xFF28523A : 0xFF1F1C2A);
+        border(g, boxX, boxY, 10, 10, on ? 0xFF49C97B : 0xFF605870);
+        if (on) g.fill(boxX + 3, boxY + 3, boxX + 7, boxY + 7, 0xFF68F09B);
+        labelEllipsis(g, labelText, boxX + 15, y + (h - 8) / 2, w - 22, on ? 0xFFEAECEF : 0xFF9A9AA6);
+        return y + h;
+    }
+
+    private static void renderStationChooser(GuiGraphics g) {
+        int w = Math.min(248, width - 32);
+        int rowCount = Math.min(choices.size(), Math.max(1, (height - 80) / 20));
+        int h = rowCount * 20 + 8;
+        var bounds = hostLayout.safePanelBounds();
+        int x = Math.max(bounds.x(), Math.min(bounds.right() - w, choiceAnchorX));
+        int y = Math.max(bounds.y(), Math.min(bounds.bottom() - h, choiceAnchorY));
+        g.fill(x, y, x + w, y + h, 0xFF120E1C);
+        border(g, x, y, w, h, 0xFF6B46A8);
+        int rowY = y + 4;
+        for (var target : List.copyOf(choices).subList(0, rowCount)) {
+            String title = clean(target.marker.name());
+            if (!target.marker.description().isEmpty()) {
+                title = title + " · " + clean(target.marker.description().split(", ", 2)[0]);
+            }
+            action(g, x + 4, rowY, w - 8, 20, Component.literal(title), true, () -> select(target));
+            rowY += 20;
+        }
+    }
+
     private static List<Component> metadata(MapLandmark value) {
         if (value == null) return List.of();
         var result = new ArrayList<Component>();
         result.add(Component.literal(clean(value.name())).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
-        if (value.type() == MapLandmark.Type.PLATFORM) result.add(text("platform_label", value.symbol()).copy().withStyle(ChatFormatting.GRAY));
+        if (value.type() == MapLandmark.Type.PLATFORM) {
+            result.add(text("platform_label", clean(value.symbol())).copy().withStyle(ChatFormatting.GRAY));
+        }
         if (!value.description().isEmpty()) {
             result.add(text("routes_label").copy().withStyle(ChatFormatting.GRAY));
-            for (String route : value.description().split(", ")) { result.add(Component.literal("- " + clean(route))); if (result.size() >= 8) break; }
+            for (String route : value.description().split(", ")) {
+                String cleaned = clean(route);
+                if (cleaned.isEmpty()) continue;
+                Integer color = routeColorFor(cleaned);
+                if (color != null) {
+                    result.add(Component.literal("■ ").withStyle(s -> s.withColor(0xFFFFFF & color))
+                            .append(Component.literal(cleaned).withStyle(ChatFormatting.WHITE)));
+                } else {
+                    result.add(Component.literal("• " + cleaned).withStyle(ChatFormatting.WHITE));
+                }
+                if (result.size() >= 8) break;
+            }
         }
         return result;
     }
-    private static void toggle(GuiGraphics g, int index, String name, boolean enabled) {
-        int x = 5, y = 60 + index * 28;
-        var b = new Button(x, y, 78, 23, text(index == 0 ? "routes" : "tracks"), true, () -> {
-            var c = MTRMapConfig.INSTANCE; if (index == 0) c.routeLinesEnabled.set(!c.routeLinesEnabled.get()); else c.trackLinesEnabled.set(!c.trackLinesEnabled.get());
-        }); buttons.add(b);
-        var icon = new ResourceLocation("mtrmap", "textures/gui/" + name + (enabled ? "_on" : "_off") + ".png");
-        // The legacy texture contains English lettering. Sample only its language-neutral icon.
-        g.fill(x,y,x+78,y+23,enabled?0xFF7D986B:0xFF625E68);
-        g.fill(x+1,y+1,x+77,y+22,0xED151B1F);
-        g.blit(icon,x,y,20,23,0,0,40,46,156,46);
-        label(g,b.label,x+24,y+7,50,enabled?0xFFE8E8E8:0xFFAAAAAA);
+
+    private static Integer routeColorFor(String cleaned) {
+        Integer exact = routeColors.get(cleaned);
+        if (exact != null) return exact;
+        int arrow = cleaned.indexOf('→');
+        if (arrow > 0) {
+            String prefix = cleaned.substring(0, arrow).trim();
+            Integer byPrefix = routeColors.get(prefix);
+            if (byPrefix != null) return byPrefix;
+            int dot = prefix.indexOf(" · ");
+            if (dot > 0) {
+                Integer byBase = routeColors.get(prefix.substring(0, dot).trim());
+                if (byBase != null) return byBase;
+            }
+        }
+        return null;
     }
+
     private static void frame(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFA100C18);
+        g.fill(x, y, x + w, y + h, 0xFF100C18);
         g.fill(x, y, x + w, y + 1, 0xFF503080); g.fill(x, y + h - 1, x + w, y + h, 0xFF302040);
         g.fill(x, y, x + 1, y + h, 0xFF503080); g.fill(x + w - 1, y, x + w, y + h, 0xFF302040);
     }
-    private static void label(GuiGraphics g, Component value, int x, int y, int w, int color) {
+
+    private static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + 1, color);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y, x + 1, y + h, color);
+        g.fill(x + w - 1, y, x + w, y + h, color);
+    }
+
+    private static void labelEllipsis(GuiGraphics g, Component value, int x, int y, int maxWidth, int color) {
+        if (maxWidth <= 0) return;
         var font = Minecraft.getInstance().font;
-        g.drawString(font, net.minecraft.locale.Language.getInstance().getVisualOrder(font.substrByWidth(value, Math.max(0,w))), x, y, color, false);
+        if (font.width(value) <= maxWidth) {
+            g.drawString(font, Language.getInstance().getVisualOrder(value), x, y, color, false);
+            return;
+        }
+        int ellW = font.width("…");
+        if (maxWidth <= ellW) return;
+        var clipped = font.substrByWidth(value, maxWidth - ellW);
+        var rendered = FormattedText.composite(clipped, Component.literal("…"));
+        g.drawString(font, Language.getInstance().getVisualOrder(rendered), x, y, color, false);
     }
+
     private static void action(GuiGraphics g, int x, int y, int w, int h, Component value, boolean enabled, Runnable action) {
-        var button = new Button(x,y,w,h,value,enabled,action); buttons.add(button);
+        var button = new Button(x, y, w, h, value, enabled, action); buttons.add(button);
         var mc = Minecraft.getInstance(); double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
-        if (button.contains(mx,my) || focus == buttons.size() - 1) g.fill(x, y, x+w, y+h, enabled ? 0x503A304C : 0x20202020);
-        label(g,value,x+3,y+(h-9)/2,w-6,enabled ? 0xDDDDDD : 0x777777);
+        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, enabled ? 0x503A304C : 0x20202020);
+        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, enabled ? 0xDDDDDD : 0x777777);
     }
+
     private static void renderPanel(GuiGraphics g, int mouseX, int mouseY) {
-        var font = Minecraft.getInstance().font; var lines = metadata(marker);
+        var font = Minecraft.getInstance().font;
+        var lines = metadata(marker);
+        var bounds = hostLayout.safePanelBounds();
         boolean compact = expanded && height < 260;
-        int maxW = Math.max(170, width - leftSafe - 32);
-        panelW = expanded ? Math.min(340,maxW) : Math.min(maxW,Math.max(154,lines.stream().mapToInt(font::width).max().orElse(130)+20));
-        int metadataHeight = compact ? 29 : 8 + lines.size()*11;
+        int maxW = Math.max(170, bounds.w());
+        panelW = expanded ? Math.min(360, maxW) : Math.min(maxW, Math.max(164, lines.stream().mapToInt(font::width).max().orElse(130) + 22));
+        int metadataHeight = compact ? 29 : 8 + lines.size() * 11;
         rebuildRows();
-        int available = Math.max(80, height - 60);
+        int available = Math.max(80, bounds.h());
         int tableFixed = 32 + (board != null && board.status() != Status.READY ? 12 : 0);
-        visibleRows = expanded ? Math.max(1, Math.min(6, (available-metadataHeight-tableFixed-25)/ROW_HEIGHT)) : 0;
-        panelH = metadataHeight + (expanded ? tableFixed + visibleRows*ROW_HEIGHT : 5) + 24;
-        panelX = Math.max(leftSafe,Math.min(width-panelW-32,anchorX));
-        panelY = Math.max(30,Math.min(height-panelH-30,anchorY));
-        frame(g,panelX,panelY,panelW,panelH);
-        int left=panelX+PAD, content=panelW-PAD*2;
+        visibleRows = expanded ? Math.max(1, Math.min(6, (available - metadataHeight - tableFixed - 25) / ROW_HEIGHT)) : 0;
+        panelH = metadataHeight + (expanded ? tableFixed + visibleRows * ROW_HEIGHT : 5) + 24;
+        panelX = Math.max(bounds.x(), Math.min(bounds.right() - panelW, anchorX));
+        panelY = Math.max(bounds.y(), Math.min(bounds.bottom() - panelH, anchorY));
+        frame(g, panelX, panelY, panelW, panelH);
+
+        int left = panelX + PAD, content = panelW - PAD * 2;
         if (compact) {
-            label(g,lines.isEmpty()?Component.literal(""):lines.get(0),left,panelY+8,content-15,0xFFFF55);
-            label(g,text("routes_summary",marker == null ? "" : clean(marker.description())),left,panelY+19,content,0xA0A0A0);
-        } else for(int i=0;i<lines.size();i++) label(g,lines.get(i),left,panelY+8+i*11,content-14,i==0?0xFFFF55:0xDDDDDD);
-        action(g,panelX+panelW-18,panelY+3,14,14,Component.literal("×"),true,()->{selected=null;stop();});
-        int y=panelY+metadataHeight;
-        g.fill(left,y,panelX+panelW-PAD,y+1,0xFF49424F);
-        if (expanded) renderBoard(g,left,y+6,content,mouseX,mouseY);
-        int footer=panelY+panelH-22;
-        g.fill(left,footer,panelX+panelW-PAD,footer+1,0xFF49424F);
-        action(g,left-2,footer+2,content/2,18,text(expanded?"collapse":"expand"),true,()->{expanded=!expanded;scroll=0;stop();});
-        var runtime=ClientOverlayRuntime.INSTANCE;
-        var world=runtime.world(dimension.replaceFirst("/", ":")).orElse(null);
-        var providers=runtime.navigation(world,selected);
-        if(providers.isEmpty()) navigationChoices=false;
-        action(g,left+content/2,footer+2,content-content/2+2,18,text("navigate"),!providers.isEmpty(),()->{
-            if(providers.size()==1) navigate(providers.get(0)); else navigationChoices=!navigationChoices;
+            labelEllipsis(g, lines.isEmpty() ? Component.literal("") : lines.get(0), left, panelY + 8, content - 16, 0xFFFF55);
+            labelEllipsis(g, text("routes_summary", marker == null ? "" : clean(marker.description())), left, panelY + 19, content, 0xA0A0A0);
+        } else {
+            for (int i = 0; i < lines.size(); i++) {
+                labelEllipsis(g, lines.get(i), left, panelY + 8 + i * 11, content - 15, i == 0 ? 0xFFFF55 : 0xDDDDDD);
+            }
+        }
+        action(g, panelX + panelW - 18, panelY + 3, 14, 14, Component.literal("×"), true, () -> { selected = null; stop(); });
+
+        int y = panelY + metadataHeight;
+        g.fill(left, y, panelX + panelW - PAD, y + 1, 0xFF49424F);
+        if (expanded) renderBoard(g, left, y + 6, content, mouseX, mouseY);
+
+        int footer = panelY + panelH - 22;
+        g.fill(left, footer, panelX + panelW - PAD, footer + 1, 0xFF49424F);
+        action(g, left - 2, footer + 2, content / 2, 18, text(expanded ? "collapse" : "expand"), true, () -> { expanded = !expanded; scroll = 0; stop(); });
+
+        var runtime = ClientOverlayRuntime.INSTANCE;
+        var world = runtime.world(dimension.replaceFirst("/", ":")).orElse(null);
+        var providers = runtime.navigation(world, selected);
+        if (providers.isEmpty()) navigationChoices = false;
+        int navX = left + content / 2;
+        int navW = content - content / 2 + 2;
+        action(g, navX, footer + 2, navW, 18, text("navigate"), !providers.isEmpty(), () -> {
+            if (providers.size() == 1) navigate(providers.get(0));
+            else navigationChoices = !navigationChoices;
         });
-        if(providers.isEmpty() && mouseX>=left+content/2 && mouseX<left+content && mouseY>=footer && mouseY<footer+20)
-            g.renderComponentTooltip(font,List.of(text("navigation_unavailable")),mouseX,mouseY);
-        if(navigationChoices) {
-            int choiceY=panelY+22; frame(g,panelX+4,choiceY,panelW-8,Math.min(panelH-25,providers.size()*20+8));
-            for(var provider:providers) {
-                if(choiceY+24>panelY+panelH)break;
-                var p=provider; action(g,panelX+8,choiceY+4,panelW-16,20,Component.literal(p.name()),true,()->navigate(p));choiceY+=20;
+        if (providers.isEmpty() && !layersMenuOpen && mouseX >= navX && mouseX < navX + navW && mouseY >= footer + 2 && mouseY < footer + 20) {
+            queueTooltip(List.of(text("navigation_unavailable")), mouseX, footer - 6);
+        }
+        if (navigationChoices) {
+            g.flush();
+            g.pose().pushPose();
+            try {
+                g.pose().translate(0, 0, 30);
+                int choiceW = Math.max(navW, Math.min(panelW - 8, 176));
+                int choiceX = Math.min(panelX + panelW - choiceW - 4, Math.max(panelX + 4, navX + navW - choiceW));
+                int choiceH = Math.min(Math.max(28, panelH - 28), providers.size() * 20 + 8);
+                int choiceY = Math.max(bounds.y(), footer - choiceH - 2);
+                g.fill(choiceX, choiceY, choiceX + choiceW, choiceY + choiceH, 0xFF130E1D);
+                border(g, choiceX, choiceY, choiceW, choiceH, 0xFF6B46A8);
+                int rowY = choiceY + 4;
+                for (var provider : providers) {
+                    if (rowY + 20 > choiceY + choiceH - 2) break;
+                    var p = provider;
+                    action(g, choiceX + 4, rowY, choiceW - 8, 18, Component.literal(p.name()), true, () -> navigate(p));
+                    rowY += 20;
+                }
+                g.flush();
+            } finally {
+                g.pose().popPose();
             }
         }
     }
+
     private static void navigate(NavigationRegistry.Provider provider) {
-        navigationChoices=false;
-        ClientOverlayRuntime.INSTANCE.world(dimension.replaceFirst("/", ":")).ifPresent(world->ClientOverlayRuntime.INSTANCE.navigate(provider,world,selected));
+        navigationChoices = false;
+        ClientOverlayRuntime.INSTANCE.world(dimension.replaceFirst("/", ":")).ifPresent(world -> ClientOverlayRuntime.INSTANCE.navigate(provider, world, selected));
     }
+
     private static Component eta(PidsBoardModel.Row row) {
-        return switch(row.eta()) {
-            case MINUTES -> text("minutes",row.value()); case SECONDS -> text("seconds",row.value());
-            case ARRIVED -> text("arrived"); case MISSING -> Component.literal("—");
+        return switch (row.eta()) {
+            case MINUTES -> text("minutes", row.value());
+            case SECONDS -> text("seconds", row.value());
+            case ARRIVED -> text("arrived");
+            case MISSING -> Component.literal("—");
         };
     }
-    private static void renderBoard(GuiGraphics g,int left,int y,int content,int mouseX,int mouseY) {
-        var theme=PidsStyle.parse(MTRMapConfig.INSTANCE.pidsStyle.get()); var font=Minecraft.getInstance().font;
-        var count=Component.literal((Math.min(scroll+1,rows.size()))+"–"+Math.min(rows.size(),scroll+visibleRows)+" / "+rows.size());
-        int countWidth=rows.size()>visibleRows?font.width(count)+6:0;
-        label(g,text("next_arrivals"),left,y,content-countWidth,theme.destination);
-        if(countWidth>0)label(g,count,left+content-countWidth+6,y,countWidth-6,0x77727E);y+=13;
-        if(board!=null && board.status()!=Status.READY) { label(g,text("short."+board.status().name().toLowerCase(Locale.ROOT)),left,y,content,0xA6A1AA);y+=12; }
-        var cols=PidsBoardModel.columns(content);
-        g.fill(left-2,y-2,left+content+2,y+11,0xFF000000|theme.header);
-        label(g,text("destination"),left,y,cols.destinationWidth(),0xC8CAD0);
-        label(g,text("line"),left+cols.line(),y,cols.lineWidth(),0xC8CAD0);
-        label(g,text("platform_short"),left+cols.platform(),y,cols.platformWidth(),0xC8CAD0);
-        var in=text("in");label(g,in,left+content-font.width(in),y,cols.etaWidth(),0xC8CAD0); y+=13;
-        if(rows.isEmpty()) {
-            String state=board==null?(io.github.teamcreating.mtrmap.network.MTRNetworkClient.canSendOverlay()?"loading":"unsupported"):board.status()==Status.READY?"no_service":"state."+board.status().name().toLowerCase(Locale.ROOT);
-            label(g,text(state),left,y,content,0xAAA5AE); return;
+
+    private static void renderBoard(GuiGraphics g, int left, int y, int content, int mouseX, int mouseY) {
+        var theme = PidsStyle.parse(MTRMapConfig.INSTANCE.pidsStyle.get());
+        var font = Minecraft.getInstance().font;
+        boolean hasScroll = rows.size() > visibleRows && visibleRows > 0;
+        int tableW = hasScroll ? content - 6 : content;
+
+        var count = Component.literal((Math.min(scroll + 1, rows.size())) + "–" + Math.min(rows.size(), scroll + visibleRows) + " / " + rows.size());
+        int countWidth = rows.size() > visibleRows ? font.width(count) + 6 : 0;
+        labelEllipsis(g, text("next_arrivals"), left, y, content - countWidth, theme.destination);
+        if (countWidth > 0) labelEllipsis(g, count, left + content - countWidth + 6, y, countWidth - 6, 0x77727E);
+        y += 13;
+        if (board != null && board.status() != Status.READY) {
+            labelEllipsis(g, text("short." + board.status().name().toLowerCase(Locale.ROOT)), left, y, content, 0xA6A1AA);
+            y += 12;
         }
-        scroll=Math.min(scroll,Math.max(0,rows.size()-visibleRows));
-        for(int i=scroll;i<Math.min(rows.size(),scroll+visibleRows);i++) {
-            var row=rows.get(i);int top=y+(i-scroll)*ROW_HEIGHT;
-            if(theme.stripes && i%2==0)g.fill(left-2,top-1,left+content+2,top+ROW_HEIGHT-1,0xFF171B22);
-            g.fill(left,top+ROW_HEIGHT-2,left+content,top+ROW_HEIGHT-1,0xFF29252F);
-            label(g,Component.literal(clean(row.destination())),left,top+2,cols.destinationWidth(),theme.destination);
-            g.fill(left+cols.line(),top+3,left+cols.line()+5,top+8,0xFF000000|row.color());
-            label(g,Component.literal(clean(row.route())),left+cols.line()+8,top+2,cols.lineWidth()-8,theme.secondary);
-            var platform=Component.literal(clean(row.platform()));
-            label(g,platform,left+cols.platform()+Math.max(0,(cols.platformWidth()-font.width(platform))/2),top+2,cols.platformWidth(),theme.destination);
-            var time=eta(row);label(g,time,left+content-Math.min(cols.etaWidth(),font.width(time)),top+2,cols.etaWidth(),0xFFD34E);
-            if(row.scheduled()||row.terminating())label(g,text(row.terminating()?"terminating":"scheduled_short"),left,top+12,content,0x918C96);
-            if(mouseX>=left && mouseX<left+content && mouseY>=top && mouseY<top+ROW_HEIGHT && !navigationChoices) {
-                var details=new ArrayList<Component>();details.add(Component.literal(clean(row.destination())).withStyle(ChatFormatting.YELLOW));
-                details.add(Component.literal(clean(row.route())));details.add(text("platform_label",clean(row.platform())));details.add(eta(row));
-                if(row.eta()==PidsBoardModel.Eta.MISSING)details.add(text("no_prediction",clean(row.platform())));
-                if(row.terminating())details.add(text("terminating"));if(row.scheduled())details.add(text("scheduled"));
-                g.renderComponentTooltip(font,details,mouseX,mouseY);
+        var cols = PidsBoardModel.columns(tableW);
+        g.fill(left - 2, y - 2, left + tableW + 2, y + 11, 0xFF000000 | theme.header);
+        labelEllipsis(g, text("destination"), left, y, cols.destinationWidth(), 0xC8CAD0);
+        labelEllipsis(g, text("line"), left + cols.line(), y, cols.lineWidth(), 0xC8CAD0);
+        labelEllipsis(g, text("platform_short"), left + cols.platform(), y, cols.platformWidth(), 0xC8CAD0);
+        var in = text("in");
+        labelEllipsis(g, in, left + tableW - Math.min(cols.etaWidth(), font.width(in)), y, cols.etaWidth(), 0xC8CAD0);
+        y += 13;
+        if (rows.isEmpty()) {
+            String state = board == null ? (io.github.teamcreating.mtrmap.network.MTRNetworkClient.canSendOverlay() ? "loading" : "unsupported")
+                    : board.status() == Status.READY ? "no_service" : "state." + board.status().name().toLowerCase(Locale.ROOT);
+            labelEllipsis(g, text(state), left, y, content, 0xAAA5AE);
+            return;
+        }
+        scroll = Math.min(scroll, Math.max(0, rows.size() - visibleRows));
+        for (int i = scroll; i < Math.min(rows.size(), scroll + visibleRows); i++) {
+            var row = rows.get(i);
+            int top = y + (i - scroll) * ROW_HEIGHT;
+            if (theme.stripes && i % 2 == 0) g.fill(left - 2, top - 1, left + tableW + 2, top + ROW_HEIGHT - 1, 0xFF171B22);
+            g.fill(left, top + ROW_HEIGHT - 2, left + tableW, top + ROW_HEIGHT - 1, 0xFF29252F);
+
+            String destStr = clean(row.destination());
+            if (destStr.isEmpty()) destStr = "—";
+            int destColor = row.eta() == PidsBoardModel.Eta.MISSING ? theme.secondary : theme.destination;
+            labelEllipsis(g, Component.literal(destStr), left, top + 2, cols.destinationWidth(), destColor);
+
+            g.fill(left + cols.line(), top + 3, left + cols.line() + 5, top + 8, 0xFF000000 | row.color());
+            labelEllipsis(g, Component.literal(clean(row.route())), left + cols.line() + 8, top + 2, cols.lineWidth() - 8, theme.secondary);
+
+            var platform = Component.literal(clean(row.platform()));
+            int platW = Math.min(cols.platformWidth(), font.width(platform));
+            labelEllipsis(g, platform, left + cols.platform() + Math.max(0, (cols.platformWidth() - platW) / 2), top + 2, cols.platformWidth(), theme.destination);
+
+            var time = eta(row);
+            labelEllipsis(g, time, left + tableW - Math.min(cols.etaWidth(), font.width(time)), top + 2, cols.etaWidth(), 0xFFD34E);
+
+            if (row.scheduled() || row.terminating()) {
+                labelEllipsis(g, text(row.terminating() ? "terminating" : "scheduled_short"), left, top + 12, tableW, 0x918C96);
+            }
+            if (mouseX >= left && mouseX < left + tableW && mouseY >= top && mouseY < top + ROW_HEIGHT
+                    && !navigationChoices && !layersMenuOpen && pendingTooltip == null) {
+                var details = new ArrayList<Component>();
+                String titleText = destStr.equals("—") ? clean(row.route()) : destStr;
+                details.add(Component.literal(titleText).withStyle(ChatFormatting.YELLOW));
+                details.add(Component.literal(clean(row.route())));
+                details.add(text("platform_label", clean(row.platform())));
+                details.add(eta(row));
+                if (row.eta() == PidsBoardModel.Eta.MISSING) details.add(text("no_prediction", clean(row.platform())));
+                if (row.terminating()) details.add(text("terminating"));
+                if (row.scheduled()) details.add(text("scheduled"));
+                queueTooltip(details, mouseX, mouseY);
             }
         }
+        if (hasScroll) {
+            int trackX = left + content - 3;
+            int trackH = visibleRows * ROW_HEIGHT - 2;
+            g.fill(trackX, y, trackX + 2, y + trackH, 0xFF241E2E);
+            int thumbH = Math.max(8, (int) Math.round(trackH * ((double) visibleRows / rows.size())));
+            int maxOffset = Math.max(1, rows.size() - visibleRows);
+            int thumbY = y + (int) Math.round((trackH - thumbH) * ((double) scroll / maxOffset));
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, 0xFF7B57B8);
+        }
     }
+
+    private static void queueTooltip(List<Component> lines, int x, int y) {
+        pendingTooltip = lines;
+        pendingTipX = x;
+        pendingTipY = y;
+    }
+
     private static void rebuildRows() {
-        long second=System.nanoTime()/1_000_000_000L;if(second==rowSecond)return;rowSecond=second;
-        long now=board==null?0:board.serverNow()+(board.status()==Status.STALE?0:Math.max(0,System.nanoTime()-boardReceived)/1_000_000);
-        rows=PidsBoardModel.rows(board,now);
+        long second = System.nanoTime() / 1_000_000_000L;
+        if (second == rowSecond) return;
+        rowSecond = second;
+        long now = board == null ? 0 : board.serverNow() + (board.status() == Status.STALE ? 0 : Math.max(0, System.nanoTime() - boardReceived) / 1_000_000);
+        rows = PidsBoardModel.rows(board, now, routeDestinations);
     }
-    private static String canonical(String id) { return Long.toUnsignedString(Long.parseUnsignedLong(id,16),16); }
+
+    private static String canonical(String id) { return Long.toUnsignedString(Long.parseUnsignedLong(id, 16), 16); }
+
     private static void select(Target target) {
-        selected=target.station;marker=target.marker;expanded=false;choices.clear();navigationChoices=false;scroll=0;
-        anchorX=(int)target.x+12;anchorY=(int)target.y-10;stop();
+        selected = target.station; marker = target.marker; expanded = false;
+        choices.clear(); navigationChoices = false; layersMenuOpen = false; scroll = 0;
+        anchorX = (int) target.x + 12; anchorY = (int) target.y - 10; stop();
     }
-    public static boolean down(double x,double y,int button) {
-        if(!valid()||button!=0)return false;
-        press=true;dragged=false;pressX=x;pressY=y;
-        pressed=buttons.stream().filter(b->b.contains(x,y)).reduce((a,b)->b).orElse(null);uiPress=blocks(x,y);return uiPress;
+
+    public static boolean down(double x, double y, int button) {
+        if (!valid() || button != 0) return false;
+        press = true; dragged = false; pressX = x; pressY = y;
+        pressed = buttons.stream().filter(b -> b.contains(x, y)).reduce((a, b) -> b).orElse(null);
+        uiPress = blocks(x, y);
+        return uiPress;
     }
-    public static void pointer(double x,double y) { if(press&&Math.hypot(x-pressX,y-pressY)>4)dragged=true; }
-    public static boolean up(double x,double y,int button) {
-        if(!valid()||button!=0||!press)return false;
-        pointer(x,y);press=false;boolean consumed=uiPress;
-        if(!dragged) {
-            if(pressed!=null&&pressed.contains(x,y)&&pressed.enabled) { focus=buttons.indexOf(pressed);pressed.action.run(); }
-            else if(uiPress&&(!choices.isEmpty()||navigationChoices)) { choices.clear();navigationChoices=false; }
-            else if(!uiPress&&MTRMapConfig.INSTANCE.enabled.get()) {
-                var unique=new LinkedHashMap<String,Target>();near(x,y).forEach(t->unique.putIfAbsent(t.station,t));
-                if(unique.size()==1)select(unique.values().iterator().next());
-                else if(!unique.isEmpty()) { choices.clear();choices.addAll(unique.values()); }
+
+    public static void pointer(double x, double y) {
+        if (press && Math.hypot(x - pressX, y - pressY) > 4) dragged = true;
+    }
+
+    public static boolean up(double x, double y, int button) {
+        if (!valid() || button != 0 || !press) return false;
+        pointer(x, y); press = false; boolean consumed = uiPress;
+        if (!dragged) {
+            if (pressed != null && pressed.contains(x, y) && pressed.enabled) {
+                focus = buttons.indexOf(pressed);
+                pressed.action.run();
+            } else if (uiPress && (layersMenuOpen || !choices.isEmpty() || navigationChoices)) {
+                if (layersMenuOpen && !layersRect.contains(x, y)) {
+                    layersMenuOpen = false;
+                    JourneyMapIntegration.refreshToolbar();
+                }
+                choices.clear();
+                navigationChoices = false;
+            } else if (!uiPress && MTRMapConfig.INSTANCE.enabled.get()) {
+                var unique = uniqueNear(x, y);
+                if (unique.size() == 1) select(unique.get(0));
+                else if (unique.size() > 1) {
+                    choices.clear();
+                    choices.addAll(unique);
+                    choiceAnchorX = (int) x + 10;
+                    choiceAnchorY = (int) y - 6;
+                }
             }
         }
-        pressed=null;return consumed;
+        pressed = null;
+        return consumed;
     }
-    public static boolean wheel(double x,double y,double amount) {
-        if(!blocks(x,y))return false;
-        scroll=Math.max(0,Math.min(Math.max(0,rows.size()-visibleRows),scroll-(int)Math.signum(amount)*3));return true;
+
+    public static boolean wheel(double x, double y, double amount) {
+        if (!blocks(x, y)) return false;
+        if (selected != null && expanded && x >= panelX && x < panelX + panelW && y >= panelY && y < panelY + panelH) {
+            scroll = Math.max(0, Math.min(Math.max(0, rows.size() - visibleRows), scroll - (int) Math.signum(amount) * 3));
+        }
+        return true;
     }
-    public static boolean key(int key,int modifiers) {
-        if(!valid())return false;
-        if(key==GLFW.GLFW_KEY_ESCAPE) {
-            if(!choices.isEmpty()||navigationChoices) { choices.clear();navigationChoices=false;return true; }
-            if(selected!=null) { selected=null;stop();return true; }return false;
+
+    public static boolean key(int key, int modifiers) {
+        if (!valid()) return false;
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            if (layersMenuOpen || !choices.isEmpty() || navigationChoices) {
+                layersMenuOpen = false; choices.clear(); navigationChoices = false;
+                JourneyMapIntegration.refreshToolbar();
+                return true;
+            }
+            if (selected != null) { selected = null; stop(); return true; }
+            return false;
         }
-        if(key==GLFW.GLFW_KEY_TAB&&selected!=null) {
-            if(!buttons.isEmpty()) { focus=Math.floorMod(focus+((modifiers&GLFW.GLFW_MOD_SHIFT)!=0?-1:1),buttons.size());Minecraft.getInstance().getNarrator().sayNow(buttons.get(focus).label); }return true;
+        if (key == GLFW.GLFW_KEY_TAB && (selected != null || layersMenuOpen || !choices.isEmpty())) {
+            if (!buttons.isEmpty()) {
+                focus = Math.floorMod(focus + ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? -1 : 1), buttons.size());
+                Minecraft.getInstance().getNarrator().sayNow(buttons.get(focus).label);
+            }
+            return true;
         }
-        if(selected!=null&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)&&focus>=0&&focus<buttons.size()) {
-            var b=buttons.get(focus);if(b.enabled)b.action.run();return true;
+        if ((selected != null || layersMenuOpen || !choices.isEmpty())
+                && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_SPACE) && focus >= 0 && focus < buttons.size()) {
+            var b = buttons.get(focus);
+            if (b.enabled) b.action.run();
+            return true;
         }
-        if(selected!=null&&expanded&&(key==GLFW.GLFW_KEY_PAGE_DOWN||key==GLFW.GLFW_KEY_PAGE_UP)) {
-            scroll=Math.max(0,Math.min(Math.max(0,rows.size()-visibleRows),scroll+(key==GLFW.GLFW_KEY_PAGE_DOWN?visibleRows:-visibleRows)));return true;
+        if (selected != null && expanded && (key == GLFW.GLFW_KEY_PAGE_DOWN || key == GLFW.GLFW_KEY_PAGE_UP)) {
+            scroll = Math.max(0, Math.min(Math.max(0, rows.size() - visibleRows), scroll + (key == GLFW.GLFW_KEY_PAGE_DOWN ? visibleRows : -visibleRows)));
+            return true;
         }
         return false;
     }
+
     public static void tick() {
-        if(!valid()||!MTRMapConfig.INSTANCE.enabled.get()) { if(subscription!=null)stop();if(!valid()&&screen!=null)clear();return; }
-        if(!expanded||selected==null)return;
-        if(subscription==null)ClientOverlayRuntime.INSTANCE.world(dimension.replaceFirst("/", ":")).ifPresent(world->{
-            subscription=ClientOverlayRuntime.INSTANCE.watchStation(world,selected,value->{board=value;boardReceived=System.nanoTime();rowSecond=Long.MIN_VALUE;});
-            board=subscription.latest();rowSecond=Long.MIN_VALUE;
+        if (!valid() || !MTRMapConfig.INSTANCE.enabled.get()) {
+            if (subscription != null) stop();
+            if (!valid() && screen != null) clear();
+            return;
+        }
+        if (!expanded || selected == null) return;
+        if (subscription == null) ClientOverlayRuntime.INSTANCE.world(dimension.replaceFirst("/", ":")).ifPresent(world -> {
+            subscription = ClientOverlayRuntime.INSTANCE.watchStation(world, selected, value -> { board = value; boardReceived = System.nanoTime(); rowSecond = Long.MIN_VALUE; });
+            board = subscription.latest(); rowSecond = Long.MIN_VALUE;
         });
     }
-    private static void stop() { if(subscription!=null) { subscription.close();subscription=null; }board=null;rows=List.of();rowSecond=Long.MIN_VALUE; }
-    public static void clear() { stop();screen=null;dimension=selected=null;marker=null;targetCatalog=null;platformStations=Map.of();expanded=press=uiPress=navigationChoices=false;buttons.clear();targets.clear();choices.clear();scroll=0;focus=-1; }
+
+    private static void stop() {
+        if (subscription != null) { subscription.close(); subscription = null; }
+        board = null; rows = List.of(); rowSecond = Long.MIN_VALUE;
+    }
+
+    public static void clear() {
+        stop(); screen = null; dimension = selected = null; marker = null;
+        targetCatalog = null; cachedPalette = null; platformStations = Map.of(); routeDestinations = Map.of(); routeColors = Map.of();
+        expanded = press = uiPress = navigationChoices = layersMenuOpen = false;
+        buttons.clear(); targets.clear(); choices.clear(); scroll = 0; focus = -1; pendingTooltip = null;
+    }
 }

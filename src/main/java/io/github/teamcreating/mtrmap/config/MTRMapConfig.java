@@ -30,6 +30,7 @@ public class MTRMapConfig {
         public final ForgeConfigSpec.BooleanValue trackLinesEnabled;
         public final ForgeConfigSpec.BooleanValue trainCarsEnabled;
         public final ForgeConfigSpec.ConfigValue<String> pidsStyle;
+        public final ForgeConfigSpec.ConfigValue<String> hudDock;
 
         // Full-network sync (requires the mod on the server)
         public final ForgeConfigSpec.BooleanValue networkSyncEnabled;
@@ -79,6 +80,9 @@ public class MTRMapConfig {
 
                 pidsStyle = builder.define("pidsStyle", "british", value -> value instanceof String str && (str.equals("british") || str.equals("european")));
 
+                hudDock = builder.comment("Xaero map controls dock position: top_right or left")
+                                .define("hudDock", "top_right", value -> value instanceof String str && (str.equals("top_right") || str.equals("left")));
+
                 networkSyncEnabled = builder
                                 .comment("Request full-network snapshots from servers that also run this mod (Create-train-map-style whole-network view). Client-only servers fall back to radius-limited MTR data automatically")
                                 .define("networkSync.enabled", true);
@@ -113,6 +117,8 @@ public class MTRMapConfig {
         }
 
         public static void setPidsStyle(String style) { INSTANCE.pidsStyle.set(PidsStyle.parse(style).key); SPEC.save(); }
+        public static void setHudDock(String dock) { INSTANCE.hudDock.set(io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.parse(dock).key); SPEC.save(); }
+        public static void save() { SPEC.save(); }
 
         public static void register(ModContainer modContainer) {
                 migrateLegacyConfig();

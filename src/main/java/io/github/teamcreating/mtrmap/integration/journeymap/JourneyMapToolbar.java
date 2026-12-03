@@ -2,6 +2,7 @@ package io.github.teamcreating.mtrmap.integration.journeymap;
 
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
+import io.github.teamcreating.mtrmap.extension.OverlayUi;
 import journeymap.api.v2.client.fullscreen.IThemeButton;
 import journeymap.api.v2.common.event.FullscreenEventRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -10,15 +11,18 @@ import net.minecraft.network.chat.Component;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/** Native JourneyMap fullscreen add-on buttons for the two path layers. */
+/** Native JourneyMap fullscreen add-on buttons for path layers and overlay settings. */
 final class JourneyMapToolbar {
 
     private static final ResourceLocation TRACK_ICON_ON = icon("track_icon_on");
     private static final ResourceLocation TRACK_ICON_OFF = icon("track_icon_off");
     private static final ResourceLocation ROUTE_ICON_ON = icon("route_icon_on");
     private static final ResourceLocation ROUTE_ICON_OFF = icon("route_icon_off");
+    private static final ResourceLocation LAYERS_ICON_ON = icon("layers_icon_on");
+    private static final ResourceLocation LAYERS_ICON_OFF = icon("layers_icon_off");
     private static IThemeButton trackButton;
     private static IThemeButton routeButton;
+    private static IThemeButton layersButton;
     private static Field themeIconField;
     private static Field themeTextureField;
     private static Method loadThemeTexture;
@@ -26,8 +30,10 @@ final class JourneyMapToolbar {
     private static boolean iconWarningLogged;
     private static Boolean trackIconEnabled;
     private static Boolean routeIconEnabled;
+    private static Boolean layersIconEnabled;
     private static long lastTrackClick;
     private static long lastRouteClick;
+    private static long lastLayersClick;
     private static boolean registered;
 
     private JourneyMapToolbar() {
@@ -41,14 +47,19 @@ final class JourneyMapToolbar {
         FullscreenEventRegistry.ADDON_BUTTON_DISPLAY_EVENT.subscribe(MTRMap.MOD_ID, event -> {
             final boolean tracksEnabled = MTRMapConfig.INSTANCE.trackLinesEnabled.get();
             final boolean routesEnabled = MTRMapConfig.INSTANCE.routeLinesEnabled.get();
+            final boolean layersOpen = OverlayUi.isLayersMenuOpen();
             trackButton = event.getThemeButtonDisplay().addThemeToggleButton(text("tracks_on"), text("tracks_off"),
                     tracksEnabled ? TRACK_ICON_ON : TRACK_ICON_OFF, tracksEnabled, button -> toggle(true));
             routeButton = event.getThemeButtonDisplay().addThemeToggleButton(text("routes_on"), text("routes_off"),
                     routesEnabled ? ROUTE_ICON_ON : ROUTE_ICON_OFF, routesEnabled, button -> toggle(false));
+            layersButton = event.getThemeButtonDisplay().addThemeToggleButton(text("layers_on"), text("layers_off"),
+                    layersOpen ? LAYERS_ICON_ON : LAYERS_ICON_OFF, layersOpen, button -> toggleLayers());
             trackIconEnabled = tracksEnabled;
             routeIconEnabled = routesEnabled;
+            layersIconEnabled = layersOpen;
             trackButton.setTooltip(text("tracks_tooltip"));
             routeButton.setTooltip(text("routes_tooltip"));
+            layersButton.setTooltip(text("layers_tooltip"));
         });
     }
 
@@ -71,6 +82,15 @@ final class JourneyMapToolbar {
                 routeIconEnabled = enabled;
             }
         }
+        if (layersButton != null) {
+            layersButton.setTooltip(text("layers_tooltip"));
+            final boolean open = OverlayUi.isLayersMenuOpen();
+            layersButton.setToggled(open);
+            if (!Boolean.valueOf(open).equals(layersIconEnabled)) {
+                updateIcon(layersButton, open ? LAYERS_ICON_ON : LAYERS_ICON_OFF);
+                layersIconEnabled = open;
+            }
+        }
     }
 
     private static String text(String key) { return Component.translatable("mtrmap.ui." + key).getString(); }
@@ -90,8 +110,20 @@ final class JourneyMapToolbar {
             lastRouteClick = now;
             MTRMapConfig.INSTANCE.routeLinesEnabled.set(!MTRMapConfig.INSTANCE.routeLinesEnabled.get());
         }
+        MTRMapConfig.save();
         refreshButtons();
         JourneyMapIntegration.requestSync();
+    }
+
+    private static void toggleLayers() {
+        final long now = System.nanoTime();
+        if (now - lastLayersClick < 150_000_000L) {
+            refreshButtons();
+            return;
+        }
+        lastLayersClick = now;
+        OverlayUi.toggleLayersMenu();
+        refreshButtons();
     }
 
     private static ResourceLocation icon(String name) {

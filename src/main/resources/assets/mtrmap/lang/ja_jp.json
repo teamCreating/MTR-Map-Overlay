@@ -98,5 +98,18 @@
   "mtrmap.pids_style.european": "欧州式",
   "mtrmap.ui.state.unavailable": "予測なし",
   "mtrmap.ui.state.ambiguous": "一致する運行情報が複数あります",
-  "mtrmap.ui.short.ambiguous": "一致する運行情報が複数あります"
+  "mtrmap.ui.short.ambiguous": "一致する運行情報が複数あります",
+  "mtrmap.train.nearby_sync_off": "MTR · 近くの列車のみ（全域同期オフ）",
+  "mtrmap.train.disabled": "MTR · 列車非表示",
+  "mtrmap.ui.menu_tooltip": "MTRオーバーレイ設定を開く",
+  "mtrmap.ui.layers_on": "レイヤー設定：オン",
+  "mtrmap.ui.layers_off": "レイヤー設定",
+  "mtrmap.ui.layers_tooltip": "MTR Map Overlay レイヤー・表示設定",
+  "mtrmap.ui.dock_position": "ボタン配置：%s",
+  "mtrmap.dock.top_right": "右上",
+  "mtrmap.dock.left": "左",
+  "mtrmap.ui.status_title": "MTR マップオーバーレイ状態",
+  "mtrmap.ui.status_network_full": "静的路線網：サーバー全域スナップショット（%s路線、%s地点）",
+  "mtrmap.ui.status_network_nearby": "静的路線網：クライアント周辺データ（%s路線、%s地点）",
+  "mtrmap.ui.status_trains_off": "リアルタイム列車：レイヤー設定でオフ"
 }

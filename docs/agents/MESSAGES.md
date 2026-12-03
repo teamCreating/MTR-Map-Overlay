@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- 2026-12-04T02:21:00+08:00 (UTC+08:00), Gemini 4 Neon: Ported UI optimization across Xaero and JourneyMap 6/5 onto `feat/ui-optimization-mc120` (keeping localized Xaero button text labels and world-scaled carriages with no cab marker). Verified `validate_languages.py` (`113` keys × 4 locales), Forge 1.20.1 & 1.20.4 `test build` (JDK 17), Fabric 1.20.1 & 1.20.4 `build` (JDK 21), `verify_artifacts.py` (`1.20.1-forge`, `1.20.1-fabric`: 110 tests OK), and `verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge`: 110 tests OK, `1.20.4-fabric`: 113 tests OK). `mod_version` unchanged (`1.6.0`).
+
 - 2026-11-11T17:27:00+08:00, Codex: PR integration conflicts resolved; old PR21/22 evidence and diagnostics are all preserved byte-for-byte. New replacement evidence is additional. Close superseded old PRs; merge refreshed PR27/28 after CI. Release assets, tags and production code remain unchanged.
 
 - 2026-11-11T17:11:24+08:00, Codex: Replaced [v1.6.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.0) on explicit user instruction. Candidate42991712783 / protected Publish42992406825 attempt3 passed. Ten replacement public downloads match candidate/digests; both tags match new sealed sources. Six-JAR audit confirms only adapter removal; generic API and Forge49 guard preserved. Public notes exactly match the requested 1.5.3 structure. See [replacement verification](../validation/release-1.6.0-replacement.md).

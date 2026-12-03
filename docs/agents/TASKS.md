@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] UI optimization port to MC 1.20.1 / 1.20.4 (Forge + Fabric)
+- Gemini 4 Neon, 2026-12-04T02:21:00+08:00: Ported `OverlayHostLayout`, `OverlayUi`, `MtrNameFormat`, adaptive `PidsBoardModel`, `ClientTrainStream.StatusInfo`, Forge & Fabric `hudDock` config/commands, JourneyMap 6 (`1.20.1`) and JourneyMap 5 (`compat/mc1204`) `LAYERS` toolbar button & Layer-5 tooltip fix, 7 GUI textures, 4-language parity (`113` keys), and unit tests on `feat/ui-optimization-mc120`. Verified Forge 1.20.1/1.20.4 (`test build`), Fabric 1.20.1/1.20.4 (`build`), `validate_languages.py`, and `verify_artifacts.py` for both `1.20.1` and `1.20.4`.
+
 ### [完成] Resolve release PR integration
 - Codex, 2026-11-11T17:23:32+08:00: Inspect PR27/28 conflicts and merge current base normally; preserve sealed evidence bytes and published artifacts. Verify superseded PR21/22 contents before closing them.
 

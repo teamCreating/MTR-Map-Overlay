@@ -2,30 +2,37 @@ package io.github.teamcreating.mtrmap.integration.journeymap;
 
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
+import io.github.teamcreating.mtrmap.extension.OverlayUi;
 import journeymap.client.api.display.IThemeButton;
 import journeymap.client.api.display.ThemeButtonDisplay;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/** Native JourneyMap fullscreen add-on buttons for the two path layers. */
+/** Native JourneyMap 5 fullscreen add-on buttons for path layers and overlay settings. */
 final class JourneyMapToolbar {
 
     private static final ResourceLocation TRACK_ICON_ON = icon("track_icon_on");
     private static final ResourceLocation TRACK_ICON_OFF = icon("track_icon_off");
     private static final ResourceLocation ROUTE_ICON_ON = icon("route_icon_on");
     private static final ResourceLocation ROUTE_ICON_OFF = icon("route_icon_off");
+    private static final ResourceLocation LAYERS_ICON_ON = icon("layers_icon_on");
+    private static final ResourceLocation LAYERS_ICON_OFF = icon("layers_icon_off");
     private static IThemeButton trackButton;
     private static IThemeButton routeButton;
+    private static IThemeButton layersButton;
     private static Field themeTextureField;
     private static Method loadThemeTexture;
     private static boolean iconAccessAttempted;
     private static boolean iconWarningLogged;
     private static Boolean trackIconEnabled;
     private static Boolean routeIconEnabled;
+    private static Boolean layersIconEnabled;
     private static long lastTrackClick;
     private static long lastRouteClick;
+    private static long lastLayersClick;
     private static boolean registered;
 
     private JourneyMapToolbar() {
@@ -42,16 +49,22 @@ final class JourneyMapToolbar {
     static void addButtons(ThemeButtonDisplay display) {
         final boolean tracksEnabled = MTRMapConfig.INSTANCE.trackLinesEnabled.get();
         final boolean routesEnabled = MTRMapConfig.INSTANCE.routeLinesEnabled.get();
-        trackButton = display.addThemeToggleButton("TRACKS", "grid",
+        final boolean layersOpen = OverlayUi.isLayersMenuOpen();
+        trackButton = display.addThemeToggleButton(text("tracks_off"), "grid",
                 tracksEnabled, button -> toggle(true));
-        routeButton = display.addThemeToggleButton("ROUTES", "grid",
+        routeButton = display.addThemeToggleButton(text("routes_off"), "grid",
                 routesEnabled, button -> toggle(false));
+        layersButton = display.addThemeToggleButton(text("layers_off"), "grid",
+                layersOpen, button -> toggleLayers());
         trackIconEnabled = tracksEnabled;
         routeIconEnabled = routesEnabled;
-        trackButton.setTooltip("TRACKS: physical rails");
-        routeButton.setTooltip("ROUTES: coloured route bands");
+        layersIconEnabled = layersOpen;
+        trackButton.setTooltip(text("tracks_tooltip"));
+        routeButton.setTooltip(text("routes_tooltip"));
+        layersButton.setTooltip(text("layers_tooltip"));
         updateIcon(trackButton, tracksEnabled ? TRACK_ICON_ON : TRACK_ICON_OFF);
         updateIcon(routeButton, routesEnabled ? ROUTE_ICON_ON : ROUTE_ICON_OFF);
+        updateIcon(layersButton, layersOpen ? LAYERS_ICON_ON : LAYERS_ICON_OFF);
     }
 
     static void refreshButtons() {
@@ -71,7 +84,17 @@ final class JourneyMapToolbar {
             }
             updateIcon(routeButton, enabled ? ROUTE_ICON_ON : ROUTE_ICON_OFF);
         }
+        if (layersButton != null) {
+            final boolean open = OverlayUi.isLayersMenuOpen();
+            if (!Boolean.valueOf(open).equals(layersIconEnabled)) {
+                layersButton.setToggled(open);
+                layersIconEnabled = open;
+            }
+            updateIcon(layersButton, open ? LAYERS_ICON_ON : LAYERS_ICON_OFF);
+        }
     }
+
+    private static String text(String key) { return Component.translatable("mtrmap.ui." + key).getString(); }
 
     private static void toggle(boolean track) {
         // Some JourneyMap versions call an add-on action twice for one click.
@@ -88,8 +111,20 @@ final class JourneyMapToolbar {
             lastRouteClick = now;
             MTRMapConfig.INSTANCE.routeLinesEnabled.set(!MTRMapConfig.INSTANCE.routeLinesEnabled.get());
         }
+        MTRMapConfig.save();
         refreshButtons();
         JourneyMapIntegration.requestSync();
+    }
+
+    private static void toggleLayers() {
+        final long now = System.nanoTime();
+        if (now - lastLayersClick < 150_000_000L) {
+            refreshButtons();
+            return;
+        }
+        lastLayersClick = now;
+        OverlayUi.toggleLayersMenu();
+        refreshButtons();
     }
 
     private static ResourceLocation icon(String name) {
@@ -108,8 +143,6 @@ final class JourneyMapToolbar {
                         .getMethod("getTexture", ResourceLocation.class);
             }
             final Object texture = loadThemeTexture.invoke(null, icon);
-            // JourneyMap may reload all button themes after an add-on action.
-            // Restore only a replaced icon, without resetting the native toggle each frame.
             if (themeTextureField.get(button.getButton()) != texture) {
                 themeTextureField.set(button.getButton(), texture);
             }
