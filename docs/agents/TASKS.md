@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Keep carriages visible at every zoom
+- Codex, 2026-12-04T01:00:09+08:00 (UTC+08:00): Completed 2026-12-04T01:06:29+08:00 (UTC+08:00). NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap. Commit subject: fix: scale train consists with the map.
+
 ### [完成] Train map zoom style
 - Codex, 2026-12-04T00:49:00+08:00: Update 1.21.1 map train symbols and verify shared rendering and viewport behavior. Completed 2026-12-04T00:57:41+08:00 (UTC+08:00) in 9b08a15. NeoForge and Fabric builds passed, and both maps were checked in NeoForge.
 

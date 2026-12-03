@@ -103,18 +103,7 @@ class TrainPlanarRenderingTest {
     }
 
     @Test
-    void zoomedOutCarMarkerCanBePickedBeyondItsPhysicalFootprint() {
-        final MapCar car = car(1, 10, 200);
-        final PlanarMapScene result = PlanarMapScene.build(List.of(), Map.of(), Map.of(), List.of(car),
-                false, false, 0.1, -100, -100, 100, 100);
-        assertEquals(0x172431, result.quads().getFirst().color());
-        assertTrue(result.quads().stream().anyMatch(q -> q.color() == car.color()));
-        assertEquals(car, result.pick(54, 0));
-        assertNull(result.pick(56, 0));
-    }
-
-    @Test
-    void narrowCarsHaveAnEightPixelSilhouetteAndWhiteRoofWithoutChangingXYZ() {
+    void narrowCarsHaveAnEightBlockSilhouetteAndWhiteRoofWithoutChangingXYZ() {
         final MapCar car = car(1, -40, 200);
         final PlanarMapScene result = PlanarMapScene.withCars(List.of(), List.of(car), 1, -100, -100, 100, 100);
         assertEquals(car, result.pick(3.9, 0));
@@ -127,48 +116,37 @@ class TrainPlanarRenderingTest {
     }
 
     @Test
-    void zoomedOutMarkerStaysUprightAtAFixedSize() {
-        final MapCar forward = car(1, 60, 60);
-        final MapCar sideways = new MapCar(1, 0, 1, true, "model", "route", "destination", forward.color(),
+    void sidewaysCarKeepsItsHeadingWhenZoomedOut() {
+        final MapCar sideways = new MapCar(1, 0, 1, true, "model", "route", "destination", 0xFF0000,
                 new MapVertex(10, 60, -1.5), new MapVertex(-10, 60, -1.5),
                 new MapVertex(-10, 60, 1.5), new MapVertex(10, 60, 1.5));
-        final var first = PlanarMapScene.withCars(List.of(), List.of(forward), .5, -100, -100, 100, 100);
-        final var second = PlanarMapScene.withCars(List.of(), List.of(sideways), .25, -100, -100, 100, 100);
-        assertEquals(first.carQuadCount(), second.carQuadCount());
-        for (int i = 0; i < first.carQuadCount(); i++) {
-            final var a = first.quads().get(i);
-            final var b = second.quads().get(i);
-            assertEquals(a.x1() * .5, b.x1() * .25);
-            assertEquals(a.z1() * .5, b.z1() * .25);
-            assertEquals(a.x3() * .5, b.x3() * .25);
-            assertEquals(a.z3() * .5, b.z3() * .25);
-            assertEquals(a.color(), b.color());
-        }
+        final var overview = PlanarMapScene.withCars(List.of(), List.of(sideways), .1, -100, -100, 100, 100);
+        assertEquals(sideways, overview.pick(9, 0));
+        assertNull(overview.pick(0, 9));
     }
 
     @Test
-    void mixedLengthCarsSwitchTogetherAndOnlyTheLeadingCarHasAMarker() {
+    void mixedLengthCarsAndTheirGapRemainPickableAtEveryZoom() {
         final MapCar first = car(1, 60, 60);
         final MapCar trailing = new MapCar(1, 1, 2, false, "model", "route", "dest", 0xFF0000,
                 new MapVertex(1.5, 60, 15), new MapVertex(1.5, 60, 11),
                 new MapVertex(-1.5, 60, 11), new MapVertex(-1.5, 60, 15));
-        final var overview = PlanarMapScene.withCars(List.of(), List.of(first, trailing), .749, -100, -100, 100, 100);
-        assertEquals(first, overview.pick(0, 0));
-        assertNull(overview.pick(0, 13));
-        assertTrue(overview.quads().stream().allMatch(q -> q.car() == first));
-        final var close = PlanarMapScene.withCars(List.of(), List.of(first, trailing), .75, -100, -100, 100, 100);
-        assertEquals(first, close.pick(0, 0));
-        assertEquals(trailing, close.pick(0, 13));
+        for (double scale : new double[]{.05, .749, .75, 3}) {
+            final var scene = PlanarMapScene.withCars(List.of(), List.of(first, trailing), scale, -100, -100, 100, 100);
+            assertEquals(first, scene.pick(0, 0));
+            assertNull(scene.pick(0, 10.5));
+            assertEquals(trailing, scene.pick(0, 13));
+        }
     }
 
     @Test
     void exaggeratedSilhouetteIsNotCulledAtViewportEdgeAndAdjacentCarsKeepAGap() {
         final MapCar first = car(1, 60, 60);
-        final var edge = PlanarMapScene.withCars(List.of(), List.of(first), .75, 5, -5, 20, 5);
-        assertEquals(first, edge.pick(5.2, 0));
+        final var edge = PlanarMapScene.withCars(List.of(), List.of(first), 16, 3.8, -5, 20, 5);
+        assertEquals(first, edge.pick(3.9, 0));
         final var result = scene(List.of(), List.of(first));
-        assertNull(result.pick(0, 9.9));
-        assertEquals(first, result.pick(0, 9.7));
+        assertNull(result.pick(0, 9.4));
+        assertEquals(first, result.pick(0, 9.2));
     }
 
     @Test
@@ -182,17 +160,15 @@ class TrainPlanarRenderingTest {
     }
 
     @Test
-    void carriageLengthScalesWithTheMapAndKeepsItsCouplingGaps() {
+    void carriageDimensionsAndDetailsScaleWithTheMap() {
         final MapCar car = car(1, 60, 60);
-        for (double scale : new double[]{.75, 1, 1.3, 3}) {
-            var scene = PlanarMapScene.withCars(List.of(), List.of(car), scale, -100, -100, 100, 100);
-            double min = scene.quads().stream().mapToDouble(q -> Math.min(Math.min(q.z1(), q.z2()), Math.min(q.z3(), q.z4()))).min().orElseThrow();
-            double max = scene.quads().stream().mapToDouble(q -> Math.max(Math.max(q.z1(), q.z2()), Math.max(q.z3(), q.z4()))).max().orElseThrow();
-            assertEquals(20 * scale - 1.4, (max - min) * scale, 1.0E-7);
-            assertEquals(3, scene.carQuadCount());
-            assertEquals(car, scene.pick(0, 0));
-            assertEquals(car, scene.pick(0, (max - min) * .49));
-            assertNull(scene.pick(0, (max - min) * .51));
+        final var reference = scene(List.of(), List.of(car));
+        final var outline = reference.quads().getFirst();
+        assertEquals(8, outline.x1() - outline.x3(), 1.0E-7);
+        assertEquals(18.6, outline.z1() - outline.z3(), 1.0E-7);
+        for (double scale : new double[]{.05, .749, .75, 1, 3, 16}) {
+            final var scene = PlanarMapScene.withCars(List.of(), List.of(car), scale, -100, -100, 100, 100);
+            assertEquals(reference.quads(), scene.quads());
         }
     }
 

@@ -73,7 +73,7 @@ public final class PlanarMapScene {
         }
     }
 
-    /** Only visible car bodies/markers participate, in reverse paint order. */
+    /** Only visible car bodies participate, in reverse paint order. */
     public MapCar pick(double x, double z) {
         for (int i = carTargets.size() - 1; i >= 0; i--) {
             final Quad quad = carTargets.get(i);
@@ -157,10 +157,10 @@ public final class PlanarMapScene {
             double minX, double minZ, double maxX, double maxZ) {
         final PlanarMapScene scene = new PlanarMapScene(staticQuads);
         if (!Double.isFinite(scale) || scale <= 0) return scene;
-        final double margin = 8 / scale;
+        final double margin = TrainCarGeometry.MIN_HALF_WIDTH_BLOCKS;
         for (MapCar car : cars) {
             if (!car.valid() || !car.intersects(minX - margin, minZ - margin, maxX + margin, maxZ + margin)) continue;
-            final Quad target = TrainCarGeometry.draw(car, scale, scene.carQuads::add);
+            final Quad target = TrainCarGeometry.draw(car, scene.carQuads::add);
             if (target != null) scene.carTargets.add(target);
         }
         return scene;

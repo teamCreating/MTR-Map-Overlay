@@ -457,3 +457,12 @@ Switch the whole consist at 0.75 GUI pixels per block. The previous per-car leng
 NeoForge and Fabric builds passed. NeoForge reported 104 passed tests and one opt-in save generator skipped. Both fullscreen maps were checked in NeoForge with a three-car service in a copy of GlobalTrainSyncTest, including hover at both zoom levels. The Xaero screenshots show 1.005× and 1.736×. JourneyMap was checked at map zoom 512 and 1024. Regression coverage exercises mixed lengths at the threshold, reversed markers, projected size, hover bounds and the geometry retention budget.
 
 2026-12-04T00:57:41+08:00 (UTC+08:00) — Link the completed train zoom task to implementation commit 9b08a15.
+
+
+### 2026-12-04T01:06:29+08:00 (UTC+08:00) — Scale train consists with the map
+
+The user clarified that distant trains should retain their full consists. Create draws each carriage in world coordinates and scales that layer through the host map transform. Apply the same scaling rule to MTR carriage geometry in Xaero and JourneyMap. [Create Xaero projection](https://github.com/Creators-of-Create/Create/blob/mc1.21.1/dev/src/main/java/com/simibubi/create/compat/trainmap/XaeroTrainMap.java) · [Create carriage rendering](https://github.com/Creators-of-Create/Create/blob/7ff2760e4924d35d4bc2e22c4b19923f0178cd16/src/main/java/com/simibubi/create/compat/trainmap/TrainMapManager.java)
+
+Remove the overview marker and leading-car filter. Set the existing white silhouette, outlines and end gaps in blocks so their proportions and hover geometry remain stable through zoom changes. Give both viewport culling passes enough world-space padding to retain the stylized edges.
+
+NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap. Framebuffer samples confirmed all three carriage roofs at each zoom. Station landmarks were temporarily disabled in the development config so their icons would not overlap the roof samples. The runtime check used a copy of GlobalTrainSyncTest.

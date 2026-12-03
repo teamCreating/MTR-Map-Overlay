@@ -2,7 +2,7 @@ package io.github.teamcreating.mtrmap.train;
 
 import io.github.teamcreating.mtrmap.mapdata.MapCar;
 import io.github.teamcreating.mtrmap.mapdata.MapVertex;
-import io.github.teamcreating.mtrmap.mapdata.TrainDisplayScale;
+import io.github.teamcreating.mtrmap.mapdata.TrainCarGeometry;
 import java.util.*;
 import static io.github.teamcreating.mtrmap.train.TrainSnapshot.*;
 
@@ -70,19 +70,16 @@ public final class TrainAnchorBuffer {
     public List<MapCar> cars(long now, double minX, double minZ, double maxX, double maxZ, double scale) {
         if (latest == null || !Double.isFinite(scale) || scale <= 0) return List.of();
         double t = Math.clamp((now - receivedNanos) / (double) intervalNanos, 0, 1);
-        double margin = Math.max(2, 20 / Math.max(scale, 1.0E-6));
-        boolean marker = TrainDisplayScale.marker(scale);
+        double margin = Math.max(TrainCarGeometry.MIN_HALF_WIDTH_BLOCKS, 20 / Math.max(scale, 1.0E-6));
         var result = new ArrayList<MapCar>();
         viewport.visit(minX - margin, minZ - margin, maxX + margin, maxZ + margin, entry -> {
             Pose p = entry.current(), a = entry.before();
             var d = entry.definition();
             int leading = p.reversed ? p.cars() - 1 : 0;
-            int first = marker ? leading : 0;
-            int end = marker ? leading + 1 : p.cars();
-            for (int i = first; i < end; i++) {
+            for (int i = 0; i < p.cars(); i++) {
                 var car = d.cars().get(i); int k = i * 6;
                 // Coarse swept bounds before any per-car allocation; include both sample endpoints.
-                double radius = car.length() + Math.abs(car.offset()) + margin;
+                double radius = car.length() + Math.abs(car.offset()) + Math.max(car.width() / 2, margin);
                 double left = Math.min(Math.min(a.coordinate(k), a.coordinate(k + 3)), Math.min(p.coordinate(k), p.coordinate(k + 3)));
                 double right = Math.max(Math.max(a.coordinate(k), a.coordinate(k + 3)), Math.max(p.coordinate(k), p.coordinate(k + 3)));
                 double top = Math.min(Math.min(a.coordinate(k + 2), a.coordinate(k + 5)), Math.min(p.coordinate(k + 2), p.coordinate(k + 5)));

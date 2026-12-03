@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- 2026-12-04T01:06:29+08:00 (UTC+08:00), Codex: The 1.21.1 train layer keeps every visible carriage at all zoom levels. Carriage dimensions, details and coupling gaps are defined in world units and projected by the host map. NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap.
+
 - 2026-12-04T00:57:05+08:00 (UTC+08:00), Codex: Completed the shared 1.21.1 train zoom style on feat/train-map-zoom-style. NeoForge and Fabric builds passed. NeoForge reported 104 passed tests and one opt-in save generator skipped. Both fullscreen maps were checked in NeoForge with a three-car service in a copy of GlobalTrainSyncTest, including hover at both zoom levels. See the root walkthrough for the zoom threshold and rendering details.
 
 - 2026-11-11T17:26:03+08:00, Codex: PR integration conflicts resolved; old PR21/22 evidence and diagnostics are all preserved byte-for-byte. New replacement evidence is additional. Close superseded old PRs; merge refreshed PR27/28 after CI. Release assets, tags and production code remain unchanged.
