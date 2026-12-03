@@ -466,3 +466,16 @@ The user clarified that distant trains should retain their full consists. Create
 Remove the overview marker and leading-car filter. Set the existing white silhouette, outlines and end gaps in blocks so their proportions and hover geometry remain stable through zoom changes. Give both viewport culling passes enough world-space padding to retain the stylized edges.
 
 NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap. Framebuffer samples confirmed all three carriage roofs at each zoom. Station landmarks were temporarily disabled in the development config so their icons would not overlap the roof samples. The runtime check used a copy of GlobalTrainSyncTest.
+
+
+### 2026-12-04T02:10:00+08:00 (UTC+08:00) — UI optimization across Xaero and JourneyMap
+
+Redesigned the in-map UI (`OverlayHostLayout`, `OverlayUi`, `MtrNameFormat`, `PidsBoardModel`, `ClientTrainStream`, `XaeroRouteRenderer`, `JourneyMapForegroundRenderer`, `JourneyMapToolbar`, `TrainMapTooltip`, `JourneyMapLandmarkManager`) while keeping text labels on Xaero controls (`Routes`, `Tracks`, `MTR ▾`) and preserving world-scaled carriages with no upright cab marker:
+
+- Host-safe layout (`OverlayHostLayout`) places Xaero controls in the top-right beside the compass (auto-wrapping below the compass at narrow viewports such as `427x240`, or left-docked via `hudDock`), keeping HowToGo's `Map display` and Create's toggle unobstructed.
+- Shared floating Layers Popover (plus a third native `LAYERS` toolbar button in JourneyMap) exposes all 8 layer/visibility toggles, `PidsStyle`, and `hudDock` with immediate config persistence across NeoForge and Fabric.
+- Status Pill (`ClientTrainStream.StatusInfo`) sits cleanly clear of Xaero's `≡`/zoom and above JourneyMap's `UI Theme`, with a diagnostic hover tooltip; Focus Pill moves to top-center below map coordinates.
+- Unified Z-order with explicit `GuiGraphics.flush()` depth separation stops dock/map glyphs from bleeding through panels, fixes JourneyMap station/platform icons drawing over `TrainMapTooltip`, and enforces a single Layer-5 tooltip winner.
+- `MtrNameFormat` normalizes `||` to ` · ` and `|` to single spaces; station tooltips and headers resolve route swatches; `uniqueNear` deduplicates same-station landmarks (preferring `STATION` over `PLATFORM`); PIDS uses `…` ellipsis, adaptive `platform`/`eta` columns, static route terminus fallback, a 3px scrollbar, and `0.45` platform zoom threshold.
+
+Verified with `python tools/validate_languages.py` (113 keys × 4 locales), NeoForge `./gradlew test` (107 passed, 1 opt-in skipped), NeoForge `./gradlew build`, Fabric `./fabric/gradlew -p fabric build`, and real-client NeoForge screenshots in Xaero and JourneyMap.

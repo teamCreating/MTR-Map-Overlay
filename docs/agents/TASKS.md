@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] UI optimization across Xaero and JourneyMap
+- Gemini 4 Neon, 2026-12-04T01:46:00+08:00 → 2026-12-04T02:10:00+08:00: Host-safe HUD layout preserving localized text labels, shared Layers Popover + JourneyMap native `LAYERS` button, dark Status Pill + top-center Focus Pill, unified Z-order and single Layer-5 tooltip arbitration, `MtrNameFormat` + colored route swatches, `uniqueNear` same-station deduplication, adaptive PIDS columns/ellipsis/scrollbar, and `0.45` platform scale threshold. Verified with 4-language parity (113 keys), NeoForge 107/108 tests (1 opt-in skipped), NeoForge & Fabric 1.21.1 builds, and real-client Xaero/JourneyMap screenshot checks.
+
 ### [完成] Keep carriages visible at every zoom
 - Codex, 2026-12-04T01:00:09+08:00 (UTC+08:00): Completed 2026-12-04T01:06:29+08:00 (UTC+08:00). NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap. Commit subject: fix: scale train consists with the map.
 

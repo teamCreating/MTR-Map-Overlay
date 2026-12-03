@@ -2,22 +2,22 @@ package io.github.teamcreating.mtrmap.integration.xaero;
 
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
-import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
-import io.github.teamcreating.mtrmap.train.ClientTrainStream;
-import io.github.teamcreating.mtrmap.mapdata.PlanarMapScene;
+import io.github.teamcreating.mtrmap.extension.MtrNameFormat;
+import io.github.teamcreating.mtrmap.extension.OverlayUi;
+import io.github.teamcreating.mtrmap.extension.ViewRenderer;
 import io.github.teamcreating.mtrmap.mapdata.ClientPlanarScenes;
 import io.github.teamcreating.mtrmap.mapdata.MapCar;
-import io.github.teamcreating.mtrmap.integration.TrainMapTooltip;
+import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
 import io.github.teamcreating.mtrmap.mapdata.MapLandmark;
-import io.github.teamcreating.mtrmap.mapdata.MapRoute;
 import io.github.teamcreating.mtrmap.mapdata.MapTrack;
+import io.github.teamcreating.mtrmap.mapdata.PlanarMapScene;
 import io.github.teamcreating.mtrmap.mapdata.TrackRoutePalette;
 import io.github.teamcreating.mtrmap.mixin.client.xaero.XaeroWorldMapAccessor;
+import io.github.teamcreating.mtrmap.train.ClientTrainStream;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
@@ -29,23 +29,15 @@ import xaero.map.gui.GuiMap;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Renders the MTR path layer (route lines & track geometry) on Xaero's World
- * Map. Called from {@code XaeroWorldMapMixin} during GuiMap rendering.
- *
- * <p>Modelled after Create mod's train map integration: the pose is
- * transformed into world coordinates (center -&gt; map scale -&gt; camera
- * offset) so route geometry can be emitted in world units and follows the
- * map while panning/zooming.</p>
+ * Renders the MTR path layer (route lines, track geometry, live trains &amp; landmarks) on Xaero's World Map.
  */
 public class XaeroRouteRenderer {
 
-    /** Stop hit radius (in blocks) for hover picking. */
-    private static final double STOP_PICK_RADIUS = 20.0;
-    /** Segment hit distance (in blocks) for hover picking. */
-    private static final double SEGMENT_PICK_RADIUS = 10.0;
+    private static final double SEGMENT_PICK_MIN_BLOCKS = 4.0;
+    private static final double SEGMENT_PICK_MAX_BLOCKS = 40.0;
+    private static final double SEGMENT_PICK_GUI_PX = 8.0;
     private static final int MAX_TOOLTIP_ROUTES = 4;
     private static final ResourceLocation STATION_ICON = ResourceLocation.fromNamespaceAndPath(MTRMap.MOD_ID,
             "textures/atlas/marker/train_station.png");
@@ -54,47 +46,20 @@ public class XaeroRouteRenderer {
     private static final int STATION_ICON_SIZE = 12;
     private static final int DEPOT_ICON_SIZE = 10;
     private static final int PLATFORM_ICON_SIZE = 5;
-    private static final double PLATFORM_MIN_SCALE = 0.15;
+    private static final double PLATFORM_MIN_SCALE = 0.45;
 
-    private static final int WIDGET_X = 5;
-    private static final int WIDGET_Y = 60;
-    private static final int WIDGET_WIDTH = 78;
-    private static final int WIDGET_HEIGHT = 23;
-    private static final int WIDGET_SPACING = 5;
-    private static final ResourceLocation ROUTE_ICON_ON = toggleIcon("route_on");
-    private static final ResourceLocation ROUTE_ICON_OFF = toggleIcon("route_off");
-    private static final ResourceLocation TRACK_ICON_ON = toggleIcon("track_on");
-    private static final ResourceLocation TRACK_ICON_OFF = toggleIcon("track_off");
-
-    /** Set once the render hook is known to work, so users can diagnose silent mixin failures. */
     private static boolean renderHookVerified = false;
     private static boolean warnedNoData = false;
     private static Runnable pendingUi;
 
     /** Run after host player markers and controls, independently of the map geometry hook. */
     public static void renderUi() {
-        var draw = pendingUi; pendingUi = null;
+        var draw = pendingUi;
+        pendingUi = null;
         if (draw != null) draw.run();
     }
 
-    public static boolean onMouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) {
-            return false;
-        }
-        if (isHovered(mouseX, mouseY, 0)) {
-            MTRMapConfig.INSTANCE.routeLinesEnabled.set(!MTRMapConfig.INSTANCE.routeLinesEnabled.get());
-            return true;
-        }
-        if (isHovered(mouseX, mouseY, 1)) {
-            MTRMapConfig.INSTANCE.trackLinesEnabled.set(!MTRMapConfig.INSTANCE.trackLinesEnabled.get());
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * Main render entry point, called from the mixin.
-     */
+    /** Main render entry point, called from {@code XaeroWorldMapMixin}. */
     public static void onRender(GuiGraphics graphics, GuiMap screen, int mouseX, int mouseY, float partialTick) {
         pendingUi = null;
 
@@ -105,8 +70,6 @@ public class XaeroRouteRenderer {
 
         final Minecraft mc = Minecraft.getInstance();
 
-        // Resolve the dimension currently being viewed on the map, guarded so a
-        // Xaero internals change can never break the whole render.
         ResourceKey<Level> viewedDimension = null;
         double cameraX = 0;
         double cameraZ = 0;
@@ -124,67 +87,56 @@ public class XaeroRouteRenderer {
             }
         }
 
-        // MTR client data belongs to the player's dimension. Without server-synced
-        // data we can only draw the dimension the player is actually in.
-        // Key format matches MTR's world ids ("minecraft/overworld", slash not colon).
         final String dimensionKey;
         if (viewedDimension == null) {
             dimensionKey = null;
         } else {
-            final net.minecraft.resources.ResourceLocation dimLocation = viewedDimension.location();
+            final ResourceLocation dimLocation = viewedDimension.location();
             dimensionKey = dimLocation.getNamespace() + "/" + dimLocation.getPath();
         }
         final boolean playerDimension = mc.level != null && viewedDimension == mc.level.dimension();
         if (dimensionKey == null) {
-            pendingUi = () -> io.github.teamcreating.mtrmap.extension.OverlayUi.render(graphics, "minecraft/overworld", MapDataCache.get("minecraft/overworld"), 1, (x, z) -> -10000, (x, z) -> -10000, mouseX, mouseY, false);
+            pendingUi = () -> drawUi(graphics, "minecraft/overworld", MapDataCache.get("minecraft/overworld"),
+                    1, 0, 0, graphics.guiWidth(), graphics.guiHeight(), mouseX, mouseY, null, List.of());
             return;
         }
 
-        final MapDataCache.DimensionData data = io.github.teamcreating.mtrmap.extension.ViewRenderer.data(MapDataCache.get(dimensionKey));
+        final MapDataCache.DimensionData data = ViewRenderer.data(MapDataCache.get(dimensionKey));
         final double guiScale = (double) mc.getWindow().getWidth() / (double) mc.getWindow().getGuiScaledWidth();
         final double scale = mapScale / guiScale;
         final net.minecraft.client.gui.screens.Screen mcScreen = (net.minecraft.client.gui.screens.Screen) (Object) screen;
         final double projectedScale = scale, projectedX = cameraX, projectedZ = cameraZ;
-        final Runnable renderUi = () -> {
-            graphics.flush(); graphics.pose().pushPose();
-            try {
-                graphics.pose().translate(0,0,2000);
-                io.github.teamcreating.mtrmap.extension.OverlayUi.render(graphics, dimensionKey, data, projectedScale,
-                (x, z) -> mcScreen.width / 2.0 + (x - projectedX) * projectedScale,
-                (x, z) -> mcScreen.height / 2.0 + (z - projectedZ) * projectedScale, mouseX, mouseY, false);
-                graphics.flush();
-            } finally { graphics.pose().popPose(); }
-        };
-        pendingUi = renderUi;
-        if (!MTRMapConfig.INSTANCE.enabled.get()) return;
 
-        final List<MapCar> cars = MTRMapConfig.INSTANCE.trainCarsEnabled.get() && io.github.teamcreating.mtrmap.extension.ViewRenderer.trains(dimensionKey)
+        if (!MTRMapConfig.INSTANCE.enabled.get()) {
+            pendingUi = () -> drawUi(graphics, dimensionKey, data, projectedScale, projectedX, projectedZ,
+                    mcScreen.width, mcScreen.height, mouseX, mouseY, null, List.of());
+            return;
+        }
+
+        final List<MapCar> cars = MTRMapConfig.INSTANCE.trainCarsEnabled.get() && ViewRenderer.trains(dimensionKey)
                 ? ClientTrainStream.cars(dimensionKey, cameraX - mcScreen.width / 2.0 / scale,
                         cameraZ - mcScreen.height / 2.0 / scale, cameraX + mcScreen.width / 2.0 / scale,
-                        cameraZ + mcScreen.height / 2.0 / scale, scale) : List.of();
+                        cameraZ + mcScreen.height / 2.0 / scale, scale)
+                : List.of();
         if (data.isEmpty() && cars.isEmpty()) {
-            ClientTrainStream.drawStatus(graphics, dimensionKey);
             if (!warnedNoData && playerDimension) {
                 warnedNoData = true;
                 MTRMap.LOGGER.info(
                         "[MTRMap] No MTR data available for the path layer yet (MTR syncs data within "
                                 + "render distance; travel around or install this mod on the server for full-network view)");
             }
+            pendingUi = () -> drawUi(graphics, dimensionKey, data, projectedScale, projectedX, projectedZ,
+                    mcScreen.width, mcScreen.height, mouseX, mouseY, null, List.of());
             return;
         }
 
-        // Xaero multiplies the map scale by the total GUI scale factor; dividing
-        // gives us a transform where 1 unit = 1 block.
-
         final com.mojang.blaze3d.vertex.PoseStack stack = graphics.pose();
-        // GuiMap inherits width/height from Screen; cast so we compile against
-        // mapped Screen fields (the Xaero jar itself ships SRG-named members).
         final Matrix4f screenMatrix = new Matrix4f(stack.last().pose());
         stack.pushPose();
         stack.translate(mcScreen.width / 2.0f, mcScreen.height / 2.0f, 0);
         stack.scale((float) scale, (float) scale, 1);
         stack.translate(-cameraX, -cameraZ, 0);
-        // Visible world bounds for segment culling.
+
         final double halfW = mcScreen.width / 2.0 / scale;
         final double halfH = mcScreen.height / 2.0 / scale;
         final double minX = cameraX - halfW;
@@ -197,40 +149,51 @@ public class XaeroRouteRenderer {
                 scale, minX, minZ, maxX, maxZ);
         drawScene(graphics, screenMatrix, scene, scale, cameraX, cameraZ, mcScreen.width, mcScreen.height);
 
-        // Flush now so the path layer lands in the map, without being culled away
-        // by later GUI batch usage.
         RenderSystem.disableCull();
         graphics.bufferSource().endBatch(RenderType.gui());
         RenderSystem.enableCull();
 
-        // Landmarks are a map-only overlay. They are deliberately not Xaero
-        // waypoints, so they never enter the waypoint list, compass or HUD.
-        final MapLandmark hoveredLandmark = drawLandmarks(graphics, data.landmarks, scale, cameraX, cameraZ,
-                mcScreen.width, mcScreen.height, mouseX, mouseY);
+        drawLandmarks(graphics, data.landmarks, scale, cameraX, cameraZ, mcScreen.width, mcScreen.height);
         graphics.flush();
         stack.popPose();
 
-        ClientTrainStream.drawStatus(graphics, dimensionKey);
-
-        // Hover picking & tooltip (in screen space, drawn after the batch flush).
-        if (mc.screen != null && !io.github.teamcreating.mtrmap.extension.OverlayUi.blocks(mouseX, mouseY) && !io.github.teamcreating.mtrmap.extension.OverlayUi.hasPoint(mouseX, mouseY)) {
+        MapCar hoveredCar = null;
+        List<Component> routeTooltip = List.of();
+        if (mc.screen != null && !OverlayUi.blocks(mouseX, mouseY) && !OverlayUi.hasPoint(mouseX, mouseY)) {
             final double mouseWorldX = (mouseX - mcScreen.width / 2.0) / scale + cameraX;
             final double mouseWorldZ = (mouseY - mcScreen.height / 2.0) / scale + cameraZ;
-            final MapCar hoveredCar = hoveredLandmark == null ? scene.pick(mouseWorldX, mouseWorldZ) : null;
-            final List<Component> tooltip = hoveredCar != null ? TrainMapTooltip.lines(hoveredCar) : hoveredLandmark == null
-                    ? (MTRMapConfig.INSTANCE.routeLinesEnabled.get()
-                            ? pickTooltip(data, mouseWorldX, mouseWorldZ) : List.of())
-                    : landmarkTooltip(hoveredLandmark);
-            if (!tooltip.isEmpty()) {
-                graphics.renderComponentTooltip(mc.font, tooltip, mouseX, mouseY);
+            hoveredCar = scene.pick(mouseWorldX, mouseWorldZ);
+            if (hoveredCar == null && MTRMapConfig.INSTANCE.routeLinesEnabled.get()) {
+                double pickRadius = Math.min(SEGMENT_PICK_MAX_BLOCKS,
+                        Math.max(SEGMENT_PICK_MIN_BLOCKS, SEGMENT_PICK_GUI_PX / Math.max(0.05, scale)));
+                routeTooltip = pickRouteTooltip(data, mouseWorldX, mouseWorldZ, pickRadius);
             }
+        }
+        final MapCar finalHoveredCar = hoveredCar;
+        final List<Component> finalRouteTooltip = routeTooltip;
+        pendingUi = () -> drawUi(graphics, dimensionKey, data, projectedScale, projectedX, projectedZ,
+                mcScreen.width, mcScreen.height, mouseX, mouseY, finalHoveredCar, finalRouteTooltip);
+    }
+
+    private static void drawUi(GuiGraphics graphics, String dimensionKey, MapDataCache.DimensionData data,
+            double projectedScale, double projectedX, double projectedZ, int screenW, int screenH,
+            int mouseX, int mouseY, MapCar hoveredCar, List<Component> routeTooltip) {
+        graphics.flush();
+        graphics.pose().pushPose();
+        try {
+            graphics.pose().translate(0, 0, 2000);
+            OverlayUi.render(graphics, dimensionKey, data, projectedScale,
+                    (x, z) -> screenW / 2.0 + (x - projectedX) * projectedScale,
+                    (x, z) -> screenH / 2.0 + (z - projectedZ) * projectedScale,
+                    mouseX, mouseY, false, hoveredCar, routeTooltip);
+            graphics.flush();
+        } finally {
+            graphics.pose().popPose();
         }
     }
 
-    private static MapLandmark drawLandmarks(GuiGraphics graphics, List<MapLandmark> landmarks, double scale,
-            double cameraX, double cameraZ, int screenWidth, int screenHeight, int mouseX, int mouseY) {
-        MapLandmark hovered = null;
-        double hoveredDistance = Double.MAX_VALUE;
+    private static void drawLandmarks(GuiGraphics graphics, List<MapLandmark> landmarks, double scale,
+            double cameraX, double cameraZ, int screenWidth, int screenHeight) {
         for (MapLandmark landmark : landmarks) {
             if (!shouldDrawLandmark(landmark, scale)) {
                 continue;
@@ -246,7 +209,6 @@ public class XaeroRouteRenderer {
             final com.mojang.blaze3d.vertex.PoseStack stack = graphics.pose();
             stack.pushPose();
             stack.translate(landmark.x(), landmark.z(), 0);
-            // Cancel map zoom only for the glyph's size, not its world anchor.
             stack.scale((float) (1.0 / scale), (float) (1.0 / scale), 1);
             if (landmark.type() == MapLandmark.Type.PLATFORM) {
                 final int half = size / 2;
@@ -254,24 +216,11 @@ public class XaeroRouteRenderer {
                 graphics.fill(-half, -half, half + 1, half + 1, 0xFFE6D25A);
             } else {
                 final ResourceLocation icon = landmark.type() == MapLandmark.Type.DEPOT ? DEPOT_ICON : STATION_ICON;
-                // The atlas source is 32x32. Draw the entire texture, then
-                // scale its on-map size; sampling size x size from a 16x16
-                // declaration was clipping the station icon.
                 stack.scale(size / 32.0f, size / 32.0f, 1);
                 graphics.blit(icon, -16, -16, 0, 0, 32, 32, 32, 32);
             }
             stack.popPose();
-
-            final double dx = mouseX - screenX;
-            final double dy = mouseY - screenY;
-            final double distance = dx * dx + dy * dy;
-            final double radius = Math.max(4, size / 2.0 + 2);
-            if (distance <= radius * radius && distance < hoveredDistance) {
-                hovered = landmark;
-                hoveredDistance = distance;
-            }
         }
-        return hovered;
     }
 
     private static boolean shouldDrawLandmark(MapLandmark landmark, double scale) {
@@ -287,37 +236,12 @@ public class XaeroRouteRenderer {
         };
     }
 
-    private static List<Component> landmarkTooltip(MapLandmark landmark) {
-        final List<Component> tooltip = new ArrayList<>();
-        tooltip.add(Component.literal(landmark.name()).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
-        if (landmark.type() == MapLandmark.Type.PLATFORM) {
-            tooltip.add(Component.translatable("mtrmap.ui.platform_label", landmark.symbol()).withStyle(ChatFormatting.GRAY));
-        } else if (landmark.type() == MapLandmark.Type.DEPOT) {
-            tooltip.add(Component.translatable("mtrmap.ui.depot").withStyle(ChatFormatting.GRAY));
-        }
-        if (!landmark.description().isEmpty()) {
-            tooltip.add(Component.translatable("mtrmap.ui.routes_label").withStyle(ChatFormatting.GRAY));
-            for (String route : landmark.description().split(", ")) {
-                tooltip.add(Component.literal("- " + route));
-                if (tooltip.size() >= 8) {
-                    break;
-                }
-            }
-        }
-        return tooltip;
-    }
-
-    // -----------------------------------------------------------------------------------------------------------------
-    // Geometry drawing
-    // -----------------------------------------------------------------------------------------------------------------
-
     private static void drawScene(GuiGraphics graphics, Matrix4f matrix, PlanarMapScene scene,
             double scale, double cameraX, double cameraZ, int width, int height) {
         final VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
         for (PlanarMapScene.Quad quad : scene.quads()) {
             final int color = quad.color();
             final int r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;
-            // Subtract the camera in doubles before converting to screen floats.
             sceneVertex(consumer, matrix, quad.x1(), quad.z1(), scale, cameraX, cameraZ, width, height, r, g, b, quad.vertexAlpha(0));
             sceneVertex(consumer, matrix, quad.x2(), quad.z2(), scale, cameraX, cameraZ, width, height, r, g, b, quad.vertexAlpha(1));
             sceneVertex(consumer, matrix, quad.x3(), quad.z3(), scale, cameraX, cameraZ, width, height, r, g, b, quad.vertexAlpha(2));
@@ -331,54 +255,13 @@ public class XaeroRouteRenderer {
                 (float) (height / 2.0 + (z - cameraZ) * scale), 0).setColor(r, g, b, alpha);
     }
 
-    private static void fillQuad(Matrix4f matrix, VertexConsumer consumer,
-            double x1, double z1, double x2, double z2, int r, int g, int b, int a) {
-        consumer.addVertex(matrix, (float) x1, (float) z1, 0).setColor(r, g, b, a);
-        consumer.addVertex(matrix, (float) x1, (float) z2, 0).setColor(r, g, b, a);
-        consumer.addVertex(matrix, (float) x2, (float) z2, 0).setColor(r, g, b, a);
-        consumer.addVertex(matrix, (float) x2, (float) z1, 0).setColor(r, g, b, a);
-    }
-
-    private static boolean routeIntersects(MapRoute route, double minX, double minZ, double maxX, double maxZ) {
-        for (MapRoute.Stop stop : route.stops) {
-            if (stop.x >= minX && stop.x <= maxX && stop.z >= minZ && stop.z <= maxZ) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean segmentOutsideView(double x1, double z1, double x2, double z2,
-            double minX, double minZ, double maxX, double maxZ) {
-        return Math.max(x1, x2) < minX || Math.min(x1, x2) > maxX
-                || Math.max(z1, z2) < minZ || Math.min(z1, z2) > maxZ;
-    }
-
-    // -----------------------------------------------------------------------------------------------------------------
-    // Hover picking
-    // -----------------------------------------------------------------------------------------------------------------
-
-    private static List<Component> pickTooltip(MapDataCache.DimensionData data, double mouseWorldX, double mouseWorldZ) {
-        MapRoute.Stop bestStop = null;
-        double bestStopDist = STOP_PICK_RADIUS * STOP_PICK_RADIUS;
-
-        for (MapRoute route : data.routes) {
-            for (MapRoute.Stop stop : route.stops) {
-                final double dx = stop.x - mouseWorldX;
-                final double dz = stop.z - mouseWorldZ;
-                final double distSq = dx * dx + dz * dz;
-                if (distSq < bestStopDist) {
-                    bestStopDist = distSq;
-                    bestStop = stop;
-                }
-            }
-        }
-
+    private static List<Component> pickRouteTooltip(MapDataCache.DimensionData data, double mouseWorldX,
+            double mouseWorldZ, double pickRadius) {
         List<TrackRoutePalette.Entry> bestRoutes = List.of();
-        double bestRouteDist = SEGMENT_PICK_RADIUS * SEGMENT_PICK_RADIUS;
+        double bestRouteDist = pickRadius * pickRadius;
         for (MapTrack track : data.tracks) {
-            if (!track.intersects(mouseWorldX - SEGMENT_PICK_RADIUS, mouseWorldZ - SEGMENT_PICK_RADIUS,
-                    mouseWorldX + SEGMENT_PICK_RADIUS, mouseWorldZ + SEGMENT_PICK_RADIUS)) {
+            if (!track.intersects(mouseWorldX - pickRadius, mouseWorldZ - pickRadius,
+                    mouseWorldX + pickRadius, mouseWorldZ + pickRadius)) {
                 continue;
             }
             final List<TrackRoutePalette.Entry> bands = data.routePalette.get(track.id);
@@ -394,27 +277,19 @@ public class XaeroRouteRenderer {
                 }
             }
         }
-
+        if (bestRoutes.isEmpty()) {
+            return List.of();
+        }
         final List<Component> tooltip = new ArrayList<>();
-        if (bestStop != null) {
-            tooltip.add(Component.literal(bestStop.stationName == null ? "?" : bestStop.stationName)
-                    .withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD));
-            if (bestStop.destination != null && !bestStop.destination.isEmpty()) {
-                tooltip.add(Component.translatable("mtrmap.ui.towards", bestStop.destination).withStyle(ChatFormatting.GRAY));
+        for (TrackRoutePalette.Entry route : bestRoutes) {
+            String name = MtrNameFormat.format(route.name());
+            tooltip.add((name.isEmpty() ? Component.translatable("mtrmap.ui.route") : Component.literal(name))
+                    .withStyle(ChatFormatting.BOLD).withColor(route.color()));
+            if (tooltip.size() >= MAX_TOOLTIP_ROUTES) {
+                break;
             }
         }
-        for (TrackRoutePalette.Entry route : bestRoutes) {
-            tooltip.add((route.name() == null ? Component.translatable("mtrmap.ui.route") : Component.literal(route.name()))
-                    .withStyle(ChatFormatting.BOLD).withColor(route.color()));
-        }
-        if (tooltip.size() > MAX_TOOLTIP_ROUTES) {
-            return tooltip.subList(0, MAX_TOOLTIP_ROUTES);
-        }
         return tooltip;
-    }
-
-    private static double distanceToSegmentSq(double px, double pz, MapRoute.Stop a, MapRoute.Stop b) {
-        return distanceToSegmentSq(px, pz, new double[]{a.x, a.z}, new double[]{b.x, b.z});
     }
 
     private static double distanceToSegmentSq(double px, double pz, double[] a, double[] b) {
@@ -433,49 +308,5 @@ public class XaeroRouteRenderer {
         final double ex = px - cx;
         final double ez = pz - cz;
         return ex * ex + ez * ez;
-    }
-
-    // -----------------------------------------------------------------------------------------------------------------
-    // Toggle widgets
-    // -----------------------------------------------------------------------------------------------------------------
-
-    private static void renderToggleWidgets(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
-        drawToggle(graphics, font, mouseX, mouseY, 0,
-                MTRMapConfig.INSTANCE.routeLinesEnabled.get(),
-                Component.translatable("mtrmap.ui.toggle_routes"));
-        drawToggle(graphics, font, mouseX, mouseY, 1,
-                MTRMapConfig.INSTANCE.trackLinesEnabled.get(),
-                Component.translatable("mtrmap.ui.toggle_tracks"));
-    }
-
-    private static void drawToggle(GuiGraphics graphics, Font font, int mouseX, int mouseY, int index,
-            boolean enabled, Component tooltip) {
-        final int x = WIDGET_X;
-        final int y = WIDGET_Y + index * (WIDGET_HEIGHT + WIDGET_SPACING);
-        final int borderColor = isHovered(mouseX, mouseY, index) ? 0xFFFFFFFF : 0xFF000000;
-        final ResourceLocation icon = index == 0
-                ? (enabled ? ROUTE_ICON_ON : ROUTE_ICON_OFF)
-                : (enabled ? TRACK_ICON_ON : TRACK_ICON_OFF);
-
-        graphics.fill(x - 1, y - 1, x + WIDGET_WIDTH + 1, y + WIDGET_HEIGHT + 1, borderColor);
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(0.5f, 0.5f, 1);
-        graphics.blit(icon, 0, 0, 0, 0, 156, 45, 156, 45);
-        graphics.pose().popPose();
-
-        if (isHovered(mouseX, mouseY, index)) {
-            graphics.renderComponentTooltip(font, List.of(tooltip), mouseX, mouseY + 12);
-        }
-    }
-
-    private static ResourceLocation toggleIcon(String name) {
-        return ResourceLocation.fromNamespaceAndPath(MTRMap.MOD_ID, "textures/gui/" + name + ".png");
-    }
-
-    private static boolean isHovered(double mouseX, double mouseY, int index) {
-        final int y = WIDGET_Y + index * (WIDGET_HEIGHT + WIDGET_SPACING);
-        return mouseX >= WIDGET_X && mouseX <= WIDGET_X + WIDGET_WIDTH
-                && mouseY >= y && mouseY <= y + WIDGET_HEIGHT;
     }
 }
