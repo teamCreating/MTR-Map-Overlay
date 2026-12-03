@@ -71,14 +71,16 @@ public final class TrainAnchorBuffer {
         if (latest == null || !Double.isFinite(scale) || scale <= 0) return List.of();
         double t = Math.clamp((now - receivedNanos) / (double) intervalNanos, 0, 1);
         double margin = Math.max(2, 20 / Math.max(scale, 1.0E-6));
+        boolean marker = TrainDisplayScale.marker(scale);
         var result = new ArrayList<MapCar>();
         viewport.visit(minX - margin, minZ - margin, maxX + margin, maxZ + margin, entry -> {
             Pose p = entry.current(), a = entry.before();
             var d = entry.definition();
-            for (int i = 0; i < p.cars(); i++) {
+            int leading = p.reversed ? p.cars() - 1 : 0;
+            int first = marker ? leading : 0;
+            int end = marker ? leading + 1 : p.cars();
+            for (int i = first; i < end; i++) {
                 var car = d.cars().get(i); int k = i * 6;
-                // Same LOD as TrainCarGeometry: do not allocate hidden trailing-car symbols at world scale.
-                if (TrainDisplayScale.marker(car.length(), scale) && i != (p.reversed ? p.cars() - 1 : 0)) continue;
                 // Coarse swept bounds before any per-car allocation; include both sample endpoints.
                 double radius = car.length() + Math.abs(car.offset()) + margin;
                 double left = Math.min(Math.min(a.coordinate(k), a.coordinate(k + 3)), Math.min(p.coordinate(k), p.coordinate(k + 3)));
@@ -96,7 +98,7 @@ public final class TrainAnchorBuffer {
                 double y = (lerp(a, p, k + 1, t) + lerp(a, p, k + 4, t)) / 2;
                 double lx = dx * car.length() / 2, lz = dz * car.length() / 2;
                 double wx = dz * car.width() / 2, wz = -dx * car.width() / 2;
-                result.add(new MapCar(p.handle, i, p.cars(), i == (p.reversed ? p.cars() - 1 : 0),
+                result.add(new MapCar(p.handle, i, p.cars(), i == leading,
                         car.model(), d.route(), d.destination(), d.color(),
                         new MapVertex(x + lx + wx, y, z + lz + wz), new MapVertex(x - lx + wx, y, z - lz + wz),
                         new MapVertex(x - lx - wx, y, z - lz - wz), new MapVertex(x + lx - wx, y, z + lz - wz), p.reversed));

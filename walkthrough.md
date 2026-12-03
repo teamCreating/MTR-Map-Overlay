@@ -446,3 +446,12 @@ Claim PR27/28 conflict resolution and CI validation. Merge the current base with
 ### 2026-11-11T17:26:03+08:00 — Verify release PR conflict resolution
 
 Preserve the newer PR records, including all base history. Compare each file present in old PR21/22, excluding newly added replacement evidence from the equality test; all original evidence/diagnostic blobs match. The initial verifier incorrectly treated new evidence as a mismatch and the PowerShell command chain continued; immediately repair the compatibility bookkeeping markers and require checked subprocess execution before further commits. Verify no conflict markers remain. Production files, release assets and tags are unchanged. CI gates and normal PR merges follow.
+
+
+### 2026-12-04T00:57:05+08:00 (UTC+08:00) — Train map zoom style
+
+The Create reference shows an upright front-view icon at overview zoom and separate white carriages at close zoom. Draw an original cab marker with a route-colored stripe, anchored to the actual leading car at a fixed 11 × 12 GUI pixels. Close views draw white roofs, gray sides and dark outlines along each measured carriage heading. Carriage length scales with the world, and a small end inset leaves visible coupling gaps.
+
+Switch the whole consist at 0.75 GUI pixels per block. The previous per-car length check could mix representations in the same train and could hide short carriages after longer ones appeared. The stream uses the same zoom check as the shared renderer, so it only builds the leading car in overview mode, including at the reversed end. Hover uses the rendered footprints and retains the train name, route, destination and carriage count.
+
+NeoForge and Fabric builds passed. NeoForge reported 104 passed tests and one opt-in save generator skipped. Both fullscreen maps were checked in NeoForge with a three-car service in a copy of GlobalTrainSyncTest, including hover at both zoom levels. The Xaero screenshots show 1.005× and 1.736×. JourneyMap was checked at map zoom 512 and 1024. Regression coverage exercises mixed lengths at the threshold, reversed markers, projected size, hover bounds and the geometry retention budget.
