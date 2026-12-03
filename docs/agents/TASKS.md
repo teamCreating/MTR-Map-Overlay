@@ -7,7 +7,7 @@
 ## 进行中
 
 ### [完成] Train map zoom style
-- Codex, 2026-12-04T00:49:00+08:00: Update 1.21.1 map train symbols and verify shared rendering and viewport behavior.
+- Codex, 2026-12-04T00:49:00+08:00: Update 1.21.1 map train symbols and verify shared rendering and viewport behavior. Completed 2026-12-04T00:57:41+08:00 (UTC+08:00) in 9b08a15. NeoForge and Fabric builds passed, and both maps were checked in NeoForge.
 
 ### [完成] Resolve release PR integration
 - Codex, 2026-11-11T17:23:32+08:00: Inspect PR27/28 conflicts and merge current base normally; preserve sealed evidence bytes and published artifacts. Verify superseded PR21/22 contents before closing them.

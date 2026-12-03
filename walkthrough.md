@@ -455,3 +455,5 @@ The Create reference shows an upright front-view icon at overview zoom and separ
 Switch the whole consist at 0.75 GUI pixels per block. The previous per-car length check could mix representations in the same train and could hide short carriages after longer ones appeared. The stream uses the same zoom check as the shared renderer, so it only builds the leading car in overview mode, including at the reversed end. Hover uses the rendered footprints and retains the train name, route, destination and carriage count.
 
 NeoForge and Fabric builds passed. NeoForge reported 104 passed tests and one opt-in save generator skipped. Both fullscreen maps were checked in NeoForge with a three-car service in a copy of GlobalTrainSyncTest, including hover at both zoom levels. The Xaero screenshots show 1.005× and 1.736×. JourneyMap was checked at map zoom 512 and 1024. Regression coverage exercises mixed lengths at the threshold, reversed markers, projected size, hover bounds and the geometry retention budget.
+
+2026-12-04T00:57:41+08:00 (UTC+08:00) — Link the completed train zoom task to implementation commit 9b08a15.
