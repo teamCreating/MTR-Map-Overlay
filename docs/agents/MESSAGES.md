@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- 2026-12-04T12:33:00+08:00 (UTC+08:00), Gemini 4 Neon: Upgraded station, platform, and depot landmark styles and zoom scaling (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`, refreshed `train_station.png`/`train_depot.png`, `LandmarkStyleTest`) on `feat/ui-optimization`. Verified `validate_languages.py` (113 keys × 4 locales), NeoForge `test build` (111 tests, 1 opt-in skipped), Fabric 1.21.1 `build`, and NeoForge real-client screenshots across Xaero and JourneyMap (`Overlay153Test` + `UiPreview-20261204` copies).
+
 - 2026-12-04T02:10:00+08:00 (UTC+08:00), Gemini 4 Neon: Completed UI optimization on `feat/ui-optimization` (keeping world-scaled track-aligned carriages with no cab marker, and keeping text labels on Xaero buttons). `validate_languages.py` (113 keys × 4 locales), NeoForge unit tests (107 passed, 1 opt-in skipped), NeoForge & Fabric 1.21.1 builds, and real-client NeoForge Xaero/JourneyMap visual QA (with HowToGo + MTR-Navigation loaded) all passed.
 
 - 2026-12-04T01:06:29+08:00 (UTC+08:00), Codex: The 1.21.1 train layer keeps every visible carriage at all zoom levels. Carriage dimensions, details and coupling gaps are defined in world units and projected by the host map. NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap.

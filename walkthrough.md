@@ -479,3 +479,13 @@ Redesigned the in-map UI (`OverlayHostLayout`, `OverlayUi`, `MtrNameFormat`, `Pi
 - `MtrNameFormat` normalizes `||` to ` · ` and `|` to single spaces; station tooltips and headers resolve route swatches; `uniqueNear` deduplicates same-station landmarks (preferring `STATION` over `PLATFORM`); PIDS uses `…` ellipsis, adaptive `platform`/`eta` columns, static route terminus fallback, a 3px scrollbar, and `0.45` platform zoom threshold.
 
 Verified with `python tools/validate_languages.py` (113 keys × 4 locales), NeoForge `./gradlew test` (107 passed, 1 opt-in skipped), NeoForge `./gradlew build`, Fabric `./fabric/gradlew -p fabric build`, and real-client NeoForge screenshots in Xaero and JourneyMap.
+
+### 2026-12-04T12:33:00+08:00 (UTC+08:00) — Landmark icon styles & zoom scaling optimization
+
+Replaced fixed-pixel station PNG blitting and plain yellow platform squares with a shared procedural `RenderType.gui()` vector pipeline (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`) and refreshed fallback `train_station.png` / `train_depot.png`:
+
+- **Continuous Log-Zoom Scaling & LOD**: Station roundels scale smoothly from `5.5px` (`<=0.08x`) to `15.0px` (`>=3.0x`), switching to crisp micro-dots below `0.18x`. Empty stations scale at `0.80×` with hollow slate centers; interchange stations (`>=2` distinct route colors) scale at `1.18×` with 24-segment multi-color rings and a hub center dot.
+- **Route Color Contrast & Deduplication**: `LandmarkStyle.RouteColorIndex` resolves route colors from catalog/palette/routes metadata, deduplicates identical RGBs, caps rings at 4 segments, lifts near-black colors (`luminance < 0.08`) against the `#141C26` casing, and selects `#141C26` vs `#FFFFFF` center pips for bright colors.
+- **Platforms & Depots**: Platforms fade smoothly over `0.50x..0.75x`, are automatically suppressed whenever overlapped by a visible parent station roundel (`dist < stationRadius + 1.5`), draw as route-colored chamfered stop badges (`4.8px..8.4px`), and upgrade to compact pill badges with route-colored accent stripes at `>=1.50x` for symbols `<=4` code points. Depots fade in over `0.16x..0.28x` as `0.78×` amber/slate diamonds. Hover/selected states render soft white/gold halos and dynamic hit radii (`max(6.5, r + 2.5)` px).
+
+Verified with `python tools/validate_languages.py`, NeoForge `./gradlew test build` (111 tests, 0 failures, 1 opt-in skipped), Fabric `./fabric/gradlew -p fabric build`, and real-client NeoForge Xaero/JourneyMap screenshots across overview, medium, and close zooms.

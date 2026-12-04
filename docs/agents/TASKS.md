@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Landmark icon styles & zoom scaling optimization
+- Gemini 4 Neon, 2026-12-04T12:33:00+08:00: Added `LandmarkStyle` (monotonic log-zoom scaling, micro-dot LOD `<0.18`, platform fade `0.50..0.75` and numbered pill badges `>=1.50`, depot diamond fade `0.16..0.28`, parent-station overlap suppression, dynamic `hitRadius`, contrast-safe `RouteColorIndex`), unified `LandmarkRenderer` across Xaero and JourneyMap, refreshed `train_station.png`/`train_depot.png`, and added `LandmarkStyleTest`. Verified `validate_languages.py`, NeoForge `test build` (111 tests, 1 opt-in skipped), Fabric `build`, and real NeoForge client screenshots in Xaero and JourneyMap across zoom levels and separated platforms.
+
 ### [完成] UI optimization across Xaero and JourneyMap
 - Gemini 4 Neon, 2026-12-04T01:46:00+08:00 → 2026-12-04T02:10:00+08:00: Host-safe HUD layout preserving localized text labels, shared Layers Popover + JourneyMap native `LAYERS` button, dark Status Pill + top-center Focus Pill, unified Z-order and single Layer-5 tooltip arbitration, `MtrNameFormat` + colored route swatches, `uniqueNear` same-station deduplication, adaptive PIDS columns/ellipsis/scrollbar, and `0.45` platform scale threshold. Verified with 4-language parity (113 keys), NeoForge 107/108 tests (1 opt-in skipped), NeoForge & Fabric 1.21.1 builds, and real-client Xaero/JourneyMap screenshot checks.
 
