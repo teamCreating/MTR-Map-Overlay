@@ -98,5 +98,18 @@
   "mtrmap.pids_style.european": "欧式",
   "mtrmap.ui.state.unavailable": "预测不可用",
   "mtrmap.ui.state.ambiguous": "存在多个匹配服务",
-  "mtrmap.ui.short.ambiguous": "存在多个匹配服务"
+  "mtrmap.ui.short.ambiguous": "存在多个匹配服务",
+  "mtrmap.train.nearby_sync_off": "MTR · 仅附近列车（已关闭全网同步）",
+  "mtrmap.train.disabled": "MTR · 列车已隐藏",
+  "mtrmap.ui.menu_tooltip": "打开 MTR 地图叠加图层设置",
+  "mtrmap.ui.layers_on": "图层设置：开",
+  "mtrmap.ui.layers_off": "图层设置",
+  "mtrmap.ui.layers_tooltip": "MTR Map Overlay 图层与显示设置",
+  "mtrmap.ui.dock_position": "按钮位置：%s",
+  "mtrmap.dock.top_right": "右上角",
+  "mtrmap.dock.left": "左侧",
+  "mtrmap.ui.status_title": "MTR 地图叠加状态",
+  "mtrmap.ui.status_network_full": "静态路网：服务端全图快照（%s 条线路，%s 个地标）",
+  "mtrmap.ui.status_network_nearby": "静态路网：仅客户端附近数据（%s 条线路，%s 个地标）",
+  "mtrmap.ui.status_trains_off": "实时列车：已在图层设置中关闭"
 }

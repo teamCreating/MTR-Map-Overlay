@@ -58,6 +58,15 @@ public final class CommandRegistration {
             ctx.getSource().sendFeedback(Component.translatable("mtrmap.ui.pids_style", Component.translatable("mtrmap.pids_style."+style.key))); return 1;
         }));
         config.then(pids);
+        var dock = literal("hudDock").executes(ctx -> {
+            var current = io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.parse(MTRMapConfig.INSTANCE.hudDock.get());
+            ctx.getSource().sendFeedback(Component.translatable("mtrmap.ui.dock_position", Component.translatable("mtrmap.dock."+current.key))); return 1;
+        });
+        for (var d : io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.values()) dock.then(literal(d.key).executes(ctx -> {
+            MTRMapConfig.setHudDock(d.key);
+            ctx.getSource().sendFeedback(Component.translatable("mtrmap.ui.dock_position", Component.translatable("mtrmap.dock."+d.key))); return 1;
+        }));
+        config.then(dock);
         dispatcher.register(literal("mtrmap")
                 .then(mode)
                 .then(config)

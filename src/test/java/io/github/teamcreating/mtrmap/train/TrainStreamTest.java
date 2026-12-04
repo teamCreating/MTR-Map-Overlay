@@ -87,16 +87,19 @@ class TrainStreamTest {
         assertEquals(2, cars(buffer, 0).size());
     }
 
-    @Test void overviewUsesActualLeadingEndAndFullConsistReturnsWhenZoomedIn() {
-        var definition = new Definition(Collections.nCopies(3, new Car("model", 20, 3, 0)), "route", "end", 1);
+    @Test void mixedLengthConsistRemainsCompleteAtEveryZoomInReverse() {
+        var definition = new Definition(List.of(new Car("front", 36, 3, 0), new Car("middle", 4, 3, 0),
+                new Car("back", 28, 3, 0)), "route", "end", 1);
         var buffer = new TrainAnchorBuffer();
         buffer.define(List.of(new NamedDefinition(1, definition)));
         float[] anchors = {0, 0, 0, 0, 0, -12, 0, 0, -21, 0, 0, -33, 0, 0, -42, 0, 0, -54};
         buffer.accept(frame(1, 1000, new Pose(1, 1, true, false, 200_000, 64, 0, anchors)), 0);
-        var overview = buffer.cars(0, 199_900, -100, 200_100, 100, .5);
-        assertEquals(1, overview.size()); assertEquals(2, overview.get(0).index());
-        assertEquals(3, overview.get(0).count()); assertTrue(overview.get(0).leading());
-        assertEquals(3, buffer.cars(0, 199_900, -100, 200_100, 100, 1).size());
+        for (double scale : new double[]{.05, .749, .75, 3}) {
+            var cars = buffer.cars(0, 199_900, -100, 200_100, 100, scale);
+            assertEquals(List.of(0, 1, 2), cars.stream().map(car -> car.index()).toList());
+            assertEquals(3, cars.get(cars.size() - 1).count());
+            assertTrue(cars.get(cars.size() - 1).leading());
+        }
         assertEquals(1, buffer.trains());
     }
 

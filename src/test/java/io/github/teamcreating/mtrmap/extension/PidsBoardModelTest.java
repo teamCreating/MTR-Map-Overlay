@@ -18,17 +18,20 @@ class PidsBoardModelTest {
         assertEquals(59,PidsBoardModel.rows(board(List.of(arrival("Alpha",60000,65000))),1000).get(0).value());
         assertEquals(PidsBoardModel.Eta.ARRIVED,PidsBoardModel.rows(board(List.of(arrival("Alpha",1000,10000))),2000).get(0).eta());
     }
-    @Test void missingPredictionRemainsAnExplicitServiceRowAndExpiredTrainDisappears() {
+    @Test void missingPredictionUsesRouteDestinationFallbackWhenAvailableAndExpiredTrainDisappears() {
         var row=PidsBoardModel.rows(board(List.of(arrival("Alpha",1000,1500))),2000).get(0);
-        assertEquals(PidsBoardModel.Eta.MISSING,row.eta());assertEquals(service.platformName(),row.platform());assertEquals("Local",row.route());
+        assertEquals(PidsBoardModel.Eta.MISSING,row.eta());assertEquals(service.platformName(),row.platform());assertEquals("Local",row.route());assertEquals("—",row.destination());
+        var withFallback=PidsBoardModel.rows(board(List.of(arrival("Alpha",1000,1500))),2000,Map.of("r","Terminal")).get(0);
+        assertEquals(PidsBoardModel.Eta.MISSING,withFallback.eta());assertEquals("Terminal",withFallback.destination());
     }
     @Test void differentDestinationsAtOnePlatformStaySeparate() {
         assertEquals(2,PidsBoardModel.rows(board(List.of(arrival("Alpha",4000,5000),arrival("Charlie",6000,7000))),1000).size());
     }
-    @Test void columnsNeverOverlapAtSmallOrLargeWindowWidths() {
+    @Test void columnsNeverOverlapAndGiveGenerousPlatformRoomAtSmallOrLargeWidths() {
         for(int width:new int[]{150,180,206,264,324,600}) {
             var c=PidsBoardModel.columns(width);
             assertTrue(c.destinationWidth()>0);assertTrue(c.lineWidth()>0);
+            assertTrue(c.platformWidth()>=36);
             assertTrue(c.destination()+c.destinationWidth()<c.line());
             assertTrue(c.line()+c.lineWidth()<c.platform());
             assertTrue(c.platform()+c.platformWidth()<c.eta());assertEquals(width,c.eta()+c.etaWidth());

@@ -37,6 +37,18 @@ public final class JourneyMapIntegration {
     }
 
     /**
+     * Refresh JourneyMap toolbar button toggle states immediately when changed via Overlay UI.
+     */
+    public static void refreshToolbar() {
+        if (isJourneyMapLoaded()) {
+            try {
+                JourneyMapToolbar.refreshButtons();
+            } catch (NoClassDefFoundError | RuntimeException ignored) {
+            }
+        }
+    }
+
+    /**
      * Mark that a landmark sync is needed (called from mixins and commands).
      */
     public static void requestSync() {
@@ -69,7 +81,8 @@ public final class JourneyMapIntegration {
                 | (config.routeLinesEnabled.get() ? 4 : 0)
                 | (config.showStationLandmarks.get() ? 8 : 0)
                 | (config.showPlatformLandmarks.get() ? 16 : 0)
-                | (config.showDepotLandmarks.get() ? 32 : 0);
+                | (config.showDepotLandmarks.get() ? 32 : 0)
+                | (config.showEmptyStation.get() ? 64 : 0);
         if (settingsSignature != lastSettingsSignature) {
             lastSettingsSignature = settingsSignature;
             requestSync();

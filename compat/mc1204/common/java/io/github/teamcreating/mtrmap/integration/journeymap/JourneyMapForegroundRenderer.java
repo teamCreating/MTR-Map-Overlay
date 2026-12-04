@@ -2,23 +2,23 @@ package io.github.teamcreating.mtrmap.integration.journeymap;
 
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
+import io.github.teamcreating.mtrmap.extension.OverlayUi;
+import io.github.teamcreating.mtrmap.extension.ViewRenderer;
+import io.github.teamcreating.mtrmap.mapdata.MapCar;
+import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
 import io.github.teamcreating.mtrmap.mapdata.PlanarMapScene;
 import io.github.teamcreating.mtrmap.train.ClientTrainStream;
-import io.github.teamcreating.mtrmap.integration.TrainMapTooltip;
-import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
 import com.mojang.blaze3d.systems.RenderSystem;
-import journeymap.client.api.display.MarkerOverlay;
 import journeymap.client.api.model.IFullscreen;
-import journeymap.client.api.model.MapImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
 
 import java.awt.geom.Point2D;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 
-/** Draw station/platform symbols after JourneyMap 5 draws the map and before it draws toolbar controls. */
+/** Draw station/platform symbols and shared Overlay UI after JourneyMap 5 draws the map and before it draws toolbar controls. */
 public final class JourneyMapForegroundRenderer {
 
     private static Object mapRenderer;
@@ -55,37 +55,40 @@ public final class JourneyMapForegroundRenderer {
                 graphics.pose().translate(0, 0, 400);
                 RenderSystem.setShaderColor(1, 1, 1, 1);
                 scene = JourneyMapPathManager.render(graphics, MapDataCache.get(dimensionId), projection,
-                        MTRMapConfig.INSTANCE.trainCarsEnabled.get() && io.github.teamcreating.mtrmap.extension.ViewRenderer.trains(dimensionId) && bounds != null && MTRMapConfig.INSTANCE.enabled.get()
-                        ? ClientTrainStream.cars(dimensionId, bounds.minX(), bounds.minZ(), bounds.maxX(), bounds.maxZ(), projection.pixelsPerBlock()) : java.util.List.of());
+                        MTRMapConfig.INSTANCE.trainCarsEnabled.get() && ViewRenderer.trains(dimensionId) && bounds != null && MTRMapConfig.INSTANCE.enabled.get()
+                                ? ClientTrainStream.cars(dimensionId, bounds.minX(), bounds.minZ(), bounds.maxX(), bounds.maxZ(), projection.pixelsPerBlock())
+                                : List.of());
                 graphics.flush();
             } finally {
                 graphics.flush();
                 graphics.pose().popPose();
                 RenderSystem.setShaderColor(1, 1, 1, 1);
             }
-            final double uiMouseX=minecraft.mouseHandler.xpos()/guiScale, uiMouseY=minecraft.mouseHandler.ypos()/guiScale;
-            graphics.pose().pushPose();
-            try {
-                graphics.pose().translate(0,0,600);
-                io.github.teamcreating.mtrmap.extension.OverlayUi.render(graphics,dimensionId,
-                    io.github.teamcreating.mtrmap.extension.ViewRenderer.data(MapDataCache.get(dimensionId)),projection.pixelsPerBlock(),
-                    projection::x,projection::y,(int)uiMouseX,(int)uiMouseY,true);
-                graphics.flush();
-            } finally { graphics.pose().popPose(); }
-            if (scene != null && !io.github.teamcreating.mtrmap.extension.OverlayUi.blocks(uiMouseX,uiMouseY) && !io.github.teamcreating.mtrmap.extension.OverlayUi.hasPoint(uiMouseX,uiMouseY)) {
-                ClientTrainStream.drawStatus(graphics, dimensionId);
-                final double mouseX = minecraft.mouseHandler.xpos() / guiScale;
-                final double mouseY = minecraft.mouseHandler.ypos() / guiScale;
+
+            final double uiMouseX = minecraft.mouseHandler.xpos() / guiScale;
+            final double uiMouseY = minecraft.mouseHandler.ypos() / guiScale;
+            MapCar hoveredCar = null;
+            if (scene != null && !OverlayUi.blocks(uiMouseX, uiMouseY) && !OverlayUi.hasPoint(uiMouseX, uiMouseY)) {
                 final double determinant = projection.xStepX() * projection.zStepY()
                         - projection.zStepX() * projection.xStepY();
                 if (Math.abs(determinant) > 1.0E-12) {
-                    final double dx = mouseX - projection.originX(), dy = mouseY - projection.originY();
+                    final double dx = uiMouseX - projection.originX(), dy = uiMouseY - projection.originY();
                     final double worldX = (dx * projection.zStepY() - dy * projection.zStepX()) / determinant;
                     final double worldZ = (dy * projection.xStepX() - dx * projection.xStepY()) / determinant;
-                    final var car = scene.pick(worldX, worldZ);
-                    if (car != null) graphics.renderComponentTooltip(minecraft.font, TrainMapTooltip.lines(car),
-                            (int) mouseX, (int) mouseY);
+                    hoveredCar = scene.pick(worldX, worldZ);
                 }
+            }
+
+            graphics.pose().pushPose();
+            try {
+                graphics.pose().translate(0, 0, 600);
+                OverlayUi.render(graphics, dimensionId,
+                        ViewRenderer.data(MapDataCache.get(dimensionId)), projection.pixelsPerBlock(),
+                        projection::x, projection::y, (int) uiMouseX, (int) uiMouseY, true,
+                        hoveredCar, List.of());
+                graphics.flush();
+            } finally {
+                graphics.pose().popPose();
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             if (!projectionWarningLogged) {

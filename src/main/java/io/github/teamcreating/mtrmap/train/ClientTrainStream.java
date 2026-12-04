@@ -151,15 +151,49 @@ public final class ClientTrainStream {
         return cached;
     }
 
+    public record StatusInfo(String key, int trains, int unlocatable, boolean warning, boolean error, boolean enabled) {}
+
+    public static StatusInfo statusInfo(String dimension) {
+        if (!MTRMapConfig.INSTANCE.trainCarsEnabled.get()) {
+            return new StatusInfo("disabled", 0, 0, false, false, false);
+        }
+        long age = buffer.ageNanos(System.nanoTime());
+        String key;
+        boolean warning = false;
+        boolean err = false;
+        if (!MTRMapConfig.INSTANCE.networkSyncEnabled.get()) {
+            key = "nearby_sync_off";
+            warning = true;
+        } else if (unsupported) {
+            key = "nearby";
+            warning = true;
+        } else if (error) {
+            key = "error";
+            warning = true;
+            err = true;
+        } else if (!Objects.equals(dimension, subscribed) || buffer.sequence() == 0) {
+            key = "loading";
+            warning = true;
+        } else if (age > 3_000_000_000L) {
+            key = "stale";
+            warning = true;
+        } else if (buffer.slow()) {
+            key = "slow";
+            warning = true;
+        } else {
+            key = "global";
+        }
+        return new StatusInfo(key, buffer.trains(), buffer.unlocatable(), warning, err, true);
+    }
+
     public static void drawStatus(GuiGraphics graphics, String dimension) {
         if (!MTRMapConfig.INSTANCE.trainCarsEnabled.get()) return;
-        long age = buffer.ageNanos(System.nanoTime());
-        String key = unsupported || !MTRMapConfig.INSTANCE.networkSyncEnabled.get() ? "nearby"
-                : error ? "error" : !Objects.equals(dimension, subscribed) || buffer.sequence() == 0 ? "loading"
-                : age > 3_000_000_000L ? "stale" : buffer.slow() ? "slow" : "global";
-        var text = Component.translatable("mtrmap.train." + key, buffer.trains());
-        if (buffer.unlocatable() > 0 && (key.equals("global") || key.equals("slow"))) text.append(Component.translatable("mtrmap.train.unlocatable", buffer.unlocatable()));
+        StatusInfo info = statusInfo(dimension);
+        var text = Component.translatable("mtrmap.train." + info.key(), info.trains());
+        if (info.unlocatable() > 0 && (info.key().equals("global") || info.key().equals("slow"))) {
+            text.append(Component.translatable("mtrmap.train.unlocatable", info.unlocatable()));
+        }
         graphics.drawString(Minecraft.getInstance().font, text, 8, graphics.guiHeight() - 14,
-                key.equals("global") ? 0x92A9BD : 0xFFAD60, true);
+                info.key().equals("global") ? 0x92A9BD : 0xFFAD60, true);
     }
 }
