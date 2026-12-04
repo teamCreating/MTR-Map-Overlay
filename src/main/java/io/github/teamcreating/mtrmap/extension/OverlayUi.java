@@ -23,7 +23,7 @@ public final class OverlayUi {
     private record Button(int x, int y, int w, int h, Component label, boolean enabled, Runnable action) {
         boolean contains(double mx, double my) { return mx >= x && my >= y && mx < x + w && my < y + h; }
     }
-    private record Target(double x, double y, String station, MapLandmark marker) {}
+    private record Target(double x, double y, String station, MapLandmark marker, double hitRadius) {}
 
     private static final List<Button> buttons = new ArrayList<>();
     private static final List<Target> targets = new ArrayList<>(), choices = new ArrayList<>();
@@ -41,15 +41,14 @@ public final class OverlayUi {
     private static BoardSubscription subscription;
     private static Board board;
     private static Catalog targetCatalog;
-    private static Map<String, List<TrackRoutePalette.Entry>> cachedPalette;
+    private static MapDataCache.DimensionData cachedColorData;
     private static Map<String, String> platformStations = Map.of(), routeDestinations = Map.of();
-    private static Map<String, Integer> routeColors = Map.of();
+    private static LandmarkStyle.RouteColorIndex routeColorIndex = LandmarkStyle.RouteColorIndex.EMPTY;
     private static List<PidsBoardModel.Row> rows = List.of();
     private static List<Component> pendingTooltip;
     private static int pendingTipX, pendingTipY;
 
     private static final int PAD = 8, ROW_HEIGHT = 22;
-    private static final double PLATFORM_MIN_SCALE = 0.45;
     private static final ResourceLocation ROUTE_GLYPH_ON = new ResourceLocation("mtrmap", "textures/gui/route_glyph_on.png");
     private static final ResourceLocation ROUTE_GLYPH_OFF = new ResourceLocation("mtrmap", "textures/gui/route_glyph_off.png");
     private static final ResourceLocation TRACK_GLYPH_ON = new ResourceLocation("mtrmap", "textures/gui/track_glyph_on.png");
@@ -80,12 +79,30 @@ public final class OverlayUi {
 
     public static boolean hasPoint(double x, double y) { return valid() && !uniqueNear(x, y).isEmpty(); }
 
+    public static String selectedStationId() {
+        return valid() && MTRMapConfig.INSTANCE.enabled.get() ? selected : null;
+    }
+
+    public static String hoveredLandmarkId(double x, double y) {
+        if (!valid() || blocks(x, y) || !MTRMapConfig.INSTANCE.enabled.get()) return null;
+        var near = uniqueNear(x, y);
+        return near.isEmpty() || near.get(0).marker == null ? null : near.get(0).marker.id();
+    }
+
+    public static LandmarkStyle.RouteColorIndex routeColorIndex(MapDataCache.DimensionData data) {
+        if (data != null && cachedColorData != data) {
+            routeColorIndex = LandmarkStyle.RouteColorIndex.build(data, targetCatalog);
+            cachedColorData = data;
+        }
+        return routeColorIndex;
+    }
+
     private static List<Target> uniqueNear(double x, double y) {
         record Candidate(Target target, double dist, boolean isStation) {}
         var bestByStation = new LinkedHashMap<String, Candidate>();
         for (var t : targets) {
             double dist = Math.hypot(t.x - x, t.y - y);
-            if (dist > 9) continue;
+            if (dist > t.hitRadius) continue;
             boolean isStation = t.marker != null && t.marker.type() == MapLandmark.Type.STATION;
             var prev = bestByStation.get(t.station);
             if (prev == null || (isStation && !prev.isStation) || (isStation == prev.isStation && dist < prev.dist)) {
@@ -110,6 +127,7 @@ public final class OverlayUi {
         var mc = Minecraft.getInstance();
         if (screen != mc.screen || !Objects.equals(dimension, dim)) { clear(); screen = mc.screen; dimension = dim; }
         if (screen == null) return;
+        boolean wasBlocked = blocks(mouseX, mouseY);
         lastSeen = System.nanoTime(); width = g.guiWidth(); height = g.guiHeight(); buttons.clear(); targets.clear();
         pendingTooltip = null;
 
@@ -118,32 +136,63 @@ public final class OverlayUi {
         var catalog = worldRef == null ? null : runtime.catalog(worldRef);
         syncMetadataCaches(data, catalog);
 
-        if (MTRMapConfig.INSTANCE.enabled.get()) for (var value : data.landmarks) {
-            boolean station = value.type() == MapLandmark.Type.STATION, platform = value.type() == MapLandmark.Type.PLATFORM;
+        var font = mc.font;
+        if (MTRMapConfig.INSTANCE.enabled.get() && data != null) {
             var c = MTRMapConfig.INSTANCE;
-            if (station && !c.showStationLandmarks.get() || platform && (!c.showPlatformLandmarks.get() || scale < PLATFORM_MIN_SCALE)
-                    || value.type() == MapLandmark.Type.DEPOT && !c.showDepotLandmarks.get()
-                    || !value.hasRoutes() && !c.showEmptyStation.get() && value.type() != MapLandmark.Type.DEPOT) continue;
-            double x = projectX.applyAsDouble(value.x(), value.z()), y = projectY.applyAsDouble(value.x(), value.z());
-            if (x < -16 || x > width + 16 || y < -16 || y > height + 16) continue;
-            if (markers) {
-                int size = platform ? 5 : 12;
-                var icon = new ResourceLocation("mtrmap", "textures/atlas/marker/train_" + (value.type() == MapLandmark.Type.DEPOT ? "depot" : "station") + ".png");
-                if (platform) { g.fill((int) x - 3, (int) y - 3, (int) x + 4, (int) y + 4, 0xDD101010); g.fill((int) x - 2, (int) y - 2, (int) x + 3, (int) y + 3, 0xFFE6D25A); }
-                else g.blit(icon, (int) x - size / 2, (int) y - size / 2, size, size, 0, 0, 32, 32, 32, 32);
+            var stationFootprints = new ArrayList<LandmarkStyle.StationFootprint>();
+            if (c.showStationLandmarks.get()) {
+                for (var value : data.landmarks) {
+                    if (value.type() != MapLandmark.Type.STATION) continue;
+                    if (!value.hasRoutes() && !c.showEmptyStation.get()) continue;
+                    double x = projectX.applyAsDouble(value.x(), value.z()), y = projectY.applyAsDouble(value.x(), value.z());
+                    if (x < -24 || x > width + 24 || y < -24 || y > height + 24) continue;
+                    int[] colors = routeColorIndex.distinctRouteColors(value);
+                    double radius = LandmarkStyle.stationRadius(scale, colors.length, value.hasRoutes(), false);
+                    stationFootprints.add(new LandmarkStyle.StationFootprint(x, y, radius));
+                    String id = canonicalLandmarkStationId(value);
+                    if (id != null) {
+                        targets.add(new Target(x, y, id, value, LandmarkStyle.hitRadius(radius)));
+                        if (id.equals(selected) && (marker == null || value.id().equals(marker.id()))) marker = value;
+                    }
+                }
             }
-            String id = null;
-            try {
-                if (station && value.id().startsWith("station:")) id = canonical(value.id().substring(8));
-                if (platform && value.id().startsWith("platform:")) id = platformStations.get(canonical(value.id().substring(9)));
-            } catch (NumberFormatException ignored) { }
-            if (id != null) {
-                targets.add(new Target(x, y, id, value));
-                if (id.equals(selected) && (marker == null || value.id().equals(marker.id()))) marker = value;
+            if (c.showPlatformLandmarks.get() && LandmarkStyle.platformAlpha(scale) > 0) {
+                for (var value : data.landmarks) {
+                    if (value.type() != MapLandmark.Type.PLATFORM) continue;
+                    if (!value.hasRoutes() && !c.showEmptyStation.get()) continue;
+                    double x = projectX.applyAsDouble(value.x(), value.z()), y = projectY.applyAsDouble(value.x(), value.z());
+                    if (x < -24 || x > width + 24 || y < -24 || y > height + 24) continue;
+                    if (LandmarkStyle.isPlatformOccludedByStation(x, y, stationFootprints)) continue;
+                    String badgeText = LandmarkStyle.platformBadgeText(value, scale);
+                    double radius;
+                    if (!badgeText.isEmpty()) {
+                        float badgeScale = scale >= 2.2 ? 1.0f : 0.75f;
+                        double badgeHalfW = Math.max(7.0, font.width(badgeText) * badgeScale * 0.5 + 5.0);
+                        double badgeHalfH = badgeScale >= 0.99f ? 5.75 : 4.75;
+                        radius = Math.max(badgeHalfW, badgeHalfH);
+                    } else {
+                        radius = LandmarkStyle.platformRadius(scale, false);
+                    }
+                    String id = canonicalLandmarkStationId(value);
+                    if (id != null) {
+                        targets.add(new Target(x, y, id, value, LandmarkStyle.hitRadius(radius)));
+                        if (id.equals(selected) && (marker == null || value.id().equals(marker.id()))) marker = value;
+                    }
+                }
             }
         }
 
-        var font = mc.font;
+        if (markers && MTRMapConfig.INSTANCE.enabled.get()) {
+            String hoveredId = null;
+            if (!wasBlocked) {
+                var near = uniqueNear(mouseX, mouseY);
+                if (!near.isEmpty() && near.get(0).marker != null) {
+                    hoveredId = near.get(0).marker.id();
+                }
+            }
+            LandmarkRenderer.render(g, data, routeColorIndex, scale, projectX, projectY, width, height, selected, hoveredId);
+        }
+
         var statusInfo = ClientTrainStream.statusInfo(dim);
         Component statusText = Component.translatable("mtrmap.train." + statusInfo.key(), statusInfo.trains());
         if (statusInfo.unlocatable() > 0 && (statusInfo.key().equals("global") || statusInfo.key().equals("slow"))) {
@@ -232,9 +281,23 @@ public final class OverlayUi {
         }
     }
 
+    private static String canonicalLandmarkStationId(MapLandmark value) {
+        try {
+            if (value.type() == MapLandmark.Type.STATION && value.id().startsWith("station:")) {
+                return canonical(value.id().substring(8));
+            }
+            if (value.type() == MapLandmark.Type.PLATFORM && value.id().startsWith("platform:")) {
+                return platformStations.get(canonical(value.id().substring(9)));
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return null;
+    }
+
     private static void syncMetadataCaches(MapDataCache.DimensionData data, Catalog catalog) {
-        if (catalog != null && (targetCatalog == null || catalog.revision() != targetCatalog.revision()
-                || catalog.platforms() != targetCatalog.platforms())) {
+        boolean catalogChanged = catalog != null && (targetCatalog == null || catalog.revision() != targetCatalog.revision()
+                || catalog.platforms() != targetCatalog.platforms());
+        if (catalogChanged) {
             var pIndex = new HashMap<String, String>();
             catalog.platforms().forEach(p -> pIndex.put(p.id(), p.stationId()));
             platformStations = Map.copyOf(pIndex);
@@ -243,14 +306,7 @@ public final class OverlayUi {
             catalog.stations().forEach(s -> stationNames.put(s.id(), clean(s.name())));
 
             var dests = new HashMap<String, String>();
-            var colors = new HashMap<String, Integer>();
             for (var route : catalog.routes()) {
-                String formattedName = clean(route.name());
-                if (!formattedName.isEmpty()) {
-                    colors.putIfAbsent(formattedName, route.color());
-                    String rawBase = route.name() == null ? "" : route.name().split("\\|\\|", 2)[0].replace('|', ' ').trim();
-                    if (!rawBase.isEmpty()) colors.putIfAbsent(rawBase, route.color());
-                }
                 if (!route.stops().isEmpty()) {
                     var last = route.stops().get(route.stops().size() - 1);
                     String d = clean(last.destination());
@@ -258,25 +314,12 @@ public final class OverlayUi {
                     if (!d.isEmpty()) dests.put(route.id(), d);
                 }
             }
-            if (data != null) addPaletteColors(data, colors);
             routeDestinations = Map.copyOf(dests);
-            routeColors = Map.copyOf(colors);
-            cachedPalette = data == null ? null : data.routePalette;
             targetCatalog = catalog;
-        } else if (data != null && data.routePalette != cachedPalette) {
-            var colors = new HashMap<>(routeColors);
-            addPaletteColors(data, colors);
-            routeColors = Map.copyOf(colors);
-            cachedPalette = data.routePalette;
         }
-    }
-
-    private static void addPaletteColors(MapDataCache.DimensionData data, Map<String, Integer> colors) {
-        for (var entries : data.routePalette.values()) {
-            for (var entry : entries) {
-                String name = clean(entry.name());
-                if (!name.isEmpty()) colors.putIfAbsent(name, entry.color());
-            }
+        if (catalogChanged || cachedColorData != data) {
+            routeColorIndex = LandmarkStyle.RouteColorIndex.build(data, targetCatalog);
+            cachedColorData = data;
         }
     }
 
@@ -479,7 +522,7 @@ public final class OverlayUi {
             for (String route : value.description().split(", ")) {
                 String cleaned = clean(route);
                 if (cleaned.isEmpty()) continue;
-                Integer color = routeColorFor(cleaned);
+                Integer color = routeColorIndex.resolveRouteColor(cleaned);
                 if (color != null) {
                     result.add(Component.literal("■ ").withStyle(s -> s.withColor(0xFFFFFF & color))
                             .append(Component.literal(cleaned).withStyle(ChatFormatting.WHITE)));
@@ -490,23 +533,6 @@ public final class OverlayUi {
             }
         }
         return result;
-    }
-
-    private static Integer routeColorFor(String cleaned) {
-        Integer exact = routeColors.get(cleaned);
-        if (exact != null) return exact;
-        int arrow = cleaned.indexOf('→');
-        if (arrow > 0) {
-            String prefix = cleaned.substring(0, arrow).trim();
-            Integer byPrefix = routeColors.get(prefix);
-            if (byPrefix != null) return byPrefix;
-            int dot = prefix.indexOf(" · ");
-            if (dot > 0) {
-                Integer byBase = routeColors.get(prefix.substring(0, dot).trim());
-                if (byBase != null) return byBase;
-            }
-        }
-        return null;
     }
 
     private static void frame(GuiGraphics g, int x, int y, int w, int h) {
@@ -832,7 +858,7 @@ public final class OverlayUi {
 
     public static void clear() {
         stop(); screen = null; dimension = selected = null; marker = null;
-        targetCatalog = null; cachedPalette = null; platformStations = Map.of(); routeDestinations = Map.of(); routeColors = Map.of();
+        targetCatalog = null; cachedColorData = null; platformStations = Map.of(); routeDestinations = Map.of(); routeColorIndex = LandmarkStyle.RouteColorIndex.EMPTY;
         expanded = press = uiPress = navigationChoices = layersMenuOpen = false;
         buttons.clear(); targets.clear(); choices.clear(); scroll = 0; focus = -1; pendingTooltip = null;
     }

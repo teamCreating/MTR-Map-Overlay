@@ -2,13 +2,13 @@ package io.github.teamcreating.mtrmap.integration.xaero;
 
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
+import io.github.teamcreating.mtrmap.extension.LandmarkRenderer;
 import io.github.teamcreating.mtrmap.extension.MtrNameFormat;
 import io.github.teamcreating.mtrmap.extension.OverlayUi;
 import io.github.teamcreating.mtrmap.extension.ViewRenderer;
 import io.github.teamcreating.mtrmap.mapdata.ClientPlanarScenes;
 import io.github.teamcreating.mtrmap.mapdata.MapCar;
 import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
-import io.github.teamcreating.mtrmap.mapdata.MapLandmark;
 import io.github.teamcreating.mtrmap.mapdata.MapTrack;
 import io.github.teamcreating.mtrmap.mapdata.PlanarMapScene;
 import io.github.teamcreating.mtrmap.mapdata.TrackRoutePalette;
@@ -39,14 +39,6 @@ public class XaeroRouteRenderer {
     private static final double SEGMENT_PICK_MAX_BLOCKS = 40.0;
     private static final double SEGMENT_PICK_GUI_PX = 8.0;
     private static final int MAX_TOOLTIP_ROUTES = 4;
-    private static final ResourceLocation STATION_ICON = new ResourceLocation(MTRMap.MOD_ID,
-            "textures/atlas/marker/train_station.png");
-    private static final ResourceLocation DEPOT_ICON = new ResourceLocation(MTRMap.MOD_ID,
-            "textures/atlas/marker/train_depot.png");
-    private static final int STATION_ICON_SIZE = 12;
-    private static final int DEPOT_ICON_SIZE = 10;
-    private static final int PLATFORM_ICON_SIZE = 5;
-    private static final double PLATFORM_MIN_SCALE = 0.45;
 
     private static boolean renderHookVerified = false;
     private static boolean warnedNoData = false;
@@ -153,9 +145,15 @@ public class XaeroRouteRenderer {
         graphics.bufferSource().endBatch(RenderType.gui());
         RenderSystem.enableCull();
 
-        drawLandmarks(graphics, data.landmarks, scale, cameraX, cameraZ, mcScreen.width, mcScreen.height);
-        graphics.flush();
         stack.popPose();
+
+        LandmarkRenderer.render(graphics, data, OverlayUi.routeColorIndex(data), projectedScale,
+                (x, z) -> mcScreen.width / 2.0 + (x - projectedX) * projectedScale,
+                (x, z) -> mcScreen.height / 2.0 + (z - projectedZ) * projectedScale,
+                mcScreen.width, mcScreen.height,
+                OverlayUi.selectedStationId(),
+                OverlayUi.hoveredLandmarkId(mouseX, mouseY));
+        graphics.flush();
 
         MapCar hoveredCar = null;
         List<Component> routeTooltip = List.of();
@@ -190,50 +188,6 @@ public class XaeroRouteRenderer {
         } finally {
             graphics.pose().popPose();
         }
-    }
-
-    private static void drawLandmarks(GuiGraphics graphics, List<MapLandmark> landmarks, double scale,
-            double cameraX, double cameraZ, int screenWidth, int screenHeight) {
-        for (MapLandmark landmark : landmarks) {
-            if (!shouldDrawLandmark(landmark, scale)) {
-                continue;
-            }
-            final double screenX = screenWidth / 2.0 + (landmark.x() - cameraX) * scale;
-            final double screenY = screenHeight / 2.0 + (landmark.z() - cameraZ) * scale;
-            final int size = landmark.type() == MapLandmark.Type.STATION ? STATION_ICON_SIZE
-                    : landmark.type() == MapLandmark.Type.DEPOT ? DEPOT_ICON_SIZE : PLATFORM_ICON_SIZE;
-            if (screenX < -size || screenY < -size || screenX > screenWidth + size || screenY > screenHeight + size) {
-                continue;
-            }
-
-            final com.mojang.blaze3d.vertex.PoseStack stack = graphics.pose();
-            stack.pushPose();
-            stack.translate(landmark.x(), landmark.z(), 0);
-            stack.scale((float) (1.0 / scale), (float) (1.0 / scale), 1);
-            if (landmark.type() == MapLandmark.Type.PLATFORM) {
-                final int half = size / 2;
-                graphics.fill(-half - 1, -half - 1, half + 2, half + 2, 0xDD101010);
-                graphics.fill(-half, -half, half + 1, half + 1, 0xFFE6D25A);
-            } else {
-                final ResourceLocation icon = landmark.type() == MapLandmark.Type.DEPOT ? DEPOT_ICON : STATION_ICON;
-                stack.scale(size / 32.0f, size / 32.0f, 1);
-                graphics.blit(icon, -16, -16, 0, 0, 32, 32, 32, 32);
-            }
-            stack.popPose();
-        }
-    }
-
-    private static boolean shouldDrawLandmark(MapLandmark landmark, double scale) {
-        if (!landmark.hasRoutes() && !MTRMapConfig.INSTANCE.showEmptyStation.get()
-                && landmark.type() != MapLandmark.Type.DEPOT) {
-            return false;
-        }
-        return switch (landmark.type()) {
-            case STATION -> MTRMapConfig.INSTANCE.showStationLandmarks.get();
-            case PLATFORM -> scale >= PLATFORM_MIN_SCALE
-                    && MTRMapConfig.INSTANCE.showPlatformLandmarks.get();
-            case DEPOT -> MTRMapConfig.INSTANCE.showDepotLandmarks.get();
-        };
     }
 
     private static void drawScene(GuiGraphics graphics, Matrix4f matrix, PlanarMapScene scene,
