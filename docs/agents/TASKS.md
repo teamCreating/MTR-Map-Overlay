@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Release 1.6.1 compatibility preparation
+- Gemini 4 Neon, 2026-12-04T14:04:00+08:00: Merged `origin/compat/mtr-4.0-mc-1.20`, ported world-scaled train consists (`a686a94`), and set `mod_version=1.6.1` for the user-authorized `v1.6.1` release. Verified `validate_languages.py` (113 keys × 4 locales), Forge 1.20.1/1.20.4 `test build` (JDK 17), Fabric 1.20.1/1.20.4 `build` (JDK 21), `verify_artifacts.py` (`1.20.1-forge`, `1.20.1-fabric`: 113 tests OK), and `verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge`: 113 tests OK, `1.20.4-fabric`: 116 tests OK).
+
 ### [完成] Landmark icon styles & zoom scaling port to MC 1.20.1 / 1.20.4 (Forge + Fabric)
 - Gemini 4 Neon, 2026-12-04T12:37:00+08:00: Ported `LandmarkStyle`, MC 1.20 `LandmarkRenderer` across Xaero and JourneyMap 6/5, `OverlayUi`/`XaeroRouteRenderer` wiring, refreshed `train_station.png`/`train_depot.png`, and `LandmarkStyleTest` onto `feat/ui-optimization-mc120`. Verified Forge 1.20.1/1.20.4 (`test build`), Fabric 1.20.1/1.20.4 (`build`), `validate_languages.py`, `verify_artifacts.py` (`1.20.1` 114 tests OK), and `verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge` 114 tests OK, `1.20.4-fabric` 117 tests OK).
 

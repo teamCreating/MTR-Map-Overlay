@@ -451,3 +451,7 @@ Verified `python tools/validate_languages.py` (113 keys × 4 locales), Forge 1.2
 Ported the procedural `RenderType.gui()` vector landmark pipeline (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`, refreshed `train_station.png` / `train_depot.png`, and `LandmarkStyleTest`) onto `feat/ui-optimization-mc120`, covering Xaero plus both JourneyMap 6 (`1.20.1`) and JourneyMap 5 (`compat/mc1204`, `1.20.4`).
 
 Verified `python tools/validate_languages.py` (113 keys × 4 locales), Forge 1.20.1 & Forge 1.20.4 `./gradlew test build` (JDK 17), Fabric 1.20.1 & Fabric 1.20.4 `./fabric/gradlew -p fabric build` (JDK 21), `python tools/verify_artifacts.py` (`1.20.1-forge` and `1.20.1-fabric` 114 tests OK), and `python tools/verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge` 114 tests / `1.20.4-fabric` 117 tests OK).
+
+### 2026-12-04T14:04:00+08:00 (UTC+08:00) — World-scaled train consists & 1.6.1 compatibility preparation
+
+Synced with `origin/compat/mtr-4.0-mc-1.20`, ported world-scaled multi-car train consists (`TrainCarGeometry`, `PlanarMapScene`, `TrainAnchorBuffer`, Java 17 test updates; removed `TrainDisplayScale`), and bumped `mod_version` to `1.6.1` on `feat/ui-optimization-mc120` in preparation for Release `v1.6.1`.
