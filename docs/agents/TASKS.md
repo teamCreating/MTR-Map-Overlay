@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Release 1.6.1 preparation & main integration
+- Gemini 4 Neon, 2026-12-04T14:08:00+08:00: Merged `origin/main` (`cfa922d`), set `mod_version=1.6.1`, and prepared bilingual release notes in `docs/releases/v1.6.1.md`.
+
 ### [完成] Landmark icon styles & zoom scaling optimization
 - Gemini 4 Neon, 2026-12-04T12:33:00+08:00: Added `LandmarkStyle` (monotonic log-zoom scaling, micro-dot LOD `<0.18`, platform fade `0.50..0.75` and numbered pill badges `>=1.50`, depot diamond fade `0.16..0.28`, parent-station overlap suppression, dynamic `hitRadius`, contrast-safe `RouteColorIndex`), unified `LandmarkRenderer` across Xaero and JourneyMap, refreshed `train_station.png`/`train_depot.png`, and added `LandmarkStyleTest`. Verified `validate_languages.py`, NeoForge `test build` (111 tests, 1 opt-in skipped), Fabric `build`, and real NeoForge client screenshots in Xaero and JourneyMap across zoom levels and separated platforms.
 
@@ -17,6 +20,9 @@
 
 ### [完成] Train map zoom style
 - Codex, 2026-12-04T00:49:00+08:00: Update 1.21.1 map train symbols and verify shared rendering and viewport behavior. Completed 2026-12-04T00:57:41+08:00 (UTC+08:00) in 9b08a15. NeoForge and Fabric builds passed, and both maps were checked in NeoForge.
+
+### [完成] Refresh English and Chinese README for 1.6.0
+- Codex, 2026-11-11T17:44:00+08:00 (UTC+08:00): Preserved tone/structure, core features, requirements and badges; updated current release links, provider-owned Navigate availability, four-language support and compatibility notes. Removed obsolete development-only HowToGo claims. Both Markdown renders and 30 relative-link checks passed, along with git diff --check. Reasoning is recorded in root walkthrough.md; documentation-only commit.
 
 ### [完成] Resolve release PR integration
 - Codex, 2026-11-11T17:23:32+08:00: Inspect PR27/28 conflicts and merge current base normally; preserve sealed evidence bytes and published artifacts. Verify superseded PR21/22 contents before closing them.

@@ -447,6 +447,14 @@ Claim PR27/28 conflict resolution and CI validation. Merge the current base with
 
 Preserve the newer PR records, including all base history. Compare each file present in old PR21/22, excluding newly added replacement evidence from the equality test; all original evidence/diagnostic blobs match. The initial verifier incorrectly treated new evidence as a mismatch and the PowerShell command chain continued; immediately repair the compatibility bookkeeping markers and require checked subprocess execution before further commits. Verify no conflict markers remain. Production files, release assets and tags are unchanged. CI gates and normal PR merges follow.
 
+### 2026-11-11T17:44:00+08:00 (UTC+08:00) — Refresh the 1.6.0 README
+
+Make a small English/Chinese README update while retaining the current tone, section layout, core-feature explanations, platform matrix and download/support badges. Point current release links and local artifact examples to 1.6.0. Replace the previous-release highlights with per-station Navigate availability, the optional provider predicate overload, compatible registration and four interface languages following Minecraft's language. Player-defined names and command identifiers remain unchanged.
+
+Remove outdated development-only HowToGo integration claims: released Overlay exposes the generic API and external mods own their adapters. Replace the old Forge 1.20.4 warning with the documented repair and the remaining Forge 1.20.1 launcher quick-play workaround. Link the existing runtime record and replacement-publication verification without claiming fresh game tests. A misleading "vanilla/unmodded MTR servers" phrase now correctly says MTR servers without Overlay.
+
+Validation: both files rendered with the existing Astro Markdown processor (English: five tables, Chinese: four). All 30 relative file/directory/image links resolve. Current download links point to v1.6.0, stale 1.5.3 version references and bundled-adapter claims are absent, and `git diff --check` passes. No dependency installation or mod rebuild was needed for this documentation change.
+
 
 ### 2026-12-04T00:57:05+08:00 (UTC+08:00) — Train map zoom style
 
@@ -489,3 +497,7 @@ Replaced fixed-pixel station PNG blitting and plain yellow platform squares with
 - **Platforms & Depots**: Platforms fade smoothly over `0.50x..0.75x`, are automatically suppressed whenever overlapped by a visible parent station roundel (`dist < stationRadius + 1.5`), draw as route-colored chamfered stop badges (`4.8px..8.4px`), and upgrade to compact pill badges with route-colored accent stripes at `>=1.50x` for symbols `<=4` code points. Depots fade in over `0.16x..0.28x` as `0.78×` amber/slate diamonds. Hover/selected states render soft white/gold halos and dynamic hit radii (`max(6.5, r + 2.5)` px).
 
 Verified with `python tools/validate_languages.py`, NeoForge `./gradlew test build` (111 tests, 0 failures, 1 opt-in skipped), Fabric `./fabric/gradlew -p fabric build`, and real-client NeoForge Xaero/JourneyMap screenshots across overview, medium, and close zooms.
+
+### 2026-12-04T14:08:00+08:00 (UTC+08:00) — Release 1.6.1 preparation
+
+Merged `origin/main` (`cfa922d`) cleanly, updated `mod_version` to `1.6.1`, and drafted `docs/releases/v1.6.1.md` ahead of PR merge, Candidate sealing, and protected Publish for Release `v1.6.1`.

@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- 2026-12-04T14:08:00+08:00 (UTC+08:00), Gemini 4 Neon: Merged `origin/main` (`cfa922d`) cleanly, updated `mod_version` to `1.6.1`, and drafted `docs/releases/v1.6.1.md` on `feat/ui-optimization` ahead of PR #main and Release `v1.6.1`.
+
 - 2026-12-04T12:33:00+08:00 (UTC+08:00), Gemini 4 Neon: Upgraded station, platform, and depot landmark styles and zoom scaling (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`, refreshed `train_station.png`/`train_depot.png`, `LandmarkStyleTest`) on `feat/ui-optimization`. Verified `validate_languages.py` (113 keys × 4 locales), NeoForge `test build` (111 tests, 1 opt-in skipped), Fabric 1.21.1 `build`, and NeoForge real-client screenshots across Xaero and JourneyMap (`Overlay153Test` + `UiPreview-20261204` copies).
 
 - 2026-12-04T02:10:00+08:00 (UTC+08:00), Gemini 4 Neon: Completed UI optimization on `feat/ui-optimization` (keeping world-scaled track-aligned carriages with no cab marker, and keeping text labels on Xaero buttons). `validate_languages.py` (113 keys × 4 locales), NeoForge unit tests (107 passed, 1 opt-in skipped), NeoForge & Fabric 1.21.1 builds, and real-client NeoForge Xaero/JourneyMap visual QA (with HowToGo + MTR-Navigation loaded) all passed.
@@ -7,6 +9,8 @@
 - 2026-12-04T01:06:29+08:00 (UTC+08:00), Codex: The 1.21.1 train layer keeps every visible carriage at all zoom levels. Carriage dimensions, details and coupling gaps are defined in world units and projected by the host map. NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap.
 
 - 2026-12-04T00:57:05+08:00 (UTC+08:00), Codex: Completed the shared 1.21.1 train zoom style on feat/train-map-zoom-style. NeoForge and Fabric builds passed. NeoForge reported 104 passed tests and one opt-in save generator skipped. Both fullscreen maps were checked in NeoForge with a three-car service in a copy of GlobalTrainSyncTest, including hover at both zoom levels. See the root walkthrough for the zoom threshold and rendering details.
+
+- 2026-11-11T17:44:00+08:00 (UTC+08:00), Codex: Updated both READMEs to stable 1.6.0 with per-station provider availability, optional registration extension and four in-game languages. Removed stale built-in HowToGo/development-copy claims; retained layout, existing core features and badges. Corrected old compatibility notes and build artifact examples. Markdown renders and 30 relative-link checks passed; see root walkthrough.md. Runtime code, release assets and tags were not modified.
 
 - 2026-11-11T17:26:03+08:00, Codex: PR integration conflicts resolved; old PR21/22 evidence and diagnostics are all preserved byte-for-byte. New replacement evidence is additional. Close superseded old PRs; merge refreshed PR27/28 after CI. Release assets, tags and production code remain unchanged.
 
