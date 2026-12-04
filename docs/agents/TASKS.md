@@ -6,6 +6,21 @@
 
 ## 进行中
 
+### [完成] Release 1.6.1 preparation & main integration
+- Gemini 4 Neon, 2026-12-04T14:08:00+08:00: Merged `origin/main` (`cfa922d`), set `mod_version=1.6.1`, and prepared bilingual release notes in `docs/releases/v1.6.1.md`.
+
+### [完成] Landmark icon styles & zoom scaling optimization
+- Gemini 4 Neon, 2026-12-04T12:33:00+08:00: Added `LandmarkStyle` (monotonic log-zoom scaling, micro-dot LOD `<0.18`, platform fade `0.50..0.75` and numbered pill badges `>=1.50`, depot diamond fade `0.16..0.28`, parent-station overlap suppression, dynamic `hitRadius`, contrast-safe `RouteColorIndex`), unified `LandmarkRenderer` across Xaero and JourneyMap, refreshed `train_station.png`/`train_depot.png`, and added `LandmarkStyleTest`. Verified `validate_languages.py`, NeoForge `test build` (111 tests, 1 opt-in skipped), Fabric `build`, and real NeoForge client screenshots in Xaero and JourneyMap across zoom levels and separated platforms.
+
+### [完成] UI optimization across Xaero and JourneyMap
+- Gemini 4 Neon, 2026-12-04T01:46:00+08:00 → 2026-12-04T02:10:00+08:00: Host-safe HUD layout preserving localized text labels, shared Layers Popover + JourneyMap native `LAYERS` button, dark Status Pill + top-center Focus Pill, unified Z-order and single Layer-5 tooltip arbitration, `MtrNameFormat` + colored route swatches, `uniqueNear` same-station deduplication, adaptive PIDS columns/ellipsis/scrollbar, and `0.45` platform scale threshold. Verified with 4-language parity (113 keys), NeoForge 107/108 tests (1 opt-in skipped), NeoForge & Fabric 1.21.1 builds, and real-client Xaero/JourneyMap screenshot checks.
+
+### [完成] Keep carriages visible at every zoom
+- Codex, 2026-12-04T01:00:09+08:00 (UTC+08:00): Completed 2026-12-04T01:06:29+08:00 (UTC+08:00). NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap. Commit subject: fix: scale train consists with the map.
+
+### [完成] Train map zoom style
+- Codex, 2026-12-04T00:49:00+08:00: Update 1.21.1 map train symbols and verify shared rendering and viewport behavior. Completed 2026-12-04T00:57:41+08:00 (UTC+08:00) in 9b08a15. NeoForge and Fabric builds passed, and both maps were checked in NeoForge.
+
 ### [完成] Refresh English and Chinese README for 1.6.0
 - Codex, 2026-11-11T17:44:00+08:00 (UTC+08:00): Preserved tone/structure, core features, requirements and badges; updated current release links, provider-owned Navigate availability, four-language support and compatibility notes. Removed obsolete development-only HowToGo claims. Both Markdown renders and 30 relative-link checks passed, along with git diff --check. Reasoning is recorded in root walkthrough.md; documentation-only commit.
 

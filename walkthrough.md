@@ -454,3 +454,50 @@ Make a small English/Chinese README update while retaining the current tone, sec
 Remove outdated development-only HowToGo integration claims: released Overlay exposes the generic API and external mods own their adapters. Replace the old Forge 1.20.4 warning with the documented repair and the remaining Forge 1.20.1 launcher quick-play workaround. Link the existing runtime record and replacement-publication verification without claiming fresh game tests. A misleading "vanilla/unmodded MTR servers" phrase now correctly says MTR servers without Overlay.
 
 Validation: both files rendered with the existing Astro Markdown processor (English: five tables, Chinese: four). All 30 relative file/directory/image links resolve. Current download links point to v1.6.0, stale 1.5.3 version references and bundled-adapter claims are absent, and `git diff --check` passes. No dependency installation or mod rebuild was needed for this documentation change.
+
+
+### 2026-12-04T00:57:05+08:00 (UTC+08:00) — Train map zoom style
+
+The Create reference shows an upright front-view icon at overview zoom and separate white carriages at close zoom. Draw an original cab marker with a route-colored stripe, anchored to the actual leading car at a fixed 11 × 12 GUI pixels. Close views draw white roofs, gray sides and dark outlines along each measured carriage heading. Carriage length scales with the world, and a small end inset leaves visible coupling gaps.
+
+Switch the whole consist at 0.75 GUI pixels per block. The previous per-car length check could mix representations in the same train and could hide short carriages after longer ones appeared. The stream uses the same zoom check as the shared renderer, so it only builds the leading car in overview mode, including at the reversed end. Hover uses the rendered footprints and retains the train name, route, destination and carriage count.
+
+NeoForge and Fabric builds passed. NeoForge reported 104 passed tests and one opt-in save generator skipped. Both fullscreen maps were checked in NeoForge with a three-car service in a copy of GlobalTrainSyncTest, including hover at both zoom levels. The Xaero screenshots show 1.005× and 1.736×. JourneyMap was checked at map zoom 512 and 1024. Regression coverage exercises mixed lengths at the threshold, reversed markers, projected size, hover bounds and the geometry retention budget.
+
+2026-12-04T00:57:41+08:00 (UTC+08:00) — Link the completed train zoom task to implementation commit 9b08a15.
+
+
+### 2026-12-04T01:06:29+08:00 (UTC+08:00) — Scale train consists with the map
+
+The user clarified that distant trains should retain their full consists. Create draws each carriage in world coordinates and scales that layer through the host map transform. Apply the same scaling rule to MTR carriage geometry in Xaero and JourneyMap. [Create Xaero projection](https://github.com/Creators-of-Create/Create/blob/mc1.21.1/dev/src/main/java/com/simibubi/create/compat/trainmap/XaeroTrainMap.java) · [Create carriage rendering](https://github.com/Creators-of-Create/Create/blob/7ff2760e4924d35d4bc2e22c4b19923f0178cd16/src/main/java/com/simibubi/create/compat/trainmap/TrainMapManager.java)
+
+Remove the overview marker and leading-car filter. Set the existing white silhouette, outlines and end gaps in blocks so their proportions and hover geometry remain stable through zoom changes. Give both viewport culling passes enough world-space padding to retain the stylized edges.
+
+NeoForge and Fabric builds passed. NeoForge reported 103 passing tests and one opt-in save generator skipped. A three-car service was verified in the NeoForge fullscreen maps at approximately 0.24 and 1.04 GUI pixels per block in Xaero, and at 0.25 and 1 in JourneyMap. Framebuffer samples confirmed all three carriage roofs at each zoom. Station landmarks were temporarily disabled in the development config so their icons would not overlap the roof samples. The runtime check used a copy of GlobalTrainSyncTest.
+
+
+### 2026-12-04T02:10:00+08:00 (UTC+08:00) — UI optimization across Xaero and JourneyMap
+
+Redesigned the in-map UI (`OverlayHostLayout`, `OverlayUi`, `MtrNameFormat`, `PidsBoardModel`, `ClientTrainStream`, `XaeroRouteRenderer`, `JourneyMapForegroundRenderer`, `JourneyMapToolbar`, `TrainMapTooltip`, `JourneyMapLandmarkManager`) while keeping text labels on Xaero controls (`Routes`, `Tracks`, `MTR ▾`) and preserving world-scaled carriages with no upright cab marker:
+
+- Host-safe layout (`OverlayHostLayout`) places Xaero controls in the top-right beside the compass (auto-wrapping below the compass at narrow viewports such as `427x240`, or left-docked via `hudDock`), keeping HowToGo's `Map display` and Create's toggle unobstructed.
+- Shared floating Layers Popover (plus a third native `LAYERS` toolbar button in JourneyMap) exposes all 8 layer/visibility toggles, `PidsStyle`, and `hudDock` with immediate config persistence across NeoForge and Fabric.
+- Status Pill (`ClientTrainStream.StatusInfo`) sits cleanly clear of Xaero's `≡`/zoom and above JourneyMap's `UI Theme`, with a diagnostic hover tooltip; Focus Pill moves to top-center below map coordinates.
+- Unified Z-order with explicit `GuiGraphics.flush()` depth separation stops dock/map glyphs from bleeding through panels, fixes JourneyMap station/platform icons drawing over `TrainMapTooltip`, and enforces a single Layer-5 tooltip winner.
+- `MtrNameFormat` normalizes `||` to ` · ` and `|` to single spaces; station tooltips and headers resolve route swatches; `uniqueNear` deduplicates same-station landmarks (preferring `STATION` over `PLATFORM`); PIDS uses `…` ellipsis, adaptive `platform`/`eta` columns, static route terminus fallback, a 3px scrollbar, and `0.45` platform zoom threshold.
+
+Verified with `python tools/validate_languages.py` (113 keys × 4 locales), NeoForge `./gradlew test` (107 passed, 1 opt-in skipped), NeoForge `./gradlew build`, Fabric `./fabric/gradlew -p fabric build`, and real-client NeoForge screenshots in Xaero and JourneyMap.
+
+### 2026-12-04T12:33:00+08:00 (UTC+08:00) — Landmark icon styles & zoom scaling optimization
+
+Replaced fixed-pixel station PNG blitting and plain yellow platform squares with a shared procedural `RenderType.gui()` vector pipeline (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`) and refreshed fallback `train_station.png` / `train_depot.png`:
+
+- **Continuous Log-Zoom Scaling & LOD**: Station roundels scale smoothly from `5.5px` (`<=0.08x`) to `15.0px` (`>=3.0x`), switching to crisp micro-dots below `0.18x`. Empty stations scale at `0.80×` with hollow slate centers; interchange stations (`>=2` distinct route colors) scale at `1.18×` with 24-segment multi-color rings and a hub center dot.
+- **Route Color Contrast & Deduplication**: `LandmarkStyle.RouteColorIndex` resolves route colors from catalog/palette/routes metadata, deduplicates identical RGBs, caps rings at 4 segments, lifts near-black colors (`luminance < 0.08`) against the `#141C26` casing, and selects `#141C26` vs `#FFFFFF` center pips for bright colors.
+- **Platforms & Depots**: Platforms fade smoothly over `0.50x..0.75x`, are automatically suppressed whenever overlapped by a visible parent station roundel (`dist < stationRadius + 1.5`), draw as route-colored chamfered stop badges (`4.8px..8.4px`), and upgrade to compact pill badges with route-colored accent stripes at `>=1.50x` for symbols `<=4` code points. Depots fade in over `0.16x..0.28x` as `0.78×` amber/slate diamonds. Hover/selected states render soft white/gold halos and dynamic hit radii (`max(6.5, r + 2.5)` px).
+
+Verified with `python tools/validate_languages.py`, NeoForge `./gradlew test build` (111 tests, 0 failures, 1 opt-in skipped), Fabric `./fabric/gradlew -p fabric build`, and real-client NeoForge Xaero/JourneyMap screenshots across overview, medium, and close zooms.
+
+### 2026-12-04T14:08:00+08:00 (UTC+08:00) — Release 1.6.1 preparation
+
+Merged `origin/main` (`cfa922d`) cleanly, updated `mod_version` to `1.6.1`, and drafted `docs/releases/v1.6.1.md` ahead of PR merge, Candidate sealing, and protected Publish for Release `v1.6.1`.

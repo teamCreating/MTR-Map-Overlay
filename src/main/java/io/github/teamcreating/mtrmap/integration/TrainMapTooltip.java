@@ -1,5 +1,6 @@
 package io.github.teamcreating.mtrmap.integration;
 
+import io.github.teamcreating.mtrmap.extension.MtrNameFormat;
 import io.github.teamcreating.mtrmap.mapdata.MapCar;
 import net.minecraft.network.chat.Component;
 
@@ -17,12 +18,9 @@ public final class TrainMapTooltip {
                     resource -> name[0] = resource.left().getName());
         } catch (RuntimeException ignored) { }
         return List.of(name[0].copy().withStyle(style -> style.withColor(0xFFEFEF)),
-                Component.literal("› " + clean(car.routeName()) + " → " + clean(car.destination()))
+                Component.literal("› " + MtrNameFormat.formatOrDash(car.routeName())
+                                + " → " + MtrNameFormat.formatOrDash(car.destination()))
                         .withStyle(style -> style.withColor(0x92A9BD)),
                 Component.translatable("mtrmap.train.cars", car.count()).withStyle(style -> style.withColor(0x92A9BD)));
-    }
-
-    private static String clean(String value) {
-        return value == null || value.isBlank() ? "—" : value.replace('|', ' ');
     }
 }

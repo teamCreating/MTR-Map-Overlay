@@ -81,9 +81,10 @@ class PlanarMapCacheTest {
 
     @Test
     void dynamicGeometryAlsoCountsAgainstRetentionBudget() {
-        final PlanarMapCache cache = new PlanarMapCache(3);
+        final int budget = 2;
+        final PlanarMapCache cache = new PlanarMapCache(budget);
         final PlanarMapScene scene = get(cache, source, List.of(car(0)), false, false, 3, -100, 100);
-        assertTrue(scene.quads().size() > 3);
+        assertTrue(scene.carQuadCount() > budget);
         assertNotNull(scene.pick(0, 0));
         assertEquals(0, cache.retainedQuads());
     }

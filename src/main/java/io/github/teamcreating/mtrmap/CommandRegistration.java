@@ -125,6 +125,17 @@ public class CommandRegistration {
                         return 1;
                 }));
                 configNode.then(pids);
+                var dock = Commands.literal("hudDock").executes(ctx -> {
+                        var current = io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.parse(MTRMapConfig.INSTANCE.hudDock.get());
+                        ctx.getSource().sendSuccess(() -> Component.translatable("mtrmap.ui.dock_position", Component.translatable("mtrmap.dock."+current.key)), false);
+                        return 1;
+                });
+                for (var d : io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Dock.values()) dock.then(Commands.literal(d.key).executes(ctx -> {
+                        MTRMapConfig.setHudDock(d.key);
+                        ctx.getSource().sendSuccess(() -> Component.translatable("mtrmap.ui.dock_position", Component.translatable("mtrmap.dock."+d.key)), false);
+                        return 1;
+                }));
+                configNode.then(dock);
                 configNode.then(createBoolConfigNode("enabled", "mtrmap.ui.enabled",
                                 () -> MTRMapConfig.INSTANCE.enabled.get(),
                                 v -> MTRMapConfig.INSTANCE.enabled.set(v)));
@@ -166,6 +177,8 @@ public class CommandRegistration {
                                 .executes(ctx -> {
                                         boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
                                         setValue.accept(enabled);
+                                        MTRMapConfig.save();
+                                        JourneyMapIntegration.requestSync();
                                         ctx.getSource().sendSuccess(
                                                         () -> Component.translatable("mtrmap.command.config_set", Component.translatable(friendlyName), boolLabel(enabled))
                                                                         .withStyle(ChatFormatting.GREEN),
