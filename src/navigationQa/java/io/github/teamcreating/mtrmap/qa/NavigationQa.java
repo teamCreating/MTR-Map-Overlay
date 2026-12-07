@@ -48,9 +48,8 @@ public final class NavigationQa {
             var renderer=Class.forName("io.github.teamcreating.mtrmap.integration.journeymap.JourneyMapForegroundRenderer");
             var field=renderer.getDeclaredField("mapRenderer");field.setAccessible(true);
             if(field.get(null)!=null){
-                var project=renderer.getDeclaredMethod("project",double.class,double.class);project.setAccessible(true);
-                var origin=(java.awt.geom.Point2D)project.invoke(null,0d,0d);var x=(java.awt.geom.Point2D)project.invoke(null,1d,0d);var z=(java.awt.geom.Point2D)project.invoke(null,0d,1d);double scale=mc.getWindow().getGuiScale();
-                result.add("mapProjection",JSON.toJsonTree(Map.of("originX",origin.getX()/scale,"originY",origin.getY()/scale,"xStepX",(x.getX()-origin.getX())/scale,"xStepY",(x.getY()-origin.getY())/scale,"zStepX",(z.getX()-origin.getX())/scale,"zStepY",(z.getY()-origin.getY())/scale)));
+                var project=renderer.getDeclaredMethod("screenProjection",double.class);project.setAccessible(true);
+                result.add("mapProjection",JSON.toJsonTree(project.invoke(null,mc.getWindow().getGuiScale())));
             }
         }
         var nativeButtons=new JsonArray();

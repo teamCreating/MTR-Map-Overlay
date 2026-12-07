@@ -374,7 +374,7 @@ public final class OverlayUi {
         g.fill(x, y, x + w, y + h, bg);
         border(g, x, y, w, h, borderColor);
         g.fill(x + 1, y + 1, x + 3, y + h - 1, barColor);
-        g.blit(glyph, x + 5, y + (h - 12) / 2, 12, 12, 0, 0, 16, 16, 16, 16);
+        GuiTexture.drawDockGlyph(g, glyph, x + 5, y + (h - 12) / 2);
         int txtColor = !overlayEnabled ? 0xFF7A808A : active || hovered ? 0xFFF0F4F8 : 0xFFB0B8C4;
         labelEllipsis(g, lbl, x + 20, y + (h - 8) / 2, w - 24, txtColor);
 

@@ -14,7 +14,7 @@ import sys
 import zipfile
 
 from core import (COMPAT, MAIN, PACKAGE, TARGETS, layout, output, properties, require,
-                  sha256, sha_ok, summary, targets_for, verify_jar, verify_tests, version_ok, write_json)
+                  sha256, sha_ok, shared_tests, summary, targets_for, verify_jar, verify_tests, version_ok, write_json)
 from github_api import api, quote, repository
 
 
@@ -86,7 +86,7 @@ def package_target(root, target, out, sha=None):
     props = properties(root)
     build_dir, jar, filename, _ = layout(root, target)
     verify_jar(jar, target, props['mod_version'], (root / 'LICENSE').read_bytes())
-    tests = {'shared_with': '1.21.1-neoforge'} if target == '1.21.1-fabric' else verify_tests(
+    tests = shared_tests(target) or verify_tests(
         build_dir / 'test-results/test', 86 if branch == MAIN else 89)
     destination = Path(out) / target
     destination.mkdir(parents=True, exist_ok=True)
@@ -139,11 +139,11 @@ def verify_record(directory, record, license_bytes):
     require(jar.is_file() and not jar.is_symlink(), 'Missing JAR')
     require(jar.stat().st_size == record['size'] and sha256(jar) == record['sha256'], 'JAR checksum mismatch')
     verify_jar(jar, target, record['version'], license_bytes)
-    if target != '1.21.1-fabric':
+    if shared_tests(target) is None:
         tests = verify_tests(Path(directory) / 'evidence', 86 if branch == MAIN else 89)
         require(tests == record['tests'], 'Test evidence mismatch')
     else:
-        require(record['tests'] == {'shared_with': '1.21.1-neoforge'}, 'Invalid shared-test declaration')
+        require(record['tests'] == shared_tests(target), 'Invalid shared-test declaration')
 
 
 def bundle(args):
@@ -224,11 +224,11 @@ def check_bundle(directory, kind=None, artifact_run_id=None):
         verify_jar(directory / record['jar'], record['target'], record['version'], license_bytes)
         require(sha256(directory / record['jar']) == record['sha256'], 'Target hash differs from inventory')
         require((directory / record['jar']).stat().st_size == record['size'], 'Target size differs from inventory')
-        if record['target'] != '1.21.1-fabric':
+        if shared_tests(record['target']) is None:
             tests = verify_tests(directory / 'evidence' / record['target'], 86 if key == 'main' else 89)
             require(tests == record['tests'], 'Test evidence differs from manifest')
         else:
-            require(record['tests'] == {'shared_with': '1.21.1-neoforge'}, 'Wrong shared-test declaration')
+            require(record['tests'] == shared_tests(record['target']), 'Wrong shared-test declaration')
     if manifest['kind'] == 'candidate':
         require(set(manifest['source']) == {'main', 'compat'}, 'Candidate missing sources')
         require(len(set(manifest['versions'].values())) == 1, 'Candidate versions differ')

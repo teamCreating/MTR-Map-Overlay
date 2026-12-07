@@ -8,11 +8,17 @@ record JourneyMapScreenProjection(double originX, double originY,
 
     static JourneyMapScreenProjection fromSamples(Point2D origin, Point2D xStep, Point2D zStep,
             double guiScale) {
+        return fromSamples(origin, xStep, zStep, guiScale, 1);
+    }
+
+    static JourneyMapScreenProjection fromSamples(Point2D origin, Point2D xStep, Point2D zStep,
+            double guiScale, double spacing) {
+        final double pixelScale = guiScale * spacing;
         return new JourneyMapScreenProjection(origin.getX() / guiScale, origin.getY() / guiScale,
-                (xStep.getX() - origin.getX()) / guiScale,
-                (xStep.getY() - origin.getY()) / guiScale,
-                (zStep.getX() - origin.getX()) / guiScale,
-                (zStep.getY() - origin.getY()) / guiScale);
+                (xStep.getX() - origin.getX()) / pixelScale,
+                (xStep.getY() - origin.getY()) / pixelScale,
+                (zStep.getX() - origin.getX()) / pixelScale,
+                (zStep.getY() - origin.getY()) / pixelScale);
     }
 
     /** JourneyMap renders an active drag as a temporary map translation before recentering. */

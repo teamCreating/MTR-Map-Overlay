@@ -23,8 +23,9 @@ import java.util.List;
 final class JourneyMapForegroundRenderer {
 
     private static Object mapRenderer;
-    private static Method exactPointPixel;
+    private static Method pointPixel;
     private static Method windowPosition;
+    private static int sampleSpacing;
     private static boolean registered;
     private static boolean projectionWarningLogged;
 
@@ -53,8 +54,7 @@ final class JourneyMapForegroundRenderer {
                     - event.getFullscreen().getCenterBlockX(true);
             final double dragZ = event.getFullscreen().getCenterBlockZ(false)
                     - event.getFullscreen().getCenterBlockZ(true);
-            final JourneyMapScreenProjection projection = JourneyMapScreenProjection.fromSamples(
-                    project(0, 0), project(1, 0), project(0, 1), guiScale).withDrag(dragX, dragZ);
+            final JourneyMapScreenProjection projection = screenProjection(guiScale).withDrag(dragX, dragZ);
             final var viewedDimension = event.getFullscreen().getUiState().dimension;
             final String dimensionId = viewedDimension.location().getNamespace() + "/" + viewedDimension.location().getPath();
             final var bounds = projection.visibleWorldBounds(graphics.guiWidth(), graphics.guiHeight(), 20);
@@ -109,8 +109,13 @@ final class JourneyMapForegroundRenderer {
         }
     }
 
+    private static JourneyMapScreenProjection screenProjection(double guiScale) throws ReflectiveOperationException {
+        return JourneyMapScreenProjection.fromSamples(project(0, 0), project(sampleSpacing, 0),
+                project(0, sampleSpacing), guiScale, sampleSpacing);
+    }
+
     private static Point2D.Double project(double x, double z) throws ReflectiveOperationException {
-        final Point2D.Double gridPixel = (Point2D.Double) exactPointPixel.invoke(mapRenderer, x, z);
+        final Point2D.Double gridPixel = (Point2D.Double) pointPixel.invoke(mapRenderer, x, z);
         return (Point2D.Double) windowPosition.invoke(mapRenderer, gridPixel);
     }
 
@@ -121,8 +126,18 @@ final class JourneyMapForegroundRenderer {
         final Class<?> fullscreenClass = Class.forName("journeymap.client.ui.fullscreen.Fullscreen");
         final Field rendererField = fullscreenClass.getDeclaredField("mapRenderer");
         rendererField.setAccessible(true);
-        mapRenderer = rendererField.get(null);
-        exactPointPixel = mapRenderer.getClass().getMethod("getBlockPixelInGridExact", double.class, double.class);
-        windowPosition = mapRenderer.getClass().getMethod("getWindowPosition", Point2D.Double.class);
+        final Object renderer = rendererField.get(null);
+        final Class<?> rendererType = renderer.getClass();
+        try {
+            pointPixel = rendererType.getMethod("getBlockPixelInGridExact", double.class, double.class);
+            sampleSpacing = 1;
+        } catch (NoSuchMethodException ignored) {
+            pointPixel = rendererType.getMethod("getBlockPixelInGrid", double.class, double.class);
+            // Older JourneyMap 6 rounds world points to screen pixels. Its zoom is
+            // measured in pixels per 512 blocks, so these samples stay pixel-aligned.
+            sampleSpacing = 512;
+        }
+        windowPosition = rendererType.getMethod("getWindowPosition", Point2D.Double.class);
+        mapRenderer = renderer;
     }
 }

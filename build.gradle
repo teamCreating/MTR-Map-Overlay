@@ -15,15 +15,17 @@ java {
 }
 
 ext.overlayRoot = projectDir
+apply from: 'gradle/minecraft-target.gradle'
 apply from: 'gradle/overlay-api.gradle'
+if (newerMinecraft) base.archivesName = "${project.archives_base_name}-mc${minecraftTarget}"
 
 neoForge {
-    version = project.neoforge_version
+    version = targetProperties.getProperty('neoforge_version', project.neoforge_version)
 
     runs {
         client {
             client()
-            gameDirectory = file('run')
+            gameDirectory = file(newerMinecraft ? "run/mc${minecraftTarget}" : 'run')
             // ./gradlew runClient -Pquickplay=TestWorld launches straight into a world
             if (project.hasProperty('quickplay')) {
                 programArguments.addAll('--quickPlaySingleplayer', project.property('quickplay').toString())
@@ -31,7 +33,8 @@ neoForge {
         }
         server {
             server()
-            gameDirectory = file(project.hasProperty('trainServerSmoke') ? 'build/train-server-smoke' : 'run-server')
+            gameDirectory = project.hasProperty('trainServerSmoke') ? layout.buildDirectory.dir('train-server-smoke').get().asFile
+                    : file(newerMinecraft ? "run-server/mc${minecraftTarget}" : 'run-server')
             if (project.hasProperty('trainServerSmoke')) {
                 programArguments.add('--nogui')
             }
@@ -72,22 +75,23 @@ repositories {
 }
 
 dependencies {
-    // MTR 4.1.0-beta (NeoForge 1.21.1) - compileOnly: MTR ships its own shaded core
-    compileOnly "maven.modrinth:minecraft-transit-railway:${project.mtr_modrinth_version}"
+    // MTR ships its own shaded core.
+    def mtr = "maven.modrinth:minecraft-transit-railway:NEOFORGE-${project.mtr_version}+${minecraftTarget}"
+    compileOnly mtr
 
     // Xaero's Minimap (waypoint sync)
-    compileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_modrinth_version}"
+    compileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_modrinth_version.replace('1.21.1', minecraftTarget)}"
 
     // Xaero's World Map (path layer render hook)
-    compileOnly "maven.modrinth:xaeros-world-map:${project.xaero_world_map_modrinth_version}"
+    compileOnly "maven.modrinth:xaeros-world-map:${project.xaero_world_map_modrinth_version.replace('1.21.1', minecraftTarget)}"
 
     // JourneyMap v2 API (landmark integration)
-    compileOnly("info.journeymap:journeymap-api-neoforge:${project.journeymap_api_version}") {
+    compileOnly("info.journeymap:journeymap-api-neoforge:${targetProperties.getProperty('journeymap_api_version', project.journeymap_api_version)}") {
         exclude(group: "curse.maven") // transitive pulls an old Forge JourneyMap
     }
 
     // RoutePathfinder unit tests run against the pure mtr-core data layer
-    testImplementation "maven.modrinth:minecraft-transit-railway:${project.mtr_modrinth_version}"
+    testImplementation mtr
     testImplementation platform("org.junit:junit-bom:5.10.2")
     testImplementation "org.junit.jupiter:junit-jupiter"
 }
@@ -99,14 +103,15 @@ test {
 }
 
 processResources {
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "mtr_version", project.mtr_version
+    def metadata = [version: project.version, mtr_version: project.mtr_version,
+            minecraft_range: newerMinecraft ? '[1.21.4]' : '[1.21.1,1.21.2)',
+            neoforge_min_version: newerMinecraft ? '21.4' : '21.1',
+            journeymap_min_version: targetProperties.getProperty('journeymap_min_version', '1.21.1-6.0.8'),
+            pack_format: targetProperties.getProperty('pack_format', '34')]
+    inputs.properties(metadata)
 
     filesMatching(["META-INF/neoforge.mods.toml", "pack.mcmeta"]) {
-        expand "version": project.version,
-                "minecraft_version": project.minecraft_version,
-                "mtr_version": project.mtr_version
+        expand metadata
     }
 }
 

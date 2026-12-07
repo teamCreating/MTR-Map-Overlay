@@ -14,14 +14,14 @@ authors = "BenLi06"
 [[dependencies.mtrmap]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[${neoforge_min_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.mtrmap]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1,1.21.2)"
+versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "BOTH"
 
@@ -49,7 +49,7 @@ side = "CLIENT"
 [[dependencies.mtrmap]]
 modId = "journeymap"
 type = "optional"
-versionRange = "[1.21.1-6.0.8,)"
+versionRange = "[${journeymap_min_version},)"
 ordering = "AFTER"
 side = "CLIENT"
 

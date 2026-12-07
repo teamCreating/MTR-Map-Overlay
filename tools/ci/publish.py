@@ -60,6 +60,25 @@ def check_tags(repo, manifest):
         require(actual is None or actual == sha, f'Existing tag {tag} points to another commit; never overwrite it')
 
 
+def check_mc1214_supplement(repo, manifest):
+    require(manifest['versions']['main'] == manifest['versions']['compat'] == '1.6.1',
+            'The MC 1.21.4 supplement is for v1.6.1')
+    published = release_by_tag(repo, 'v1.6.1')
+    require(published and not published['draft'] and not published.get('immutable'),
+            'Expected a published, editable v1.6.1 release')
+    base = existing_tag(repo, 'v1.6.1')
+    require(base and existing_tag(repo, 'v1.6.1-mc1.20') == manifest['source']['compat'],
+            'Original 1.6.1 source tags are missing or compatibility source changed')
+    source = manifest['source']['main']
+    comparison = api(f'repos/{repo}/compare/{base}...{source}')
+    require(comparison['status'] == 'ahead', 'Supplement source must descend from the original release')
+    actual = existing_tag(repo, 'v1.6.1-mc1.21.4')
+    require(actual is None or actual == source, 'Supplement tag already points to another commit')
+    rows = [row for row in manifest['targets'] if row['target'] in ('1.21.4-neoforge', '1.21.4-fabric')]
+    require(len(rows) == 2, 'Missing sealed 1.21.4 artifacts')
+    return published, rows
+
+
 def select(args):
     repo = repository()
     run, artifact = candidate_artifact(repo, args.run_id)
@@ -67,7 +86,10 @@ def select(args):
     manifest = check_bundle(args.out, 'candidate', args.run_id)
     require(manifest['workflow_sha'] == run['head_sha'], 'Unexpected candidate workflow revision')
     try:
-        check_tags(repo, manifest)
+        if args.mc1214_supplement:
+            check_mc1214_supplement(repo, manifest)
+        else:
+            check_tags(repo, manifest)
     except ValueError as exc:
         if not args.dry_run:
             raise
@@ -76,7 +98,7 @@ def select(args):
     output(artifact_id=artifact['id'], manifest_sha256=digest, version=manifest['versions']['main'])
     summary(f'Candidate [{args.run_id}]({run["html_url"]}), artifact `{artifact["id"]}`, '
             f'manifest SHA-256 `{digest}`.\n\n'
-            'Review the six candidate JARs and the manual test record before approving publication.')
+            'Review the candidate JARs and manual test record before approving publication.')
 
 
 def ensure_asset(repo, release, path):
@@ -102,6 +124,9 @@ def release(args):
     require(sha256(Path(args.out) / 'release-manifest.json') == args.manifest_sha256, 'Candidate changed after selection')
     manifest = check_bundle(args.out, 'candidate', args.run_id)
     require(manifest['workflow_sha'] == run['head_sha'], 'Unexpected candidate workflow revision')
+    if args.mc1214_supplement:
+        publish_mc1214_supplement(repo, args, run, manifest)
+        return
     check_tags(repo, manifest)
     tag = f'v{manifest["versions"]["main"]}'
     published = release_by_tag(repo, tag)
@@ -136,6 +161,37 @@ def release(args):
     result = api(f'repos/{repo}/releases/{published["id"]}', 'PATCH',
                  {'draft': False, 'prerelease': False, 'make_latest': 'true'})
     summary(f'Published {result["html_url"]}. All uploaded JARs match the approved candidate.')
+
+
+def publish_mc1214_supplement(repo, args, run, manifest):
+    published, rows = check_mc1214_supplement(repo, manifest)
+    tag = 'v1.6.1-mc1.21.4'
+    source = manifest['source']['main']
+    directory = Path(args.out)
+    proof = directory / 'release-manifest-mc1.21.4.json'
+    sums = directory / 'SHA256SUMS-mc1.21.4'
+    write_json(proof, {'version': '1.6.1', 'source_tag': tag, 'source_sha': source,
+                       'candidate': run['html_url'], 'candidate_manifest_sha256': args.manifest_sha256,
+                       'validation': args.validation, 'targets': rows})
+    sums.write_text(''.join(f'{row["sha256"]}  {row["jar"]}\n' for row in rows), encoding='utf-8')
+
+    marker = '<!-- mc1.21.4-supplement -->'
+    body = published['body'] or ''
+    if existing_tag(repo, tag) is None:
+        api(f'repos/{repo}/git/refs', 'POST', {'ref': f'refs/tags/{tag}', 'sha': source})
+    for path in [*(directory / row['jar'] for row in rows), proof, sums]:
+        ensure_asset(repo, published, path)
+    if marker not in body:
+        download = f'https://github.com/{repo}/releases/download/v1.6.1'
+        notes = (f'\n\n{marker}\n### Minecraft 1.21.4 / 兼容补充\n\n'
+                 'Adds NeoForge and Fabric builds for Minecraft 1.21.4, MTR 4.1.0-beta.2 and Java 21.\n\n'
+                 '新增 Minecraft 1.21.4 的 NeoForge / Fabric 构建，适用 MTR 4.1.0-beta.2 与 Java 21。\n\n'
+                 + ''.join(f'- [{row["target"]}]({download}/{row["jar"]})\n' for row in rows)
+                 + f'\n[Source](https://github.com/{repo}/tree/{tag}) · '
+                 f'[Candidate]({run["html_url"]}) · [Manifest]({download}/{proof.name}) · '
+                 f'[SHA-256]({download}/{sums.name})\n')
+        api(f'repos/{repo}/releases/{published["id"]}', 'PATCH', {'body': body.rstrip() + notes})
+    summary(f'Added the verified Minecraft 1.21.4 builds to {published["html_url"]}.')
 
 
 SNAPSHOT_MARKER = r'<!-- snapshot-state:([A-Za-z0-9._-]+) -->'
@@ -268,6 +324,7 @@ def main():
         p.add_argument('--out', default='candidate-download' if name != 'snapshot' else 'snapshot-download')
         if name != 'snapshot':
             p.add_argument('--run-id', required=True)
+            p.add_argument('--mc1214-supplement', action='store_true')
         if name == 'select':
             p.add_argument('--dry-run', action='store_true')
         if name == 'release':

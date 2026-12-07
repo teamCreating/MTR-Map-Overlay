@@ -1,5 +1,7 @@
 package io.github.teamcreating.mtrmap.integration.xaero;
 
+import io.github.teamcreating.mtrmap.mixin.client.GuiGraphicsAccessor;
+
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
 import io.github.teamcreating.mtrmap.extension.LandmarkRenderer;
@@ -142,7 +144,7 @@ public class XaeroRouteRenderer {
         drawScene(graphics, screenMatrix, scene, scale, cameraX, cameraZ, mcScreen.width, mcScreen.height);
 
         RenderSystem.disableCull();
-        graphics.bufferSource().endBatch(RenderType.gui());
+        ((GuiGraphicsAccessor) graphics).mtrmap$getBufferSource().endBatch(RenderType.gui());
         RenderSystem.enableCull();
 
         stack.popPose();
@@ -192,7 +194,7 @@ public class XaeroRouteRenderer {
 
     private static void drawScene(GuiGraphics graphics, Matrix4f matrix, PlanarMapScene scene,
             double scale, double cameraX, double cameraZ, int width, int height) {
-        final VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
+        final VertexConsumer consumer = ((GuiGraphicsAccessor) graphics).mtrmap$getBufferSource().getBuffer(RenderType.gui());
         for (PlanarMapScene.Quad quad : scene.quads()) {
             final int color = quad.color();
             final int r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;

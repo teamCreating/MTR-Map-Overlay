@@ -1,30 +1,36 @@
 // Opt-in local runtime fixture; normal JARs never bundle these dependencies.
 dependencies {
-    modImplementation 'maven.modrinth:minecraft-transit-railway:FABRIC-4.1.0-beta.2+1.21.1'
+    modImplementation "maven.modrinth:minecraft-transit-railway:${fabricMtrVersion}"
 }
-def mtr = checkedModrinthBundle('minecraft-transit-railway', 'FABRIC-4.1.0-beta.2+1.21.1', 'd7ba5e7371c45514fb58156fe16d971a4e32d788')
-['elementa-743', 'kotlin-stdlib-2.4.20-Beta1', 'universalcraft-1.21-fabric-497'].each { name ->
+def mtr = checkedModrinthBundle('minecraft-transit-railway', fabricMtrVersion,
+        targetProperties.getProperty('mtr_fabric_bundle_sha1', 'd7ba5e7371c45514fb58156fe16d971a4e32d788'))
+def universalcraft = targetProperties.getProperty('mtr_fabric_universalcraft', 'universalcraft-1.21-fabric-497')
+['elementa-743', 'kotlin-stdlib-2.4.20-Beta1', universalcraft].each { name ->
     addNestedModule(mtr, name, 'bundled.runtime', name, '1', 'modImplementation')
 }
 if (!project.hasProperty('mtrmapServerOnly')) {
+    def jmVersion = targetProperties.getProperty('journeymap_min_version', '1.21.1-6.0.8') + '+fabric'
     dependencies {
-        modImplementation 'maven.modrinth:xaeros-world-map:fabric-1.21.1-1.45.0'
-        modImplementation 'maven.modrinth:xaeros-minimap:fabric-1.21.1-26.4.2'
-        modImplementation 'maven.modrinth:journeymap:1.21.1-6.0.8+fabric'
+        modImplementation "maven.modrinth:xaeros-world-map:${fabricXaeroWorldMapVersion}"
+        modImplementation "maven.modrinth:xaeros-minimap:${fabricXaeroMinimapVersion}"
+        modImplementation "maven.modrinth:journeymap:${jmVersion}"
     }
-    def jm = checkedModrinthBundle('journeymap', '1.21.1-6.0.8+fabric', '6cfe22f8448679fd07cef69bafa3c2cc223bead3')
-    ['common-networking-fabric-1.0.21-1.21.1', 'journeymap-api-fabric-2.0.0-1.21.1', 'pngj-2.1.0'].each { name ->
+    def jm = checkedModrinthBundle('journeymap', jmVersion,
+            targetProperties.getProperty('journeymap_fabric_bundle_sha1', '6cfe22f8448679fd07cef69bafa3c2cc223bead3'))
+    def networking = targetProperties.getProperty('journeymap_fabric_networking', 'common-networking-fabric-1.0.21-1.21.1')
+    def api = targetProperties.getProperty('journeymap_fabric_api_jar', 'journeymap-api-fabric-2.0.0-1.21.1')
+    [networking, api, 'pngj-2.1.0'].each { name ->
         addNestedModule(jm, name, 'bundled.runtime', name, '1', 'modImplementation')
     }
 }
 loom.runs {
     client {
-        runDir project.relativePath(file(project.findProperty('mtrmapRunDir') ?: 'run'))
+        runDir project.relativePath(file(project.findProperty('mtrmapRunDir') ?: (newerMinecraft ? "run/mc${minecraftTarget}" : 'run')))
         if (project.hasProperty('quickplayServer')) programArgs '--quickPlayMultiplayer', project.property('quickplayServer')
         else if (project.hasProperty('quickplay')) programArgs '--quickPlaySingleplayer', project.property('quickplay')
     }
     server {
-        runDir project.relativePath(file(project.findProperty('mtrmapRunDir') ?: 'run-server'))
+        runDir project.relativePath(file(project.findProperty('mtrmapRunDir') ?: (newerMinecraft ? "run-server/mc${minecraftTarget}" : 'run-server')))
         programArgs 'nogui'
     }
 }

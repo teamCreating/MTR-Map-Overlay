@@ -72,7 +72,7 @@ jobs:
         with:
           pattern: target-*-${{ github.run_id }}-*
           path: incoming
-      - name: Seal six-platform candidate and manual test checklist
+      - name: Seal platform candidate and manual test checklist
         run: python3 tools/ci/pipeline.py bundle --incoming incoming --out candidate --plan source-plan.json --kind candidate
       - name: Revalidate sealed candidate
         run: python3 tools/ci/pipeline.py check --directory candidate > /dev/null

@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: nightly-six-platform
+  group: nightly-platform-matrix
   cancel-in-progress: false
 jobs:
   resolve:
@@ -39,7 +39,7 @@ jobs:
           key: ${{ steps.key.outputs.key }}
       - name: Explain unchanged source skip
         if: steps.cache.outputs.cache-hit == 'true'
-        run: echo 'Both source SHAs already passed all six targets; no rebuild needed.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Both source SHAs already passed the platform matrix; no rebuild needed.' >> "$GITHUB_STEP_SUMMARY"
       - id: save
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
@@ -83,7 +83,7 @@ jobs:
           path: nightly-bundle/
           retention-days: 90
           if-no-files-found: error
-      - name: Mark verified source pair only after all six targets passed
+      - name: Mark verified source pair only after all targets passed
         run: |
           mkdir -p nightly-state
           cp nightly-bundle/release-manifest.json nightly-state/verified.json
