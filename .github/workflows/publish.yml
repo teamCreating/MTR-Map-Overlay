@@ -7,13 +7,17 @@ on:
         required: true
         type: string
       validation:
-        description: 'Tester/date and six-platform manual acceptance record or link'
+        description: 'Tester/date and manual acceptance record or link'
         required: true
         type: string
       dry_run:
         description: 'Validate only; no environment approval, tags or release writes'
         type: boolean
         default: true
+      mc1214_supplement:
+        description: 'Append only the two MC 1.21.4 builds to the existing v1.6.1 release'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -38,12 +42,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
           DRY_RUN: ${{ inputs.dry_run }}
+          MC1214_SUPPLEMENT: ${{ inputs.mc1214_supplement }}
         run: |
-          if [ "$DRY_RUN" = true ]; then
-            python3 tools/ci/publish.py select --run-id "$CANDIDATE_RUN_ID" --dry-run
-          else
-            python3 tools/ci/publish.py select --run-id "$CANDIDATE_RUN_ID"
-          fi
+          args=()
+          if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
+          if [ "$MC1214_SUPPLEMENT" = true ]; then args+=(--mc1214-supplement); fi
+          python3 tools/ci/publish.py select --run-id "$CANDIDATE_RUN_ID" "${args[@]}"
   release:
     needs: select
     if: ${{ !inputs.dry_run }}
@@ -72,4 +76,8 @@ jobs:
           ARTIFACT_ID: ${{ needs.select.outputs.artifact-id }}
           MANIFEST_SHA256: ${{ needs.select.outputs.manifest-sha256 }}
           VALIDATION: ${{ inputs.validation }}
-        run: python3 tools/ci/publish.py release --run-id "$CANDIDATE_RUN_ID" --artifact-id "$ARTIFACT_ID" --manifest-sha256 "$MANIFEST_SHA256" --validation "$VALIDATION"
+          MC1214_SUPPLEMENT: ${{ inputs.mc1214_supplement }}
+        run: |
+          args=()
+          if [ "$MC1214_SUPPLEMENT" = true ]; then args+=(--mc1214-supplement); fi
+          python3 tools/ci/publish.py release --run-id "$CANDIDATE_RUN_ID" --artifact-id "$ARTIFACT_ID" --manifest-sha256 "$MANIFEST_SHA256" --validation "$VALIDATION" "${args[@]}"

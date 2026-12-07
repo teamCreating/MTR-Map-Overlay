@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] Add Minecraft 1.21.4 targets to the 1.6.1 release
+- Codex, 2026-12-07T15:23:47+08:00 (UTC+08:00): Port and validate NeoForge and Fabric 1.21.4, extend CI, then supplement the published release.
+
 ### [完成] Release 1.6.1 preparation & main integration
 - Gemini 4 Neon, 2026-12-04T14:08:00+08:00: Merged `origin/main` (`cfa922d`), set `mod_version=1.6.1`, and prepared bilingual release notes in `docs/releases/v1.6.1.md`.
 

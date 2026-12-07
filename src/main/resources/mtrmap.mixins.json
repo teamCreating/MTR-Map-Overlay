@@ -5,6 +5,7 @@
   "plugin": "io.github.teamcreating.mtrmap.mixin.XaeroMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "client.GuiGraphicsAccessor",
     "client.MinecraftClientDataMixin",
     "client.ClientCommonListenerAccessor",
     "client.xaero.XaeroWorldMapAccessor",

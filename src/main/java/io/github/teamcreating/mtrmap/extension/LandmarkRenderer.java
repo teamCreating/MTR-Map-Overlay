@@ -1,5 +1,7 @@
 package io.github.teamcreating.mtrmap.extension;
 
+import io.github.teamcreating.mtrmap.mixin.client.GuiGraphicsAccessor;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
@@ -160,7 +162,7 @@ public final class LandmarkRenderer {
                 LandmarkStyle.drawPriority(item.landmark, item.routeColors.length, item.highlighted())));
 
         final Matrix4f matrix = new Matrix4f(graphics.pose().last().pose());
-        final VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
+        final VertexConsumer consumer = ((GuiGraphicsAccessor) graphics).mtrmap$getBufferSource().getBuffer(RenderType.gui());
         final List<BadgeLabel> badgeLabels = new ArrayList<>();
 
         for (DrawItem item : drawList) {
@@ -173,7 +175,7 @@ public final class LandmarkRenderer {
 
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        graphics.bufferSource().endBatch(RenderType.gui());
+        ((GuiGraphicsAccessor) graphics).mtrmap$getBufferSource().endBatch(RenderType.gui());
         RenderSystem.enableCull();
 
         if (!badgeLabels.isEmpty()) {

@@ -501,3 +501,10 @@ Verified with `python tools/validate_languages.py`, NeoForge `./gradlew test bui
 ### 2026-12-04T14:08:00+08:00 (UTC+08:00) — Release 1.6.1 preparation
 
 Merged `origin/main` (`cfa922d`) cleanly, updated `mod_version` to `1.6.1`, and drafted `docs/releases/v1.6.1.md` ahead of PR merge, Candidate sealing, and protected Publish for Release `v1.6.1`.
+
+
+### 2026-12-07T15:43:53+08:00 (UTC+08:00) — Minecraft 1.21.4 support for v1.6.1
+
+Build NeoForge and Fabric 1.21.4 from the 1.21.1 source tree with separate dependency coordinates, metadata, build output and run directories. Use the existing host GUI batch through a client mixin accessor, add a small renderer-specific texture adapter and select the JourneyMap plugin annotation matching each API. The older JourneyMap 6 beta rounds block positions, so the map transform samples a 512-block interval to recover subpixel zoom.
+
+Add both targets to CI. The protected Publish job can append the two 1.21.4 packages with their own source tag, manifest and SHA-256 file, keeping the original release evidence available.

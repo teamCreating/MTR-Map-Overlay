@@ -1,0 +1,12 @@
+ext.minecraftTarget = providers.gradleProperty('minecraft_version').getOrElse('1.21.1')
+if (!(minecraftTarget in ['1.21.1', '1.21.4'])) {
+    throw new GradleException("Unsupported Minecraft target: ${minecraftTarget}")
+}
+
+ext.newerMinecraft = minecraftTarget == '1.21.4'
+ext.targetProperties = new Properties()
+if (newerMinecraft) {
+    layout.buildDirectory.set(layout.projectDirectory.dir("build/mc${minecraftTarget}"))
+    new File(overlayRoot, "gradle/mc${minecraftTarget}.properties").withInputStream { targetProperties.load(it) }
+}
+sourceSets.main.java.srcDir new File(overlayRoot, "src/mc${minecraftTarget}/java")

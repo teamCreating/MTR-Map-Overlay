@@ -19,6 +19,8 @@ OLD = (b'com/lx862/mtrmap', b'com.lx862.mtrmap')
 TARGETS = {
     '1.21.1-neoforge': (MAIN, '1.21.1', 'neoforge'),
     '1.21.1-fabric': (MAIN, '1.21.1', 'fabric'),
+    '1.21.4-neoforge': (MAIN, '1.21.4', 'neoforge'),
+    '1.21.4-fabric': (MAIN, '1.21.4', 'fabric'),
     '1.20.1-forge': (COMPAT, '1.20.1', 'forge'),
     '1.20.1-fabric': (COMPAT, '1.20.1', 'fabric'),
     '1.20.4-forge': (COMPAT, '1.20.4', 'forge'),
@@ -74,15 +76,26 @@ def layout(root, target):
     version = version_ok(props['mod_version'])
     require(props['maven_group'] == 'io.github.teamcreating', 'Unexpected Maven group')
     base = Path(root) / ('fabric' if loader == 'fabric' else '')
-    build = base / ('build/mc1.20.4' if mc == '1.20.4' else 'build')
+    versioned = mc in ('1.20.4', '1.21.4')
+    build = base / (f'build/mc{mc}' if versioned else 'build')
     suffix = ('-fabric' if loader == 'fabric' else '') if branch == MAIN else f'-{loader}-mc{mc}'
+    if mc == '1.21.4':
+        suffix += f'-mc{mc}'
     jar = build / 'libs' / f'{props["archives_base_name"]}{suffix}-{version}.jar'
     filename = f'CRTools-MTR-Map-Overlay-{version}-MC{mc}-MTR{props["mtr_version"]}-{loader}.jar'
     command = ['./fabric/gradlew', '-p', 'fabric', 'build'] if loader == 'fabric' else ['./gradlew', 'build']
-    if mc == '1.20.4':
-        command.append('-Pminecraft_version=1.20.4')
+    if versioned:
+        command.append(f'-Pminecraft_version={mc}')
     command.extend(['--no-daemon', '--stacktrace'])
     return build, jar, filename, command
+
+
+def shared_tests(target):
+    branch, mc, loader = TARGETS[target]
+    return {'shared_with': f'{mc}-neoforge'} if branch == MAIN and loader == 'fabric' else None
+
+
+PACK_FORMATS = {'1.20.1': 15, '1.20.4': 22, '1.21.1': 34, '1.21.4': 46}
 
 
 def verify_jar(path, target, version, license_bytes):
@@ -139,7 +152,7 @@ def verify_jar(path, target, version, license_bytes):
             require(meta['mods'][0]['modId'] == 'mtrmap' and meta['mods'][0]['version'] == version,
                     'Wrong mod ID/version')
             deps = {d['modId']: d for d in meta['dependencies']['mtrmap']}
-            require(deps['minecraft']['versionRange'] == (f'[{mc}]' if branch == COMPAT else '[1.21.1,1.21.2)'),
+            require(deps['minecraft']['versionRange'] == ('[1.21.1,1.21.2)' if mc == '1.21.1' else f'[{mc}]'),
                     'Wrong Minecraft range')
             require('fabric.mod.json' not in names, 'Wrong loader metadata')
             if branch == COMPAT:
@@ -178,10 +191,11 @@ def verify_jar(path, target, version, license_bytes):
             require(b'pidsStyle' in jar.read(PREFIX + 'CommandRegistration.class'), 'Missing PIDS style command')
         plugin = jar.read(PREFIX + 'integration/journeymap/MTRJourneyMapPlugin.class')
         require((b'journeymap/client/api/ClientPlugin' if mc == '1.20.4' else
+                 b'journeymap/api/v2/client/JourneyMapPlugin' if mc == '1.21.4' else
                  b'journeymap/api/v2/common/JourneyMapPlugin') in plugin, 'Wrong JourneyMap plugin API')
         require(b'trainCars' in jar.read(PREFIX + 'CommandRegistration.class'), 'Missing train command')
         require(json.loads(jar.read('pack.mcmeta'))['pack']['pack_format'] ==
-                (34 if branch == MAIN else 22 if mc == '1.20.4' else 15), 'Wrong pack format')
+                PACK_FORMATS[mc], 'Wrong pack format')
 
 
 def verify_tests(directory, minimum):

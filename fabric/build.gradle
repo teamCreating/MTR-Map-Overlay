@@ -7,7 +7,14 @@ file('../gradle.properties').withInputStream { sharedProperties.load(it) }
 
 version = sharedProperties.getProperty('mod_version')
 group = sharedProperties.getProperty('maven_group')
-base.archivesName = sharedProperties.getProperty('archives_base_name') + '-fabric'
+ext.overlayRoot = file('..')
+apply from: '../gradle/minecraft-target.gradle'
+base.archivesName = sharedProperties.getProperty('archives_base_name') + '-fabric' + (newerMinecraft ? "-mc${minecraftTarget}" : '')
+ext.fabricMtrVersion = "FABRIC-${sharedProperties.getProperty('mtr_version')}+${minecraftTarget}"
+ext.fabricXaeroMinimapVersion = sharedProperties.getProperty('xaero_minimap_modrinth_version')
+        .replace('neoforge-1.21.1', 'fabric-' + minecraftTarget)
+ext.fabricXaeroWorldMapVersion = sharedProperties.getProperty('xaero_world_map_modrinth_version')
+        .replace('neoforge-1.21.1', 'fabric-' + minecraftTarget)
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -25,15 +32,15 @@ repositories {
 }
 
 dependencies {
-    minecraft 'com.mojang:minecraft:1.21.1'
+    minecraft "com.mojang:minecraft:${minecraftTarget}"
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.16.14'
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.17+1.21.1'
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${targetProperties.getProperty('fabric_api_version', '0.116.17+1.21.1')}"
 
-    modCompileOnly 'maven.modrinth:minecraft-transit-railway:FABRIC-4.1.0-beta.2+1.21.1'
-    modCompileOnly 'maven.modrinth:xaeros-minimap:fabric-1.21.1-26.4.2'
-    modCompileOnly 'maven.modrinth:xaeros-world-map:fabric-1.21.1-1.45.0'
-    modCompileOnly('info.journeymap:journeymap-api-fabric:2.0.0-1.21.1-SNAPSHOT') {
+    modCompileOnly "maven.modrinth:minecraft-transit-railway:${fabricMtrVersion}"
+    modCompileOnly "maven.modrinth:xaeros-minimap:${fabricXaeroMinimapVersion}"
+    modCompileOnly "maven.modrinth:xaeros-world-map:${fabricXaeroWorldMapVersion}"
+    modCompileOnly("info.journeymap:journeymap-api-fabric:${targetProperties.getProperty('journeymap_api_version', sharedProperties.getProperty('journeymap_api_version'))}") {
         exclude(group: 'curse.maven')
     }
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
@@ -42,7 +49,6 @@ dependencies {
 apply from: 'bundled-libraries.gradle'
 
 sourceSets.main.resources.srcDir('../src/main/resources')
-ext.overlayRoot = file('..')
 apply from: '../gradle/overlay-api.gradle'
 loom.mods {
     mtrmap {
@@ -66,9 +72,11 @@ compileJava.source(fileTree('../src/main/java') {
 })
 
 processResources {
-    inputs.property 'version', project.version
+    def metadata = [version: project.version, minecraft_version: minecraftTarget,
+            pack_format: targetProperties.getProperty('pack_format', '34')]
+    inputs.properties(metadata)
     filesMatching(['fabric.mod.json', 'pack.mcmeta']) {
-        expand version: project.version
+        expand metadata
     }
 }
 

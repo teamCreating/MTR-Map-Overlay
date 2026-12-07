@@ -33,7 +33,8 @@ def fixture_jar(path, target='1.21.1-fabric', version='1.5.2', overrides=None):
     entries[core.PREFIX + 'mixin/client/xaero/XaeroWorldMapMixin.class'] = bytecode(hooks)
     entries[core.PREFIX + 'mixin/MTRAccessorMixin.class'] = bytecode(b'org/mtr/mod/Init')
     entries[core.PREFIX + 'integration/journeymap/MTRJourneyMapPlugin.class'] = bytecode(
-        b'journeymap/client/api/ClientPlugin' if legacy else b'journeymap/api/v2/common/JourneyMapPlugin')
+        b'journeymap/client/api/ClientPlugin' if legacy else
+        b'journeymap/api/v2/client/JourneyMapPlugin' if mc == '1.21.4' else b'journeymap/api/v2/common/JourneyMapPlugin')
     entries[core.PREFIX + 'MTRMapClient.class'] = bytecode()
     entries[core.PREFIX + 'mixin/XaeroMixinPlugin.class'] = bytecode()
     entries[core.PREFIX + 'mixin/client/xaero/TrainMapPauseMixin.class'] = bytecode()
@@ -46,7 +47,7 @@ def fixture_jar(path, target='1.21.1-fabric', version='1.5.2', overrides=None):
             config['client'].append('client.journeymap.JourneyMapFullscreenMixin')
             entries[core.PREFIX + 'mixin/client/journeymap/JourneyMapFullscreenMixin.class'] = bytecode(b'drawMap')
     entries['LICENSE'] = LICENSE
-    entries['pack.mcmeta'] = json.dumps({'pack': {'pack_format': 34 if branch == core.MAIN else 22 if legacy else 15}}).encode()
+    entries['pack.mcmeta'] = json.dumps({'pack': {'pack_format': core.PACK_FORMATS[mc]}}).encode()
     if tuple(map(int,version.split('.'))) >= (1,5,3):
         for cls in ['extension/OverlayUi','extension/ViewRenderer','extension/ServerOverlayService','network/OverlayRequest','network/OverlayChunk']:
             entries[core.PREFIX+cls+'.class']=bytecode()
@@ -64,7 +65,7 @@ def fixture_jar(path, target='1.21.1-fabric', version='1.5.2', overrides=None):
         entries['fabric.mod.json'] = json.dumps(meta).encode()
         entries['mtrmap.fabric.mixins.json'] = json.dumps(config).encode()
     else:
-        deps = {'minecraft': f'[{mc}]' if branch == core.COMPAT else '[1.21.1,1.21.2)',
+        deps = {'minecraft': '[1.21.1,1.21.2)' if mc == '1.21.1' else f'[{mc}]',
                 'mtr': '[4.0.5,4.1)' if branch == core.COMPAT else '[4.1.0-beta.2,)'}
         if branch == core.COMPAT:
             deps.update(forge='[49,)' if legacy else '[47,)', journeymap='[5.10.0,)' if legacy else '[1.20.1-6.0.6,)')
@@ -95,7 +96,7 @@ def fixture_tests(directory, count=86, skip='TestWorldGeneratorTest', failure=Fa
 
 
 class ArtifactTests(unittest.TestCase):
-    def test_shared_java17_api_and_event_input_on_all_six_targets(self):
+    def test_shared_java17_api_and_event_input_on_all_targets(self):
         for target in core.TARGETS:
             with self.subTest(target=target):
                 fixture_jar(self.jar,target,version='1.5.3')
@@ -111,7 +112,7 @@ class ArtifactTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.jar = self.root / 'mod.jar'
 
-    def test_all_six_target_contracts(self):
+    def test_all_target_contracts(self):
         for target in core.TARGETS:
             with self.subTest(target=target):
                 fixture_jar(self.jar, target)
@@ -227,7 +228,7 @@ class PublishingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'release-manifest.json'; path.write_text('{}')
             manifest={'workflow_sha':SHA,'versions':{'main':'1.5.2'},'source':{'main':SHA,'compat':OTHER}}
-            args=argparse.Namespace(run_id='42',out=temp,dry_run=False)
+            args=argparse.Namespace(run_id='42',out=temp,dry_run=False,mc1214_supplement=False)
             with patch.object(publish,'repository',return_value='repo'), \
                  patch.object(publish,'candidate_artifact',return_value=(self.run_record(html_url='url'),{'id':123})), \
                  patch.object(publish,'download_artifact'), patch.object(publish,'check_bundle',return_value=manifest), \
@@ -241,13 +242,36 @@ class PublishingTests(unittest.TestCase):
     def test_postapproval_digest_mismatch_stops_before_tag_creation(self):
         with tempfile.TemporaryDirectory() as temp:
             (Path(temp)/'release-manifest.json').write_text('{}')
-            args=argparse.Namespace(run_id='42',artifact_id='123',out=temp,manifest_sha256='0'*64,validation='tested')
+            args=argparse.Namespace(run_id='42',artifact_id='123',out=temp,manifest_sha256='0'*64,
+                                    validation='tested',mc1214_supplement=False)
             with patch.object(publish,'repository',return_value='repo'), \
                  patch.object(publish,'candidate_artifact',return_value=(self.run_record(),{'id':123})), \
                  patch.object(publish,'download_artifact'), patch.object(publish,'api') as writes:
                 with self.assertRaisesRegex(ValueError,'changed after selection'):
                     publish.release(args)
                 writes.assert_not_called()
+
+    def test_supplement_adds_only_mc1214_assets_and_keeps_original_notes(self):
+        rows = [{'target': target, 'jar': target + '.jar', 'sha256': SHA} for target in core.TARGETS]
+        base = {'id': 1, 'body': 'Existing release notes', 'html_url': 'release-url', 'draft': False}
+        manifest = {'versions': {'main': '1.6.1', 'compat': '1.6.1'},
+                    'source': {'main': SHA, 'compat': OTHER}, 'targets': rows}
+        tags = {'v1.6.1': 'c'*40, 'v1.6.1-mc1.20': OTHER}
+        with tempfile.TemporaryDirectory() as temp:
+            args = argparse.Namespace(out=temp, manifest_sha256=SHA, validation='tested')
+            with patch.object(publish, 'release_by_tag', return_value=base), \
+                 patch.object(publish, 'existing_tag', side_effect=lambda repo, tag: tags.get(tag)), \
+                 patch.object(publish, 'api', return_value={'status': 'ahead'}) as api, \
+                 patch.object(publish, 'ensure_asset') as upload, patch.object(publish, 'summary'):
+                publish.publish_mc1214_supplement('repo', args, {'html_url': 'candidate'}, manifest)
+                self.assertEqual([call.args[-1].name for call in upload.call_args_list],
+                                 ['1.21.4-neoforge.jar', '1.21.4-fabric.jar',
+                                  'release-manifest-mc1.21.4.json', 'SHA256SUMS-mc1.21.4'])
+                mutations = [call.args for call in api.call_args_list if len(call.args) > 1]
+                self.assertEqual(mutations[0], ('repos/repo/git/refs', 'POST',
+                                                {'ref': 'refs/tags/v1.6.1-mc1.21.4', 'sha': SHA}))
+                self.assertEqual([call[1] for call in mutations], ['POST', 'PATCH'])
+                self.assertTrue(mutations[1][2]['body'].startswith(base['body']))
 
     def test_snapshot_rejects_pr_and_foreign_origin(self):
         trigger={'head_repository':{'full_name':'teamCreating/MTR-Map-Overlay'},'event':'pull_request',

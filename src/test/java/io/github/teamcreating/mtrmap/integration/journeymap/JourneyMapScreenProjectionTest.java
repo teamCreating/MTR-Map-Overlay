@@ -19,6 +19,16 @@ class JourneyMapScreenProjectionTest {
     }
 
     @Test
+    void spacedSamplesRecoverSubpixelZoomAndRotation() {
+        final JourneyMapScreenProjection projection = JourneyMapScreenProjection.fromSamples(
+                new Point2D.Double(100, 200), new Point2D.Double(148, 184),
+                new Point2D.Double(116, 248), 2, 512);
+        assertEquals(54, projection.x(64, 64), 1.0E-8);
+        assertEquals(102, projection.y(64, 64), 1.0E-8);
+        assertEquals(Math.hypot(48, 16) / 1024, projection.pixelsPerBlock(), 1.0E-8);
+    }
+
+    @Test
     void activeDragTranslatesEveryWorldPointLikeTheMap() {
         final JourneyMapScreenProjection initial = JourneyMapScreenProjection.fromSamples(
                 new Point2D.Double(100, 200), new Point2D.Double(104, 201),

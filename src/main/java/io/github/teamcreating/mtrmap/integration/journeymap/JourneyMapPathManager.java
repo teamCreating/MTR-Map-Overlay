@@ -1,5 +1,7 @@
 package io.github.teamcreating.mtrmap.integration.journeymap;
 
+import io.github.teamcreating.mtrmap.mixin.client.GuiGraphicsAccessor;
+
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
 import io.github.teamcreating.mtrmap.mapdata.PlanarMapScene;
 import io.github.teamcreating.mtrmap.mapdata.ClientPlanarScenes;
@@ -25,7 +27,7 @@ final class JourneyMapPathManager {
         final PlanarMapScene scene = ClientPlanarScenes.JOURNEYMAP.get(data, data.tracks, data.routePalette, data.trackPatterns,
                 cars, config.trackLinesEnabled.get(), config.routeLinesEnabled.get(), projection.pixelsPerBlock(),
                 view.minX(), view.minZ(), view.maxX(), view.maxZ());
-        final var consumer = graphics.bufferSource().getBuffer(RenderType.gui());
+        final var consumer = ((GuiGraphicsAccessor) graphics).mtrmap$getBufferSource().getBuffer(RenderType.gui());
         final var matrix = graphics.pose().last().pose();
         for (PlanarMapScene.Quad quad : scene.quads()) {
             final int color = quad.color();
@@ -40,7 +42,7 @@ final class JourneyMapPathManager {
                     (float) projection.y(quad.x4(), quad.z4()), 0).setColor(r, g, b, quad.vertexAlpha(3));
         }
         RenderSystem.disableCull();
-        graphics.bufferSource().endBatch(RenderType.gui());
+        ((GuiGraphicsAccessor) graphics).mtrmap$getBufferSource().endBatch(RenderType.gui());
         RenderSystem.enableCull();
         return scene;
     }
