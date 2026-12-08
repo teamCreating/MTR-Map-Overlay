@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Refresh READMEs & distribution descriptions for v1.6.1
+- Gemini 4 Neon, 2026-12-08T18:20:00+08:00 (UTC+08:00): Added 8 compressed WebP screenshots under `docs/assets/screenshots/`, updated `README.md` / `README.zh-CN.md` for `v1.6.1` (8 JARs including MC 1.21.4), and prepared `docs/distribution/1.6.1/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with public `raw.githubusercontent.com` image URLs on branch `docs/v1.6.1-refresh`.
+
 ### [进行中] Add Minecraft 1.21.4 targets to the 1.6.1 release
 - Codex, 2026-12-07T15:23:47+08:00 (UTC+08:00): Port and validate NeoForge and Fabric 1.21.4, extend CI, then supplement the published release.
 

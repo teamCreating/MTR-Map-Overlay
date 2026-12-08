@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- 2026-12-08T18:20:00+08:00 (UTC+08:00), Gemini 4 Neon: Added 8 compressed WebP screenshots under `docs/assets/screenshots/`, refreshed `README.md` / `README.zh-CN.md`, and created `docs/distribution/1.6.1/` (`modrinth*.md`, `curseforge*.html`, `summaries.md`, `README.md`) for `v1.6.1` (8 JARs covering MC 1.20.1, 1.20.4, 1.21.1, and 1.21.4) on branch `docs/v1.6.1-refresh`. Relative README links, raw GitHub screenshot filenames, and `git diff --check` passed; website (`../mtrsurveyor-site`) was also refreshed and built cleanly. No mod code or release artifacts modified.
+
 - 2026-12-04T14:08:00+08:00 (UTC+08:00), Gemini 4 Neon: Merged `origin/main` (`cfa922d`) cleanly, updated `mod_version` to `1.6.1`, and drafted `docs/releases/v1.6.1.md` on `feat/ui-optimization` ahead of PR #main and Release `v1.6.1`.
 
 - 2026-12-04T12:33:00+08:00 (UTC+08:00), Gemini 4 Neon: Upgraded station, platform, and depot landmark styles and zoom scaling (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`, refreshed `train_station.png`/`train_depot.png`, `LandmarkStyleTest`) on `feat/ui-optimization`. Verified `validate_languages.py` (113 keys × 4 locales), NeoForge `test build` (111 tests, 1 opt-in skipped), Fabric 1.21.1 `build`, and NeoForge real-client screenshots across Xaero and JourneyMap (`Overlay153Test` + `UiPreview-20261204` copies).
