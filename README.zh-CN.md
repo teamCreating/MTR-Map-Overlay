@@ -3,13 +3,13 @@
 
   <h1>MTR Map Overlay</h1>
 
-  <p>在全屏地图上直接绘制 Minecraft Transit Railway (MTR) 的轨道、彩色线路、实时列车与车站到站显示屏。</p>
+  <p>在全屏地图上直接绘制 Minecraft Transit Railway (MTR) 的轨道、彩色线路、贴轨实时列车、矢量地标与车站到站显示屏。</p>
 
   <p>
-    <a href="README.md">English</a> · 
-    <a href="README.zh-CN.md">简体中文</a> · 
-    <a href="https://mtrmapoverlay.benli06.site/zh/">官网与文档</a> · 
-    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.0">v1.6.0 正式版</a> ·
+    <a href="README.md">English</a> ·
+    <a href="README.zh-CN.md">简体中文</a> ·
+    <a href="https://mtrmapoverlay.benli06.site/zh/">官网与文档</a> ·
+    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1">v1.6.1 正式版</a> ·
     <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot">快照构建</a>
   </p>
 
@@ -17,48 +17,74 @@
     <a href="https://modrinth.com/project/ZU7SzyH7"><img src="docs/assets/badges/modrinth-cozy.svg" alt="Available on Modrinth" height="56"></a>
     <a href="https://www.curseforge.com/minecraft/mc-mods/mtr-map-overlay"><img src="docs/assets/badges/curseforge-cozy.svg" alt="Available on CurseForge" height="56"></a>
   </p>
+
+  <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 Xaero 世界地图实机截图" width="960">
 </div>
 
-**MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）** 与 **JourneyMap（旅行地图）**。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、实时运行的列车位置以及交互式车站 PIDS 到站看板。
+**MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）** 与 **JourneyMap（旅行地图）**。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、全缩放贴轨实时列车、高清矢量地标以及交互式车站 PIDS 到站看板。
 
-**当前支持版本（`v1.6.0`）：** Minecraft **1.20.1 / 1.20.4**（Forge & Fabric）以及 **1.21.1**（NeoForge & Fabric）。
+**当前支持版本（`v1.6.1`）：** Minecraft **1.20.1 / 1.20.4**（Forge & Fabric）以及 **1.21.1 / 1.21.4**（NeoForge & Fabric）— 全系列共 8 个 JAR。
 
 ## 核心特性
 
 | 地图模组 | 支持的叠加层功能 |
 | :--- | :--- |
-| **Xaero's World Map** | 物理铁轨、彩色线路带、实时列车、车站/站台/车厂图标，以及可固定的车站实时到站信息卡（PIDS）。 |
-| **JourneyMap** | 全屏物理铁轨、共线彩色线路带、实时列车与车站信息板；在工具栏提供独立的 `TRACKS` 与 `ROUTES` 图层开关（兼容 JourneyMap 5 & 6）。 |
+| **Xaero's World Map** | 物理铁轨、彩色线路带、贴轨多节实时列车、矢量车站/站台/车厂图标、宿主避让的 `Routes` / `Tracks` / `MTR ▾` 控件、统一浮动图层菜单，以及可固定的车站实时到站信息卡（PIDS）。 |
+| **JourneyMap** | 全屏物理铁轨、共线彩色线路带、实时列车、矢量地标与车站信息板；工具栏提供原生的 `TRACKS`、`ROUTES` 与 `LAYERS` 三个开关按钮（兼容 JourneyMap 5 & 6）。 |
 
-- **纯净的全屏地图图标**：车站、站台与车厂仅作为地图图层绘制，**不会**往 Xaero 路径点列表、罗盘、小地图或游戏画面 HUD 里塞满坐标点。
+- **宿主避让控件与统一图层菜单**：Xaero 世界地图保留本地化的 `Routes` / `Tracks` / `MTR ▾` 按钮，默认停靠右上角（`top_right`）以避让 HowToGo `Map display` 与 Create 控件（可通过菜单或 `/mtrmap config hudDock` 切换至左侧 `left`）；JourneyMap 新增第 3 个原生 `LAYERS` 工具栏按钮。双地图共用浮动图层菜单，集中控制 8 项图层开关、PIDS 主题与停靠位置并即时保存。
+- **重设计矢量地标与连续缩放分级**：采用高清矢量绘制车站圆环（最多 4 线分段换乘环，空站显示中空灰环，极远视野自动收束为微点）、路线色斜切站台停靠牌（近景 `>=1.50x` 短标识自动升级为带路线色条的紧凑号牌胶囊）与琥珀色车厂菱形；未与母站分离的重叠站台自动收纳直至放大显现，绝不挤占 Xaero 路径点、指南针或小地图。
 - **共线并排与多制式区分**：多条线路共用同一段铁轨时，会以并排色带绘制而不会互相遮盖。轻轨采用 70% 标准宽度渲染；高铁则采用“线路色+白块”交替样式并带有连续外边框。
-- **全维度实时列车**：当服务端与客户端同时安装本模组时，打开地图即可按约 4 Hz 频率同步当前维度的全部运行列车。鼠标悬停在车厢上可查看车型名称、所属线路、终点站及编组节数。
-- **交互式车站 PIDS 看板**：点击任意车站可固定信息卡片，点击 **Expand（展开）** 即可实时查看各站台、各线路的列车到站倒计时。支持通过 `/mtrmap config pidsStyle british|european` 切换英式（黑底琥珀字）与欧式（机场风格）显示屏主题。
+- **全缩放贴轨实时列车与状态诊断**：双端安装后，按约 4 Hz 同步当前维度全部列车，并在所有缩放倍率下沿轨道方向保持世界坐标比例的多节车厢编组。悬停车厢可查看车型、线路、终点站与编组节数；左下角深色状态胶囊（`MTR · All trains: N`）悬停可查看三行同步诊断提示。
+- **交互式车站 PIDS 看板**：点击任意车站或站台可固定信息卡片，点击 **Expand（展开）** 查看实时到站倒计时。支持线路色块、规范化 `||`/`|` 名称、自适应列宽、`Terminating`/`Scheduled` 状态、静态终点回退、`…` 省略截断与 3px 滚动条，并可在图层菜单或通过 `/mtrmap config pidsStyle british|european` 切换英式（黑底琥珀字）与欧式（机场风格）主题。
 - **纯客户端兼容**：若服务端未安装本模组，客户端依然可以利用 MTR 同步的周围区块数据正常渲染附近路网；在服务端安装本模组后即可解锁全图路网快照、全图实时列车与实时到站预测。
 
-## v1.6.0 更新亮点
+## 实机截图
 
-> **版本状态说明：** [v1.6.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.0) 已作为**最新稳定版**发布，六个平台均有对应构建。全图实时列车与车站到站看板需要客户端与服务端同时安装相同版本的 `1.6.0` 构建。
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/overview.webp" alt="全城路网俯瞰与全图 91 列实时列车" /><br /><sub><b>全城路网俯瞰</b> — 同屏呈现完整线网与全维度 91 列实时列车</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/routes-and-tracks.webp" alt="物理铁轨与多线并排彩色走廊" /><br /><sub><b>铁轨与共线走廊</b> — 物理铁轨、并排路线色带、高铁虚线与贴轨车厢</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/pids-british.webp" alt="英式琥珀风格 PIDS 到站屏" /><br /><sub><b>英式 PIDS 风格</b> — 经典黑底琥珀字到站看板与线路色块</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/pids-european.webp" alt="欧式机场风格 PIDS 到站屏" /><br /><sub><b>欧式 PIDS 风格</b> — 机场风格看板，支持自适应列宽与状态提示</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/layers-menu-topright.webp" alt="统一 MTR 图层菜单与右上角停靠" /><br /><sub><b>统一图层菜单</b> — 集中开关 8 项图层、PIDS 主题与停靠位置</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/platform-details.webp" alt="近景站台编号胶囊与固定信息卡" /><br /><sub><b>近景矢量地标</b> — 紧凑站台编号胶囊与精准站台到站预测</sub></td>
+  </tr>
+</table>
 
-- **逐站 Navigate 可用性检查**：车站卡片会检查哪些已注册服务能处理当前车站。没有可用服务时按钮淡显；多个可用服务时显示选择器，点击时再确认一次。
-- **兼容的导航 API（Java 17）**：第三方模组可注册逐目标可用性判定，原有注册重载继续兼容。具体导航由外部模组提供，并可高亮待乘区段、淡化已走或无关轨道（详见 [API 接入指南](docs/api/overlay-api-v1.md)）。
-- **四语言界面**：英文、简体中文、繁体中文与日语覆盖地图控件、PIDS 看板、提示、命令和诊断反馈，跟随 Minecraft 的语言设置；玩家自定义站名、线路名保持原样。
-- **服务与界面优化**：关闭、过期或异常服务不会被调用，单个服务出错不会影响其他服务。补全地图标签与 PIDS 样式名翻译，保留原生到站板、双 PIDS 主题、全图列车和 2D 绘制。
+## v1.6.1 更新亮点
+
+> **版本状态说明：** [v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) 已作为**最新稳定版**发布，并补充提供 **Minecraft 1.21.4** NeoForge/Fabric 构建，全系列共 8 个 JAR。全图实时列车与车站到站看板需要客户端与服务端同时安装匹配的 `1.6.x` 构建。
+
+- **宿主避让控件与统一图层菜单**：Xaero 保留本地化 `Routes` / `Tracks` / `MTR ▾` 文字按钮并支持 `top_right` / `left` 停靠；JourneyMap 新增第 3 个原生 `LAYERS` 按钮。双地图共用浮动图层菜单，集中控制 8 项图层开关、PIDS 主题与停靠位置并即时保存。
+- **重设计矢量地标与连续缩放分级**：站点圆环、4 色换乘分段环、空站中空灰环、斜切站台停靠牌（`>=1.50x` 升级为带路线色条的紧凑号牌胶囊）及琥珀色车辆段菱形改用高清矢量绘制，重叠站台自动收纳直至放大显现。
+- **全缩放贴轨多节列车与状态诊断**：所有缩放层级均沿轨道方向按世界坐标比例绘制完整多节编组（移除独立远景方向箭头），左下角状态胶囊提供三行诊断提示，聚焦返回胶囊移至顶部居中。
+- **分层深度、Tooltip 与 PIDS 改进**：统一 `GuiGraphics.flush()` 分层深度与唯一悬停仲裁消除透字与遮挡；规范化 `||`/`|` 名称、补充线路色块与 `STATION` 优先去重，并改进 PIDS 自适应列宽、静态终点回退、`…` 截断与 3px 滚动条。
+- **新增 Minecraft 1.21.4 支持并保留 1.6.0 特性**：补充 MC 1.21.4 NeoForge/Fabric 构建，同时保留英文、简体中文、繁体中文与日语四语言界面以及逐站可用性检查的 Navigate 扩展 API。
+
+## 导航对接与多语言
+
+本模组提供通用 Navigate API，具体适配与路线规划由兼容的第三方模组提供。选择器仅列出能处理当前车站的服务，并在点击时再确认一次。界面跟随 Minecraft 语言设置，`/mtrmap config pidsStyle` 这类命令名称保持不变。接入细节见 [API 指南](docs/api/overlay-api-v1.md)。
 
 ## 环境要求与安装
 
 | Minecraft | 加载器 (Loader) | Java | MTR 版本要求 | 兼容的地图模组（任选其一或同时安装） |
 | :--- | :--- | :--- | :--- | :--- |
+| **1.21.4** | NeoForge 21.4.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map / JourneyMap `6.0.0-beta.47+` |
 | **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` |
 | **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` |
 | **1.20.4** | Forge 49.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `5.10.0` |
 
 *注：无需安装 Xaero's Minimap（小地图）；若已安装，本模组仅会用它来清理早期版本遗留的 `[MTR]` 旧路径点。*
 
-1. 前往 [Releases](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.0) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
+1. 前往 [Releases v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
 2. 安装对应版本的 **MTR** 与任意一款支持的地图模组（Fabric 环境需额外安装 **Fabric API**）。
 3. *（可选但推荐）* 在服务端同样放入匹配的 **MTR Map Overlay** JAR 文件，以启用全维度路网同步、全图实时列车与车站到站看板。*（注意：新版 Mod ID 已统一为 `mtrmap`，升级前请删除旧版 `mtrsurveyor` 文件。）*
-4. 进入游戏并打开全屏地图，可通过地图界面上的 `ROUTES`（线路）和 `TRACKS`（轨道）图标按钮（绿条为开启，红条为关闭）或客户端指令控制图层显示。
+4. 进入游戏并打开全屏地图，可通过 `Routes` / `Tracks` / `MTR ▾`（Xaero）、`TRACKS` / `ROUTES` / `LAYERS`（JourneyMap）或客户端指令控制图层显示。
 
 ## 指令与配置
 
@@ -76,29 +102,32 @@
 | `/mtrmap config trainCars <true\|false>` | 显示或隐藏实时列车图层（默认：`true`）。 |
 | `/mtrmap config showStations <true\|false>` | 显示或隐藏车站图标。 |
 | `/mtrmap config showPlatforms <true\|false>` | 显示或隐藏站台图标。 |
-| `/mtrmap config showDepots <true\|false>` | 显示或隐藏车厂图标。 |
+| `/mtrmap config showDepots <true\|false>` | 显示或隐藏车厂图标（默认：`false`）。 |
 | `/mtrmap config pidsStyle [british\|european]` | 切换或查询车站 PIDS 显示屏主题（默认：`british`）。 |
+| `/mtrmap config hudDock [top_right\|left]` | 切换或查询 Xaero 地图控件停靠位置（默认：`top_right`）。 |
 
 **配置文件路径：**
-- **NeoForge / Forge**：位于 `config/mtrmap.toml`（首次启动若检测到旧版 `mtrsurveyor.toml` 会自动迁移配置）。
+- **NeoForge / Forge**：位于 `config/mtrmap.toml`（首次启动若检测到旧版 `mtrsurveyor.toml` 会自动迁移配置）。常规开关（`enabled`、`routeLinesEnabled`、`trackLinesEnabled`、`trainCarsEnabled`、`pidsStyle`、`hudDock`、`networkSync.*`）位于 `[general]` 分区，地标可见性开关（`showStationLandmarks`、`showPlatformLandmarks`、`showDepotLandmarks`、`showEmptyStation`、`showHiddenRoute`）位于 `[visibility]` 分区。
 - **Fabric**：位于 `config/mtrmap.properties`。
 
 ## 从源码构建
 
-需要 **Java 21** 工具链。`main` 主分支对应 **Minecraft 1.21.1**；如需构建 `1.20.1` 或 `1.20.4` 版本，请切换至 [`compat/mtr-4.0-mc-1.20`](https://github.com/teamCreating/MTR-Map-Overlay/tree/compat/mtr-4.0-mc-1.20) 分支。
+需要 **Java 21** 工具链。`main` 主分支对应 **Minecraft 1.21.1** 与 **1.21.4**；如需构建 `1.20.1` 或 `1.20.4` 版本，请切换至 [`compat/mtr-4.0-mc-1.20`](https://github.com/teamCreating/MTR-Map-Overlay/tree/compat/mtr-4.0-mc-1.20) 分支。
 
-| 加载器 | Windows | macOS / Linux | 构建产物路径 |
+| 构建目标 | Windows | macOS / Linux | 构建产物路径 |
 | :--- | :--- | :--- | :--- |
-| **NeoForge** | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-1.6.0.jar` |
-| **Fabric** | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-1.6.0.jar` |
+| **NeoForge 1.21.1** | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-1.6.1.jar` |
+| **Fabric 1.21.1** | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-1.6.1.jar` |
+| **NeoForge 1.21.4** | `.\gradlew.bat build -Pminecraft_version=1.21.4` | `./gradlew build -Pminecraft_version=1.21.4` | `build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-mc1.21.4-1.6.1.jar` |
+| **Fabric 1.21.4** | `.\fabric\gradlew.bat -p fabric build -Pminecraft_version=1.21.4` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.21.4` | `fabric/build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.21.4-1.6.1.jar` |
 
 ## 常见问题排查 (Troubleshooting)
 
-- **地图上只显示附近的车站和轨道**：服务端未安装本模组（或双端版本不一致），此时客户端会自动回退为仅显示 MTR 默认同步半径内的数据。
-- **Xaero 地图上没有任何线条**：请确认安装的是 **Xaero's World Map（世界地图）** 而非仅有小地图，并检查 `latest.log` 中是否输出了 `Path layer render hook into Xaero's World Map is active`。
+- **地图上只显示附近的车站和轨道**：将鼠标悬停在地图左下角的深色状态胶囊上，查看三行诊断提示（可区分全图同步、手动关闭 `networkSync.enabled` 回退、以及服务端未装本模组回退）。
+- **Xaero 地图上没有任何线条**：请确认安装的是 **Xaero's World Map（世界地图）** 而非仅有小地图，在右上角 `MTR ▾` 菜单中确认总开关、`Routes` 与 `Tracks` 已勾选，并检查 `latest.log` 中是否输出了 `Path layer render hook into Xaero's World Map is active`。
 - **小地图或游戏画面里没有路径点**：这是正常设计。所有图标仅绘制在全屏大地图上，避免遮挡日常游戏视野。
 - **从旧版 `mtrsurveyor` 升级失败**：请先删掉 `mods` 文件夹里的旧版 `mtrsurveyor` JAR 包，切勿新旧混装。
-- **Forge 快速进入问题**：1.6.0 已修复 Forge 1.20.4 单人加载和 Forge 1.20.1 连接未装 Overlay 服务器的问题。若 Forge 1.20.1 启动器自动直连超时，可改用游戏内多人服务器列表连接；验证范围见[实机记录](docs/validation/release-1.6.0.md)和[发布包检查](docs/validation/release-1.6.0-replacement.md)。
+- **Forge 快速进入问题**：1.6.0/1.6.1 已修复 Forge 1.20.4 单人加载和 Forge 1.20.1 连接未装 Overlay 服务器的问题。若 Forge 1.20.1 启动器自动直连超时，可改用游戏内多人服务器列表连接；详情见 [v1.6.1 发布说明](docs/releases/v1.6.1.md) 和 [1.6.0 实机记录](docs/validation/release-1.6.0.md)。
 
 ## 支持开发
 
@@ -110,8 +139,3 @@
 ## 开源协议与致谢
 
 本项目采用 [MIT 协议](LICENSE) 开源。AmberFrost 的早期贡献版权声明保留于 [`LICENSE`](LICENSE) 及 Git 提交历史中，后续版本由 BenLi06 维护开发。
-
-
-## 导航对接与多语言
-
-1.6.0 提供通用 Navigate API，具体适配与路线规划由兼容的第三方模组提供。选择器只列出能处理当前车站的服务。界面跟随游戏语言，`/mtrmap config pidsStyle` 这类命令名称保持不变。接入细节见 [API 指南](docs/api/overlay-api-v1.md)。

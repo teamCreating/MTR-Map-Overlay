@@ -510,3 +510,10 @@ Build NeoForge and Fabric 1.21.4 from the 1.21.1 source tree with separate depen
 Add both targets to CI. The protected Publish job can append the two 1.21.4 packages with their own source tag, manifest and SHA-256 file, keeping the original release evidence available.
 
 2026-12-07T15:49:10+08:00 (UTC+08:00) — Match the new Xaero GUI texture call used by the 1.21.4 NeoForge renderer. The initial native check found a synchronized map with no overlay because the dependency now invokes a different blit signature.
+
+
+### 2026-12-08T18:20:00+08:00 (UTC+08:00) — Refresh READMEs, WebP screenshots & distribution copy for v1.6.1
+
+- Added 8 compressed WebP screenshots (`1920x1131`) under `docs/assets/screenshots/` (`hero.webp`, `overview.webp`, `routes-and-tracks.webp`, `pids-british.webp`, `pids-european.webp`, `layers-menu-topright.webp`, `station-hover-hsr.webp`, `platform-details.webp`).
+- Updated `README.md` and `README.zh-CN.md` to v1.6.1 (8 JARs across MC 1.20.1, 1.20.4, 1.21.1, and 1.21.4), adding the screenshot showcase, unified layers popover, `hudDock`, vector landmarks, world-scaled consists, status pill diagnostics, and MC 1.21.4 build commands.
+- Added `docs/distribution/1.6.1/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with public `raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/*.webp` image URLs.

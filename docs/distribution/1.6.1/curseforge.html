@@ -1,0 +1,74 @@
+<h1>MTR Map Overlay</h1>
+
+<p>Your Minecraft Transit Railway network inside <strong>Xaero&#x27;s World Map</strong> and <strong>JourneyMap</strong>: physical rails, parallel colored routes, world-scaled live trains, crisp vector landmarks, unified layers controls, and native station arrivals.</p>
+
+<p>Explore the latest stable release <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1"><strong>v1.6.1</strong></a> (8 JARs covering Minecraft <strong>1.20.1</strong>, <strong>1.20.4</strong>, <strong>1.21.1</strong>, and <strong>1.21.4</strong>).</p>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 hero screenshot on Xaero&#x27;s World Map" /></p>
+
+<h2>See your railway network</h2>
+
+<ul>
+<li><strong>Physical rails &amp; shared corridors:</strong> Sampled directly from MTR rail geometry. Multiple routes sharing a track run side-by-side in parallel color bands; light rail renders at 70% width and high-speed rail uses alternating route-color/white blocks with a continuous border.</li>
+<li><strong>World-scaled live trains:</strong> View moving trains throughout the viewed dimension (~4 Hz) with full multi-car consists aligned along track headings at every zoom level. Hover any train for model, route, destination, and car count; hover the dark bottom-left status pill (<code>MTR · All trains: N</code>) for live sync diagnostics.</li>
+<li><strong>Vector landmarks &amp; zoom scaling:</strong> Procedural vector station roundels, multi-color interchange rings (up to 4 routes; hollow gray rings for empty stations), chamfered platform stop badges (upgrading to compact numbered pill badges at <code>&gt;=1.50x</code>), and amber depot diamonds render strictly inside the fullscreen map—never cluttering Xaero waypoints, compasses, or minimaps. Overlapping platform markers tuck beneath parent stations until zoom separates them.</li>
+</ul>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/overview.webp" alt="City-scale network overview showing 91 live trains" /></p>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/routes-and-tracks.webp" alt="Physical rails, parallel route corridors, and multi-car trains" /></p>
+
+<h2>Unified HUD, layers popover &amp; station PIDS</h2>
+
+<ul>
+<li><strong>Host-safe map HUD &amp; floating popover:</strong> Xaero&#x27;s World Map provides localized <code>Routes</code>, <code>Tracks</code>, and <code>MTR ▾</code> buttons (<code>top_right</code> default, clear of HowToGo and Create controls, or switchable to <code>left</code> via the menu or <code>/mtrmap config hudDock</code>). JourneyMap adds a native <code>LAYERS</code> toolbar toggle alongside <code>TRACKS</code> and <code>ROUTES</code>. Both open a shared popover controlling all 8 layer switches, PIDS theme, and dock placement.</li>
+<li><strong>Interactive arrival boards:</strong> Click any station or platform to pin its info card, then click <strong>Expand</strong> for live MTR/TSC departures sorted by destination, line, and platform—complete with colored route swatches, normalized <code>||</code>/<code>|</code> names, adaptive columns, <code>Terminating</code>/<code>Scheduled</code> status labels, static terminus fallback, <code>…</code> truncation, and a compact 3px scrollbar.</li>
+<li><strong>British &amp; European themes:</strong> Switch anytime between classic British black/amber and European airport styling right in the layers popover or via <code>/mtrmap config pidsStyle british|european</code>.</li>
+</ul>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/layers-menu-topright.webp" alt="Layers popover docked top-right on Xaero&#x27;s World Map" /></p>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/pids-british.webp" alt="Station card with British amber PIDS arrival board" /></p>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/pids-european.webp" alt="Station card with European airport-style PIDS arrival board" /></p>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/platform-details.webp" alt="Close-up numbered platform pills and pinned platform arrival card" /></p>
+
+<h2>Navigation API &amp; languages</h2>
+
+<ul>
+<li><strong>Availability-aware Navigate:</strong> The station card checks which registered third-party navigation providers can handle the selected station and verifies availability again on click. Overlay provides the map visualizer and public API (<code>OverlayApi</code>), while third-party navigation mods supply route planning. See the <a href="https://github.com/teamCreating/MTR-Map-Overlay/blob/main/docs/api/overlay-api-v1.md">Developer API guide</a>.</li>
+<li><strong>Four interface languages:</strong> Map controls, layers popover, PIDS boards, tooltips, and command feedback follow Minecraft&#x27;s language across English, Simplified Chinese, Traditional Chinese, and Japanese. Player-defined station and route names stay unchanged.</li>
+</ul>
+
+<p><img src="https://raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/station-hover-hsr.webp" alt="Hovering a station and high-speed train consist" /></p>
+
+<h2>Compatibility (v1.6.1 · 8 JARs)</h2>
+
+<table>
+<thead><tr><th>Minecraft</th><th>Loader</th><th>Java</th><th>MTR</th><th>Map versions</th></tr></thead>
+<tbody>
+<tr><td><strong>1.21.4</strong></td><td>NeoForge 21.4.x / Fabric + Fabric API</td><td>21</td><td>4.1.0-beta.2</td><td>Xaero&#x27;s World Map / JourneyMap 6.0.0-beta.47+</td></tr>
+<tr><td><strong>1.21.1</strong></td><td>NeoForge 21.1.x / Fabric + Fabric API</td><td>21</td><td>4.1.0-beta.2</td><td>Xaero&#x27;s World Map 1.45.0+ / JourneyMap 6.0.8+</td></tr>
+<tr><td><strong>1.20.1</strong></td><td>Forge 47.x / Fabric + Fabric API</td><td>17+</td><td>&gt;=4.0.5, &lt;4.1 (tested 4.0.5)</td><td>Xaero&#x27;s World Map 1.45.0+ / JourneyMap 6.0.6+</td></tr>
+<tr><td><strong>1.20.4</strong></td><td>Forge 49.x / Fabric + Fabric API</td><td>17+</td><td>&gt;=4.0.5, &lt;4.1 (tested 4.0.5)</td><td>Xaero&#x27;s World Map 1.45.0+ / JourneyMap 5.10.0</td></tr>
+</tbody>
+</table>
+
+<p>Choose the exact JAR matching your Minecraft version and loader (each filename specifies the tested MTR build). Fabric requires the matching Fabric API. Install Xaero&#x27;s World Map, JourneyMap, or both.</p>
+
+<h2>Client and server setup</h2>
+
+<ul>
+<li><strong>Client-only:</strong> Install one matching Overlay JAR, MTR, and a supported fullscreen map mod to view nearby MTR data loaded around your player.</li>
+<li><strong>Client + Server (Recommended):</strong> Install matching Overlay and MTR on the server as well to unlock full-dimension network snapshots, whole-map live trains, and native station arrival boards. Dedicated servers do not need map mods.</li>
+<li><strong>Commands:</strong> Use <code>/mtrmap config hudDock top_right|left</code>, <code>/mtrmap config pidsStyle british|european</code>, <code>/mtrmap config trainCars true|false</code>, or the in-game <code>MTR ▾</code> / <code>LAYERS</code> popover.</li>
+</ul>
+
+<h2>Links and support</h2>
+
+<p><a href="https://mtrmapoverlay.benli06.site/en/">Website and documentation</a> · <a href="https://github.com/teamCreating/MTR-Map-Overlay">Source and issues</a> · <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1">v1.6.1 Release notes</a></p>
+
+<p>Support development on <a href="https://ko-fi.com/Z8C424REOO">Ko-fi</a> or <a href="https://afdian.com/a/benli06">Afdian</a>.</p>
+
+<p>MIT licensed. Original attribution is retained in the project license. Developed independently for Minecraft Transit Railway.</p>
