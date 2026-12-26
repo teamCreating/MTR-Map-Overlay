@@ -1,5 +1,7 @@
 # STATE.md — 项目权威状态
 
+- 2026-12-26T22:20:50+08:00 (UTC+08:00), Codex. Antique Atlas 4 alone uses ink rails, stamped station marks, woodcut cars, folded paper tooltips, a parchment arrival ledger and a left rail bookmark. Verified the four supported map hosts on 1.20.1 and 1.21.1, plus Xaero and JourneyMap on 1.20.4. The 1.21.4 targets received build and artifact checks only. [Game captures and test results](../validation/antique-atlas.md).
+
 - 2026-12-26T21:30:12+08:00 (UTC+08:00), Codex, `feat/atlas-surveyor`. Optional Ember’s Atlas and Antique Atlas 4 fullscreen hosts share the MTR overlay. Surveyor exposes station landmarks and preserves other providers. Verified 1.21.1 Fabric and NeoForge with all four maps, Hoofprint and peer coexistence on Fabric, and MTR Navigation on NeoForge. 1.21.4 received build and artifact checks only. [Validation and limitations](../validation/atlas-surveyor.md).
 
 - 2026-12-08T18:20:00+08:00 (UTC+08:00), Gemini 4 Neon: Refreshed bilingual `README.md` / `README.zh-CN.md`, added 8 compressed WebP screenshots under `docs/assets/screenshots/`, and created `docs/distribution/1.6.1/` (Modrinth Markdown, CurseForge HTML fragments, and short summaries using public `raw.githubusercontent.com` image URLs) for Release `v1.6.1` (including the MC 1.21.4 supplement, 8 JARs total) on branch `docs/v1.6.1-refresh`. Documentation/assets only; no mod code, version, or published binaries changed.
