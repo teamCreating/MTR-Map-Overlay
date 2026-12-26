@@ -455,3 +455,7 @@ Verified `python tools/validate_languages.py` (113 keys × 4 locales), Forge 1.2
 ### 2026-12-04T14:04:00+08:00 (UTC+08:00) — World-scaled train consists & 1.6.1 compatibility preparation
 
 Synced with `origin/compat/mtr-4.0-mc-1.20`, ported world-scaled multi-car train consists (`TrainCarGeometry`, `PlanarMapScene`, `TrainAnchorBuffer`, Java 17 test updates; removed `TrainDisplayScale`), and bumped `mod_version` to `1.6.1` on `feat/ui-optimization-mc120` in preparation for Release `v1.6.1`.
+
+## 2026-12-26T20:50:01+08:00 (UTC+08:00) Codex — docs: claim Atlas and Surveyor integration work
+
+Start from the merged 1.6.1 baseline. Keep optional hosts isolated and use independent game profiles for validation.
