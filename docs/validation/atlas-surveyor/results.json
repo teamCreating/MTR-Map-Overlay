@@ -1,0 +1,181 @@
+{
+  "sha256": {
+    "1.20.1-fabric": "14f056705ffb10993ad1e5c34fbe324159586ebaa543b1747d1766285c6d0954",
+    "1.20.1-forge": "eaeda2f2acd79d1bd64439c61b65441915748e1ab8f3596e91022ce22bc8a08d",
+    "1.20.4-fabric": "1b0100df75924fe263fe144a2a1c2fa08960228f33dca0f7897236376cf24346",
+    "1.20.4-forge": "a49fcb59f65012c2a6593be970dff0e9e5b42145bdff2b5ceb9f72f9db18426b"
+  },
+  "runs": [
+    {
+      "profile": "1.20.1-fabric-allfinal",
+      "sha256": "14f056705ffb10993ad1e5c34fbe324159586ebaa543b1747d1766285c6d0954",
+      "stationKeys": [
+        "mtrmap:station/22894794953dd26b",
+        "mtrmap:station/64d60a83ef26f46b",
+        "mtrmap:station/999cb066dc884403"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2050,
+          "cars": 3,
+          "maxUniqueCarPositions": 16
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2049,
+          "cars": 3,
+          "maxUniqueCarPositions": 16
+        },
+        {
+          "screen": "Fullscreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 1999,
+          "cars": 3,
+          "maxUniqueCarPositions": 12
+        },
+        {
+          "screen": "GuiMap",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2099,
+          "cars": 3,
+          "maxUniqueCarPositions": 13
+        }
+      ]
+    },
+    {
+      "profile": "1.20.1-forge-allcommon",
+      "sha256": "eaeda2f2acd79d1bd64439c61b65441915748e1ab8f3596e91022ce22bc8a08d",
+      "stationKeys": [
+        "mtrmap:station/22894794953dd26b",
+        "mtrmap:station/64d60a83ef26f46b",
+        "mtrmap:station/999cb066dc884403"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2100,
+          "cars": 3,
+          "maxUniqueCarPositions": 16
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2048,
+          "cars": 3,
+          "maxUniqueCarPositions": 16
+        },
+        {
+          "screen": "Fullscreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 1999,
+          "cars": 3,
+          "maxUniqueCarPositions": 11
+        },
+        {
+          "screen": "GuiMap",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2049,
+          "cars": 3,
+          "maxUniqueCarPositions": 12
+        }
+      ]
+    },
+    {
+      "profile": "1.20.4-fabric-base",
+      "sha256": "1b0100df75924fe263fe144a2a1c2fa08960228f33dca0f7897236376cf24346",
+      "maps": [
+        {
+          "screen": "Fullscreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2000,
+          "cars": 3,
+          "maxUniqueCarPositions": 12
+        },
+        {
+          "screen": "GuiMap",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2050,
+          "cars": 3,
+          "maxUniqueCarPositions": 12
+        }
+      ]
+    },
+    {
+      "profile": "1.20.4-forge-base",
+      "sha256": "a49fcb59f65012c2a6593be970dff0e9e5b42145bdff2b5ceb9f72f9db18426b",
+      "maps": [
+        {
+          "screen": "Fullscreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2100,
+          "cars": 3,
+          "maxUniqueCarPositions": 12
+        },
+        {
+          "screen": "GuiMap",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2000,
+          "cars": 3,
+          "maxUniqueCarPositions": 13
+        }
+      ]
+    },
+    {
+      "profile": "1.20.1-fabric-allsolonew",
+      "sha256": "14f056705ffb10993ad1e5c34fbe324159586ebaa543b1747d1766285c6d0954",
+      "stationKeys": [
+        "mtrmap:station/22894794953dd26b",
+        "mtrmap:station/64d60a83ef26f46b",
+        "mtrmap:station/999cb066dc884403"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2050,
+          "cars": 3,
+          "maxUniqueCarPositions": 18
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "999cb066dc884403",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2100,
+          "cars": 3,
+          "maxUniqueCarPositions": 21
+        }
+      ]
+    }
+  ]
+}

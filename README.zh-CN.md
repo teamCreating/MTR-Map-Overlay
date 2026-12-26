@@ -2,9 +2,17 @@
 
 [Snapshot 开发构建（未经实机验收）](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot)
 
-分支：`compat/mtr-4.0-mc-1.20`，版本：**1.5.3**。已移植主线最新功能，主线仍支持 NeoForge/Fabric 1.21.1。
+开发分支 `feat/atlas-surveyor-mc120` 保留版本号 **1.6.1**。已移植主线最新功能，主线仍支持 NeoForge/Fabric 1.21.1。
 
-最新发布：[v1.5.3](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.5.3)，附件文件名标明 Minecraft、MTR 和加载器。[发布说明](docs/releases/v1.5.3.md)。
+历史版本 [v1.5.3](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.5.3)，附件文件名标明 Minecraft、MTR 和加载器。[发布说明](docs/releases/v1.5.3.md)。
+
+### 本开发分支的可选地图支持（Minecraft 1.20.1）
+
+[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) 和 [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) 可在全屏地图中使用 MTR 图层、车站到站板和图层控制。[Surveyor](https://modrinth.com/mod/surveyor) 还可向其他前端提供车站地标。Forge 或 NeoForge 下使用 Surveyor 和 Antique Atlas 需要 Connector 和 Forgified Fabric API。多张地图共用 M 键时，请分别设置快捷键。
+
+请使用本分支的构建，已发布的 1.6.1 不包含这项功能。其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
+
+Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生成。兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
 
 ## 支持版本
 
@@ -22,7 +30,7 @@
 
 点击站点固定旧式信息框，默认折叠，点击 **Expand** 查看 MTR/TSC 原生到站预测。默认英式 PIDS，`/mtrmap config pidsStyle british|european` 可切换并保存。统一[公共 API](docs/api/overlay-api-v1.md)提供站点预测、独立视图、已走/未用区段 dimmed 和导航 provider 入口；原生快照需客户端和服务端安装匹配版本。
 
-**已知限制：Forge 1.20.4 单人 quick-play 测试时在 Xaero 服务端地图数据初始化阶段断线。**该目标连接独立服务器后的双地图 PIDS 测试通过，不能据此声称单人启动已通过。详见[1.5.3 验证记录](docs/validation/pids-and-dimmed-1.5.3.md)与[发布说明](docs/releases/v1.5.3.md)。
+本分支的 [Forge 1.20.4 单人回归](docs/validation/atlas-surveyor.md) 未复现 [1.5.3 测试中的快速启动断线](docs/validation/pids-and-dimmed-1.5.3.md)。
 
 ## 功能
 
@@ -48,10 +56,10 @@
 
 产物：
 
-- `build/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.1-1.5.3.jar`
-- `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.1-1.5.3.jar`
-- `build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.4-1.5.3.jar`
-- `fabric/build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.4-1.5.3.jar`
+- `build/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.1-1.6.1.jar`
+- `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.1-1.6.1.jar`
+- `build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.4-1.6.1.jar`
+- `fabric/build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.4-1.6.1.jar`
 
 只安装对应加载器的一份 JAR。Forge 使用 Gradle 8.8 / ForgeGradle 6.0.54；Fabric 使用 Gradle 9.5.0 / Loom 1.17.21。JourneyMap 发布包内的 v2 API 会按原包校验、提取并重映射作为编译依赖，不打包进本模组。
 
