@@ -499,3 +499,7 @@ Captured the native parchment tooltip, arrival board and left rail tab in Englis
 ## 2026-12-26T22:24:38+08:00 (UTC+08:00) Codex — docs: claim v1.7.0 release preparation
 
 Coordinate the 1.21 and 1.20 source branches for the requested eight-target GitHub release.
+
+## 2026-12-26T22:24:56+08:00 (UTC+08:00) Codex — release: set MTR Map Overlay version to 1.7.0
+
+Use the requested version across both loaders in each source tree so Gradle expands the same release version into all eight artifacts. No runtime logic changed.
