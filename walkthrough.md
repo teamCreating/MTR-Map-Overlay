@@ -495,3 +495,7 @@ Read the native bookmark geometry and pin count to place an independent railway 
 ## 2026-12-26T22:21:00+08:00 (UTC+08:00) Codex — docs: record Antique Atlas screenshots and regression evidence
 
 Captured the native parchment tooltip, arrival board and left rail tab in English and Simplified Chinese. Recorded the marker editor and layer checks, verified other host station cards against prior screenshots, and tracked carriage motion in the standalone Fabric profile. All eight builds, artifact checks, language checks and 21 in-game map cases passed. See docs/validation/antique-atlas.md for coverage and limitations.
+
+## 2026-12-26T22:24:38+08:00 (UTC+08:00) Codex — docs: claim v1.7.0 release preparation
+
+Coordinate the 1.21 and 1.20 source branches for the requested eight-target GitHub release.

@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] Release v1.7.0
+- Codex, 2026-12-26T22:24:37+08:00 (UTC+08:00). Prepare version metadata, bilingual release notes and documentation for #34 and #35.
+
 ### [完成] Antique Atlas manuscript skin
 - Codex, 2026-12-26T22:20:50+08:00 (UTC+08:00). Implemented and verified on both branches (fadbabb, d12064f). See [game captures](../validation/antique-atlas.md).
 
