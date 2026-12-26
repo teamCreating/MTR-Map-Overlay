@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] Antique Atlas manuscript skin
+- Codex, 2026-12-26T21:57:02+08:00. Style the rail overlay, cards and left bookmark on Antique Atlas 4 only. Validate both lines in game.
+
 ### [完成] Atlas and Surveyor integration (#34, #35)
 - Codex, 2026-12-26T21:30:12+08:00 (UTC+08:00). Implemented and verified on `feat/atlas-surveyor-mc120` (2c40940, 99b0d1b, 2873d39). See [validation](../validation/atlas-surveyor.md).
 
