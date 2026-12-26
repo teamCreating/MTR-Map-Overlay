@@ -545,3 +545,7 @@ Recorded the production JAR hashes, isolated game profiles, station key counts, 
 ## 2026-12-26T21:57:02+08:00 (UTC+08:00) Codex — docs: claim Antique Atlas styling and regression work
 
 Scope the parchment map design to Antique Atlas 4. Keep other host renderers and interactions intact and collect real client screenshots.
+
+## 2026-12-26T22:00:23+08:00 (UTC+08:00) Codex — feat: draw ink rails, station stamps and timber carriages in Antique Atlas
+
+Give the Antique Atlas scene cache its own paint style. Clip sleepers in world coordinates, preserve the rail pattern phase and shared route geometry, and keep identical car picking bounds. Add zoom-sensitive ink roundels and highlight ticks to the book. The 1.20.1 Fabric and 1.21.1 NeoForge builds passed with new geometry and isolation tests.

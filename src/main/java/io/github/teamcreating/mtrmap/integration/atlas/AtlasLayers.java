@@ -72,7 +72,7 @@ public final class AtlasLayers {
             RenderSystem.disableCull();
             try { g.flush(); } finally { RenderSystem.enableCull(); }
             LandmarkRenderer.render(g, data, OverlayUi.routeColorIndex(data), v.scale(), v::x, v::y, width, height,
-                    OverlayUi.selectedStationId(), OverlayUi.hoveredLandmarkId(mx, my));
+                    OverlayUi.selectedStationId(), OverlayUi.hoveredLandmarkId(mx, my), host == Host.ANTIQUE);
             g.flush();
             if (v.contains(mx, my) && !OverlayUi.blocks(mx, my) && !OverlayUi.hasPoint(mx, my)) {
                 double x = v.worldX(mx), z = v.worldZ(my);

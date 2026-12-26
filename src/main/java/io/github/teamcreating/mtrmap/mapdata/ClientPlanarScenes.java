@@ -6,7 +6,7 @@ public final class ClientPlanarScenes {
     public static final PlanarMapCache JOURNEYMAP = new PlanarMapCache();
 
     public static final PlanarMapCache EMBER = new PlanarMapCache();
-    public static final PlanarMapCache ANTIQUE = new PlanarMapCache();
+    public static final PlanarMapCache ANTIQUE = new PlanarMapCache(PlanarMapCache.DEFAULT_MAX_QUADS, PlanarMapCache.Style.ANTIQUE);
 
     private ClientPlanarScenes() {
     }
