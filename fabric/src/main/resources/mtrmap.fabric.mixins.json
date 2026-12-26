@@ -16,7 +16,6 @@
   "mixins": [
     "MainAccessorMixin",
     "MTRAccessorMixin",
-    "MTRSimulatorMixin",
     "SidingVehiclesAccessor"
   ],
   "injectors": {
