@@ -29,6 +29,7 @@ public final class SurveyorStations {
     private static MapDataCache.DimensionData last;
     private static Options options;
     private static int cooldown;
+    private static long nextAudit;
 
     // All references to Surveyor stay behind the loader check. Connector and Fabric use distinct MC mappings.
     private final Class<?> store = Class.forName(ROOT + "landmark.WorldLandmarks");
@@ -41,6 +42,7 @@ public final class SurveyorStations {
     private final Method of = store.getMethod("of", Level.class);
     private final Method entries = store.getMethod("asMap", UUID.class, Class.forName(ROOT + "SurveyorExploration"));
     private final Method read = landmark.getMethod("get", type);
+    private final Method owner = landmark.getMethod("owner");
     private final Method id = landmark.getMethod("id");
     private final Method builder = components.getMethod("builder");
     private final Method add = builder.getReturnType().getMethod("add", type, Object.class);
@@ -86,7 +88,10 @@ public final class SurveyorStations {
                 config.showEmptyStation.get(), api.peer);
         boolean full = MapDataCache.hasServerData(key);
         var data = MapDataCache.get(key);
-        if (previous == level && data == last && flags.equals(options) && !api.retry) return;
+        // A remote provider may send its landmarks after our snapshot, without changing MTR data.
+        long now = System.nanoTime();
+        if (previous == level && data == last && flags.equals(options) && !api.retry && now < nextAudit) return;
+        nextAudit = now + java.util.concurrent.TimeUnit.MINUTES.toNanos(1);
         previous = level;
         last = data;
         options = flags;
@@ -109,14 +114,24 @@ public final class SurveyorStations {
         MTRMap.LOGGER.warn("[MTRMap] Surveyor station integration disabled for this session", ex);
     }
 
-    public static boolean owns(Object value) {
+    /** Only replace matching global station pins while their vector symbol is actually enabled. */
+    public static boolean covered(Object value, Set<String> stations) {
         if (api == null || failed || !api.landmark.isInstance(value)) return false;
         try {
-            return owned((ResourceLocation) api.id.invoke(value));
+            if (!api.global.equals(api.owner.invoke(value))) return false;
+            var location = (ResourceLocation) api.id.invoke(value);
+            String id = owned(location) ? location.getPath().substring(PATH.length()) : peerStation(location);
+            return id != null && stations.contains(id);
         } catch (ReflectiveOperationException ex) {
             disable(ex);
             return false;
         }
+    }
+
+    private static String peerStation(ResourceLocation id) {
+        String path = id.getPath();
+        return id.getNamespace().equals(PEER) && path.contains("_station/")
+                ? path.substring(path.lastIndexOf('/') + 1) : null;
     }
 
     private static boolean owned(ResourceLocation id) {
@@ -140,8 +155,9 @@ public final class SurveyorStations {
             for (var entry : all.entrySet()) {
                 var location = (ResourceLocation) entry.getKey();
                 String path = location.getPath();
-                if (location.getNamespace().equals(PEER) && path.contains("_station/")) {
-                    supplied.add(path.substring(path.lastIndexOf('/') + 1));
+                String external = peerStation(location);
+                if (external != null) {
+                    supplied.add(external);
                 } else if (owned(location)) {
                     var point = (BlockPos) read.invoke(entry.getValue(), pos);
                     var label = (Component) read.invoke(entry.getValue(), name);

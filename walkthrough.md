@@ -529,3 +529,7 @@ Record the active task on each worktree before changing sources.
 ## 2026-12-26T21:04:23+08:00 (UTC+08:00) Codex — feat: add optional Atlas map layers and Surveyor stations (#34, #35)
 
 Share orthographic scene rendering and picking with Xaero. Draw inside each map clip and finish controls after host widgets. Project station deltas into Surveyor locally, preserve distant entries on nearby sync, and isolate duplicate markers. Added viewport and station reconciliation tests. The four intersecting Gradle builds passed. Game checks are in progress.
+
+## 2026-12-26T21:14:44+08:00 (UTC+08:00) Codex — fix: preserve provider pins and avoid competing simulator hooks
+
+Remove the empty Simulator.sync override shared with MTR Surveyor. Reconcile late provider updates and hide only matching global station pins in a copied Antique Atlas render list. Move the Ember dock clear of coordinates in narrow windows. Added a host layout regression test. First-pass game checks on four targets reached both Atlas maps and the legacy hosts with refreshing boards. Repeat on the updated builds.

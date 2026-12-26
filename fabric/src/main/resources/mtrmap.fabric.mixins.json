@@ -16,8 +16,7 @@
   ],
   "mixins": [
     "MainAccessorMixin",
-    "MTRAccessorMixin",
-    "MTRSimulatorMixin"
+    "MTRAccessorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

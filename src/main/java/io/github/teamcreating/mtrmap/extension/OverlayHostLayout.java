@@ -51,12 +51,15 @@ public final class OverlayHostLayout {
         if (host == Host.EMBER || host == Host.ANTIQUE) {
             int inset = host == Host.EMBER ? 34 : 24;
             boolean horizontal = dock == Dock.TOP_RIGHT && guiW >= dockHorizW + 2 * inset;
-            Rect controls = horizontal ? new Rect(guiW - inset - dockHorizW, 5, dockHorizW, 20)
+            // Ember displays coordinates and biome at the top center on compact windows.
+            int dockY = host == Host.EMBER && guiW / 2 - inset - dockHorizW < 72 ? 34 : 5;
+            Rect controls = horizontal ? new Rect(guiW - inset - dockHorizW, dockY, dockHorizW, 20)
                     : new Rect(dock == Dock.LEFT ? inset : guiW - inset - dockVertW, 36, dockVertW, dockVertH);
             int sw = Math.min(statusW, Math.max(72, guiW / 2 - inset));
             int fw = Math.min(focusW, Math.max(60, guiW - 2 * inset));
             return new Layout(controls, horizontal, new Rect(inset, guiH - 40, sw, 15),
-                    new Rect((guiW - fw) / 2, 27, fw, 16), new Rect(inset, 28, guiW - 2 * inset, guiH - 54));
+                    new Rect((guiW - fw) / 2, horizontal ? dockY + 24 : 6, fw, 16),
+                    new Rect(inset, horizontal ? dockY + 23 : 28, guiW - 2 * inset, guiH - (horizontal ? dockY + 50 : 55)));
         }
 
         // XAERO

@@ -9,6 +9,9 @@ import io.github.teamcreating.mtrmap.extension.ViewRenderer;
 import io.github.teamcreating.mtrmap.integration.PlanarSceneRenderer;
 import io.github.teamcreating.mtrmap.mapdata.ClientPlanarScenes;
 import io.github.teamcreating.mtrmap.mapdata.MapCar;
+import io.github.teamcreating.mtrmap.mapdata.MapLandmark;
+import java.util.HashSet;
+import java.util.Set;
 import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
 import io.github.teamcreating.mtrmap.train.ClientTrainStream;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -31,7 +34,15 @@ public final class AtlasLayers {
 
     private AtlasLayers() {}
 
-    public static void clear() { frame = null; }
+    private static List<MapLandmark> lastMarkers;
+    private static boolean lastEmpty;
+    private static final Set<String> stations = new HashSet<>();
+
+    public static void clear() {
+        frame = null;
+        lastMarkers = null;
+        stations.clear();
+    }
 
     public static boolean isAtlas(Screen screen) {
         String type = screen.getClass().getName();
@@ -97,7 +108,22 @@ public final class AtlasLayers {
         }
     }
 
-    public static boolean drawingAntique() {
-        return frame != null && frame.host == Host.ANTIQUE && frame.screen == Minecraft.getInstance().screen;
+    /** AA requests a fresh pin collection for hover and paint. Reuse one index across both passes. */
+    public static Set<String> antiqueStations() {
+        var config = MTRMapConfig.INSTANCE;
+        if (frame == null || frame.host != Host.ANTIQUE || frame.screen != Minecraft.getInstance().screen
+                || !config.enabled.get() || !config.showStationLandmarks.get()) return Set.of();
+        boolean empty = config.showEmptyStation.get();
+        if (frame.data.landmarks != lastMarkers || empty != lastEmpty) {
+            lastMarkers = frame.data.landmarks;
+            lastEmpty = empty;
+            stations.clear();
+            for (var mark : lastMarkers) {
+                if (mark.type() == MapLandmark.Type.STATION && (empty || mark.hasRoutes()) && mark.id().startsWith("station:")) {
+                    stations.add(mark.id().substring("station:".length()).toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+        }
+        return stations;
     }
 }
