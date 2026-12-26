@@ -39,7 +39,15 @@ public class XaeroMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // Only apply xaero-related mixins if Xaero World Map is present
+        if (mixinClassName.contains(".atlas.")) {
+            return getClass().getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+        }
+        if (mixinClassName.endsWith(".TrainMapPauseMixin")) {
+            return xaeroWorldMapPresent || getClass().getClassLoader().getResource(
+                    "folk/sisby/antique_atlas/gui/AtlasScreen.class") != null
+                    || getClass().getClassLoader().getResource(
+                    "dev/tysontheember/embersatlas/client/worldmap/WorldMapScreen.class") != null;
+        }
         if (mixinClassName.contains(".xaero.")) {
             return xaeroWorldMapPresent;
         }

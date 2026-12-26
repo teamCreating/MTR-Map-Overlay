@@ -10,6 +10,12 @@
   <p><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/teamCreating/MTR-Map-Overlay/tree/compat/mtr-4.0-mc-1.20">MC 1.20 compatibility branch</a></p>
 </div>
 
+### Optional Atlas support on this development branch (Minecraft 1.20.1)
+
+[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
+
+Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
+
 MTR Map Overlay is a Minecraft 1.20.1 / 1.20.4 add-on for **Forge or Fabric**. It reads [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) data and integrates with Xaero's World Map and JourneyMap. It does not depend on MTR Surveyor's map.
 
 Latest release: [v1.5.3](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.5.3), with filenames identifying Minecraft, MTR and loader. [Release notes](docs/releases/v1.5.3.md).

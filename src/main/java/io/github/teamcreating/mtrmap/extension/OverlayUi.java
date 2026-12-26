@@ -4,6 +4,7 @@ import io.github.teamcreating.mtrmap.api.MtrMapApi.*;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
 import io.github.teamcreating.mtrmap.config.PidsStyle;
 import io.github.teamcreating.mtrmap.integration.TrainMapTooltip;
+import io.github.teamcreating.mtrmap.integration.atlas.AtlasViewport;
 import io.github.teamcreating.mtrmap.integration.journeymap.JourneyMapIntegration;
 import io.github.teamcreating.mtrmap.mapdata.*;
 import io.github.teamcreating.mtrmap.train.ClientTrainStream;
@@ -124,6 +125,14 @@ public final class OverlayUi {
     public static void render(GuiGraphics g, String dim, MapDataCache.DimensionData data, double scale,
                               DoubleBinaryOperator projectX, DoubleBinaryOperator projectY, int mouseX, int mouseY, boolean markers,
                               MapCar hoveredCar, List<Component> routeTooltip) {
+        render(g, dim, data, scale, projectX, projectY, mouseX, mouseY,
+                markers ? OverlayHostLayout.Host.JOURNEYMAP : OverlayHostLayout.Host.XAERO, null, hoveredCar, routeTooltip);
+    }
+
+    public static void render(GuiGraphics g, String dim, MapDataCache.DimensionData data, double scale,
+                              DoubleBinaryOperator projectX, DoubleBinaryOperator projectY, int mouseX, int mouseY,
+                              OverlayHostLayout.Host host, AtlasViewport viewport, MapCar hoveredCar, List<Component> routeTooltip) {
+        boolean markers = host == OverlayHostLayout.Host.JOURNEYMAP;
         var mc = Minecraft.getInstance();
         if (screen != mc.screen || !Objects.equals(dimension, dim)) { clear(); screen = mc.screen; dimension = dim; }
         if (screen == null) return;
@@ -145,6 +154,7 @@ public final class OverlayUi {
                     if (value.type() != MapLandmark.Type.STATION) continue;
                     if (!value.hasRoutes() && !c.showEmptyStation.get()) continue;
                     double x = projectX.applyAsDouble(value.x(), value.z()), y = projectY.applyAsDouble(value.x(), value.z());
+                    if (viewport != null && !viewport.contains(x, y)) continue;
                     if (x < -24 || x > width + 24 || y < -24 || y > height + 24) continue;
                     int[] colors = routeColorIndex.distinctRouteColors(value);
                     double radius = LandmarkStyle.stationRadius(scale, colors.length, value.hasRoutes(), false);
@@ -161,6 +171,7 @@ public final class OverlayUi {
                     if (value.type() != MapLandmark.Type.PLATFORM) continue;
                     if (!value.hasRoutes() && !c.showEmptyStation.get()) continue;
                     double x = projectX.applyAsDouble(value.x(), value.z()), y = projectY.applyAsDouble(value.x(), value.z());
+                    if (viewport != null && !viewport.contains(x, y)) continue;
                     if (x < -24 || x > width + 24 || y < -24 || y > height + 24) continue;
                     if (LandmarkStyle.isPlatformOccludedByStation(x, y, stationFootprints)) continue;
                     String badgeText = LandmarkStyle.platformBadgeText(value, scale);
@@ -214,7 +225,7 @@ public final class OverlayUi {
         int vertW = Math.max(w0, Math.max(w1, w2));
         int vertH = 20 * 3 + 4 * 2;
         var dock = OverlayHostLayout.Dock.parse(MTRMapConfig.INSTANCE.hudDock.get());
-        hostLayout = OverlayHostLayout.compute(markers ? OverlayHostLayout.Host.JOURNEYMAP : OverlayHostLayout.Host.XAERO,
+        hostLayout = OverlayHostLayout.compute(host,
                 dock, width, height, statusW, focusW, horizW, vertW, vertH);
 
         g.pose().pushPose();
@@ -225,7 +236,7 @@ public final class OverlayUi {
             }
 
             if (!markers) {
-                renderXaeroDock(g, mouseX, mouseY, routesLbl, tracksLbl, menuLbl, w0, w1, w2, vertW);
+                renderMapDock(g, mouseX, mouseY, routesLbl, tracksLbl, menuLbl, w0, w1, w2, vertW);
             }
 
             renderStatusPill(g, data, statusInfo, statusText, mouseX, mouseY);
@@ -323,7 +334,7 @@ public final class OverlayUi {
         }
     }
 
-    private static void renderXaeroDock(GuiGraphics g, int mouseX, int mouseY,
+    private static void renderMapDock(GuiGraphics g, int mouseX, int mouseY,
                                         Component routesLbl, Component tracksLbl, Component menuLbl,
                                         int w0, int w1, int w2, int vertW) {
         var area = hostLayout.dockArea();

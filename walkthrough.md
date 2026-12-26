@@ -463,3 +463,7 @@ Start from the merged 1.6.1 baseline. Keep optional hosts isolated and use indep
 ## 2026-12-26T20:50:14+08:00 (UTC+08:00) Codex — docs: register both branch assignments
 
 Record the active task on each worktree before changing sources.
+
+## 2026-12-26T21:04:25+08:00 (UTC+08:00) Codex — feat: add optional Atlas map layers and Surveyor stations (#34, #35)
+
+Share orthographic scene rendering and picking with Xaero. Draw inside each map clip and finish controls after host widgets. Project station deltas into Surveyor locally, preserve distant entries on nearby sync, and isolate duplicate markers. Added viewport and station reconciliation tests. The four intersecting Gradle builds passed. Game checks are in progress.

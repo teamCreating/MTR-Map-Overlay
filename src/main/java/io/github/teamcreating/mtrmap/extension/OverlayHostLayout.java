@@ -2,7 +2,7 @@ package io.github.teamcreating.mtrmap.extension;
 
 /** Host-aware safe layout regions for Xaero's World Map and JourneyMap Fullscreen. */
 public final class OverlayHostLayout {
-    public enum Host { XAERO, JOURNEYMAP }
+    public enum Host { XAERO, JOURNEYMAP, EMBER, ANTIQUE }
 
     public enum Dock {
         TOP_RIGHT("top_right"),
@@ -48,6 +48,18 @@ public final class OverlayHostLayout {
             return new Layout(dockArea, false, statusPill, focusPill, new Rect(left, top, right - left, bottom - top));
         }
 
+        if (host == Host.EMBER || host == Host.ANTIQUE) {
+            int inset = host == Host.EMBER ? 34 : 24;
+            boolean horizontal = dock == Dock.TOP_RIGHT && guiW >= dockHorizW + 2 * inset;
+            Rect controls = horizontal ? new Rect(guiW - inset - dockHorizW, 5, dockHorizW, 20)
+                    : new Rect(dock == Dock.LEFT ? inset : guiW - inset - dockVertW, 36, dockVertW, dockVertH);
+            int sw = Math.min(statusW, Math.max(72, guiW / 2 - inset));
+            int fw = Math.min(focusW, Math.max(60, guiW - 2 * inset));
+            return new Layout(controls, horizontal, new Rect(inset, guiH - 40, sw, 15),
+                    new Rect((guiW - fw) / 2, 27, fw, 16), new Rect(inset, 28, guiW - 2 * inset, guiH - 54));
+        }
+
+        // XAERO
         boolean horizontal = false;
         Rect dockArea;
         if (dock == Dock.LEFT) {
