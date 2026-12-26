@@ -14,7 +14,8 @@ public abstract class TrainMapPauseMixin {
             target = "Lnet/minecraft/client/gui/screens/Screen;isPauseScreen()Z"))
     private boolean mtrmap$keepTrainMapLive(Screen screen) {
         var config = MTRMapConfig.INSTANCE;
-        return screen.isPauseScreen() && !(screen.getClass().getName().equals("xaero.map.gui.GuiMap") && config.enabled.get()
+        return screen.isPauseScreen() && !((screen.getClass().getName().equals("xaero.map.gui.GuiMap")
+                || io.github.teamcreating.mtrmap.integration.atlas.AtlasLayers.isAtlas(screen)) && config.enabled.get()
                 && (config.trainCarsEnabled.get() && config.networkSyncEnabled.get() || io.github.teamcreating.mtrmap.extension.OverlayUi.live()));
     }
 }

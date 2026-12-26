@@ -1,0 +1,300 @@
+{
+  "binaries": {
+    "1.20.1-fabric": "053f2925937cbc078c52fc4a9f6a96231056df54714353ce80b502c518ff7ebd",
+    "1.20.1-forge": "e39ddc9389be01247c38c06d01970e29253955655529351f6685f6209cef4fbf",
+    "1.20.4-fabric": "e82ba15025ebf16d5ee895965c2a4c4dadb0b3e1a05bcd4142e1b770aa9c59fc",
+    "1.20.4-forge": "23890af1290e776719c039f8763b1bfc1f734c4d4d2f18fcec42f8a51b63d33d",
+    "1.21.1-fabric": "c2e999bab74cda499a5ac82bbb306813eac7b2e4fde834739a27855679f601ed",
+    "1.21.1-neoforge": "e970812f4706500486daeec88f88ebdc01e25a3d77688b629dd937c00547fa4b",
+    "1.21.4-fabric": "c64476b16cbea66b03f9d3bf65c769a331146769f9682db5b4d234f8170f39db",
+    "1.21.4-neoforge": "fd9f9793b2dbbb15f5f2a783b653830636cf55a9ec732689ac6e312e7e4ebb89"
+  },
+  "screenshots": {
+    "atlas-board.png": "43ffa01f6b634ec7facfe87c1efe32413921b9ecdd0364e7e35c8bf3c93f3a2e",
+    "atlas-hover.png": "e4da537a0c2b6bf8f9a801bd8140f7e40f2cc82e2be4b3caf4f517a183a35c71",
+    "atlas-layers.png": "9bd813b77eb3f90a1f07a75451dbccd3d2b2e0ea527674770cc940b867a04262",
+    "board-zh.png": "bca8f3fafd3ba53659d630ba4471e429b0df57d6812724d9c1d01c3478bcd79c",
+    "hover-car.png": "ae6ed513ce012faa14b9695ed2e23d6dba93f6f3b7ed49efa88ecb879dd997a5",
+    "hover-line.png": "8335616e6d9a61e9bd0517441449181b75d75aa2bde99a6ddf1b1e4eea7c84cd",
+    "hover-zh.png": "26fbf8fc330e6b1ea470771b09dfa6785a03a88b2ab41f1e9a509b7b592e41a0",
+    "layers-zh.png": "7a9026b263bf62d92f54e611e9caac6055c2d5d7203c99addc661e09929c0815",
+    "neo-board.png": "1d9b854ca54c32389db25c051c203fe356aa22b86ab00ee36bd76241de1d673b"
+  },
+  "runs": [
+    {
+      "target": "1.20.1-fabric",
+      "cases": [
+        {
+          "host": "antique",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2051,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "ember",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED",
+          "baselinePanelSize": [
+            720,
+            526
+          ],
+          "changedPixels": 100,
+          "changedBounds": [
+            644,
+            266,
+            665,
+            319
+          ]
+        },
+        {
+          "host": "xaero",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2049,
+          "predictionStatus": "LIMITED",
+          "baselinePanelSize": [
+            720,
+            526
+          ],
+          "changedPixels": 84,
+          "changedBounds": [
+            656,
+            268,
+            665,
+            319
+          ]
+        },
+        {
+          "host": "journeymap",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2049,
+          "predictionStatus": "LIMITED",
+          "baselinePanelSize": [
+            720,
+            526
+          ],
+          "changedPixels": 104,
+          "changedBounds": [
+            656,
+            262,
+            665,
+            319
+          ]
+        }
+      ],
+      "maxPositionsForOneCarInBook": 61,
+      "bookmark": [
+        38,
+        103,
+        24,
+        18
+      ]
+    },
+    {
+      "target": "1.21.1-neoforge",
+      "cases": [
+        {
+          "host": "antique",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2101,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "ember",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "xaero",
+          "station": "23423cb842ffa3d1",
+          "cars": 4,
+          "arrivals": 2,
+          "elapsedMs": 2100,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "journeymap",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED"
+        }
+      ],
+      "maxPositionsForOneCarInBook": 28,
+      "bookmark": [
+        38,
+        43,
+        24,
+        18
+      ],
+      "navigation": [
+        "handoff aa 23423cb842ffa3d1 io.github.teamcreating.mtrnav.client.NavigationScreen",
+        "handoff ember 1de34b7597f20c9a io.github.teamcreating.mtrnav.client.NavigationScreen"
+      ]
+    },
+    {
+      "target": "1.21.1-fabric",
+      "cases": [
+        {
+          "host": "antique",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "ember",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2049,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "xaero",
+          "station": "23423cb842ffa3d1",
+          "cars": 2,
+          "arrivals": 2,
+          "elapsedMs": 2049,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "journeymap",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2052,
+          "predictionStatus": "LIMITED"
+        }
+      ],
+      "maxPositionsForOneCarInBook": 1,
+      "bookmark": [
+        38,
+        43,
+        24,
+        18
+      ]
+    },
+    {
+      "target": "1.20.1-forge",
+      "cases": [
+        {
+          "host": "antique",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2049,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "ember",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2067,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "xaero",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "journeymap",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2051,
+          "predictionStatus": "LIMITED"
+        }
+      ],
+      "maxPositionsForOneCarInBook": 21,
+      "bookmark": [
+        38,
+        43,
+        24,
+        18
+      ]
+    },
+    {
+      "target": "1.20.4-fabric",
+      "cases": [
+        {
+          "host": "xaero",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "journeymap",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2051,
+          "predictionStatus": "LIMITED"
+        }
+      ]
+    },
+    {
+      "target": "1.20.4-forge",
+      "cases": [
+        {
+          "host": "xaero",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2050,
+          "predictionStatus": "LIMITED"
+        },
+        {
+          "host": "journeymap",
+          "station": "999cb066dc884403",
+          "cars": 3,
+          "arrivals": 2,
+          "elapsedMs": 2101,
+          "predictionStatus": "LIMITED"
+        }
+      ]
+    },
+    {
+      "target": "1.21.1-fabric",
+      "cases": [
+        {
+          "host": "antique",
+          "station": "1de34b7597f20c9a",
+          "cars": 4,
+          "arrivals": 1,
+          "elapsedMs": 2100,
+          "predictionStatus": "LIMITED"
+        }
+      ],
+      "maxPositionsForOneCarInBook": 29,
+      "bookmark": [
+        38,
+        43,
+        24,
+        18
+      ]
+    }
+  ]
+}

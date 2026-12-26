@@ -158,6 +158,8 @@ public final class ClientNetworkSync {
     // -----------------------------------------------------------------------------------------------------------------
 
     public static void onClientTick() {
+        io.github.teamcreating.mtrmap.integration.atlas.AntiqueAtlas.initialize();
+        io.github.teamcreating.mtrmap.integration.surveyor.SurveyorStations.tick();
         io.github.teamcreating.mtrmap.train.ClientTrainStream.tick();
         io.github.teamcreating.mtrmap.extension.ClientOverlayRuntime.INSTANCE.tick();
         final Minecraft mc = Minecraft.getInstance();
@@ -192,6 +194,8 @@ public final class ClientNetworkSync {
         io.github.teamcreating.mtrmap.extension.ClientOverlayRuntime.INSTANCE.clear();
         // Fresh world/connection: reset sync state and ask for a snapshot as
         // soon as the server is ready to answer.
+        io.github.teamcreating.mtrmap.integration.atlas.AtlasLayers.clear();
+        io.github.teamcreating.mtrmap.integration.surveyor.SurveyorStations.clear();
         MapDataCache.clearServerData();
         MapDataCache.clearClientData();
         io.github.teamcreating.mtrmap.mapdata.ClientTrainCollector.clear();
@@ -207,6 +211,8 @@ public final class ClientNetworkSync {
     public static void onLoggingOut() {
         io.github.teamcreating.mtrmap.train.ClientTrainStream.clear();
         io.github.teamcreating.mtrmap.extension.ClientOverlayRuntime.INSTANCE.clear();
+        io.github.teamcreating.mtrmap.integration.atlas.AtlasLayers.clear();
+        io.github.teamcreating.mtrmap.integration.surveyor.SurveyorStations.clear();
         MapDataCache.clearServerData();
         MapDataCache.clearClientData();
         io.github.teamcreating.mtrmap.mapdata.ClientTrainCollector.clear();

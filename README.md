@@ -9,7 +9,7 @@
     <a href="README.md">English</a> ·
     <a href="README.zh-CN.md">简体中文</a> ·
     <a href="https://mtrmapoverlay.benli06.site/en/">Website &amp; Docs</a> ·
-    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1">v1.6.1 Latest Release</a> ·
+    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0">v1.7.0 Latest Release</a> ·
     <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot">Snapshots</a>
   </p>
 
@@ -21,9 +21,19 @@
   <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 on Xaero's World Map" width="960">
 </div>
 
+### Optional Atlas support in v1.7.0 (Minecraft 1.20.1 / 1.21.1)
+
+[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
+
+In Antique Atlas 4, open the red railway bookmark on the left to control the layers. Hover a station to read the note, then click it and choose **Expand** for arrivals. [See in-game screenshots](docs/validation/antique-atlas.md).
+
+Other Surveyor frontends receive station pins only. See [tested versions and screenshots](docs/validation/atlas-surveyor.md).
+
+Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
+
 **MTR Map Overlay** brings your [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) network into **Xaero's World Map** and **JourneyMap**. It reads MTR data directly without relying on MTR Surveyor, drawing physical tracks, color-coded transit lines, world-scaled real-time trains, crisp vector landmarks, and interactive station departure boards.
 
-**Supported versions (`v1.6.1`):** Minecraft **1.20.1 / 1.20.4** (Forge & Fabric) and **1.21.1 / 1.21.4** (NeoForge & Fabric) — 8 JARs total.
+**Supported versions (`v1.7.0`):** Minecraft **1.20.1 / 1.20.4** (Forge & Fabric) and **1.21.1 / 1.21.4** (NeoForge & Fabric) — 8 JARs total.
 
 ## Core Features
 
@@ -56,15 +66,9 @@
   </tr>
 </table>
 
-## What's New in v1.6.1
+## What's new in v1.7.0
 
-> **Release Status:** [v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) is the **latest stable release**, supplemented with **Minecraft 1.21.4** NeoForge and Fabric builds for a total of 8 JARs. Full-map live trains and station arrival boards require matching `1.6.x` builds on both client and server.
-
-- **Host-Safe HUD & Shared Layers Popover:** Localized `Routes`, `Tracks`, and `MTR ▾` controls in Xaero + native `LAYERS` toolbar toggle in JourneyMap, sharing an 8-switch popover with live `PIDS style` and `hudDock` (`top_right` / `left`) persistence.
-- **Vector Landmarks & Continuous Zoom Scaling:** Station roundels, 4-route interchange rings, hollow empty-station rings, chamfered platform stop badges upgrading to numbered/labeled pill badges at `>=1.50x`, amber depot diamonds, and parent-station overlap suppression.
-- **Always-Visible World-Scaled Trains & Diagnostics:** Full multi-car consists remain scaled to tracks at every zoom level (no separate overview cab marker), joined by a bottom-left status pill with three-line sync diagnostics and a top-center Focus pill.
-- **Z-Order, Tooltip & PIDS Polish:** Unified `GuiGraphics.flush()` layering and single-winner tooltip arbitration eliminate HUD bleed-through and tooltip collisions; normalized `||`/`|` MTR names, route swatches, `STATION`-over-`PLATFORM` deduplication, adaptive PIDS columns, and a 3px scrollbar keep cards legible.
-- **Minecraft 1.21.4 Support + 1.6.0 Features:** Adds MC 1.21.4 NeoForge/Fabric builds while preserving four interface languages (English, Simplified Chinese, Traditional Chinese, Japanese) and the availability-aware Navigate extension API.
+Follow live trains and inspect station boards in either Atlas on 1.20.1 and 1.21.1. Other Surveyor frontends receive station pins. Xaero and JourneyMap keep their original styles. [Release notes](docs/releases/v1.7.0.md)
 
 ## Navigation Integration & Languages
 
@@ -72,19 +76,19 @@ Overlay provides the generic Navigate API; compatible third-party mods supply th
 
 ## Requirements & Installation
 
-| Minecraft | Loader | Java | MTR Version | Supported Map Mods (Pick one or both) |
+| Minecraft | Loader | Java | MTR Version | Supported Map Mods (Choose one or more) |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.21.4** | NeoForge 21.4.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map / JourneyMap `6.0.0-beta.47+` |
-| **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` |
-| **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` |
+| **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` / Ember’s Atlas / Antique Atlas 4 |
+| **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` / Ember’s Atlas / Antique Atlas 4 |
 | **1.20.4** | Forge 49.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `5.10.0` |
 
 *Note: Xaero's Minimap is not required; if present, it is only used to clean up legacy `[MTR]` waypoints from older releases.*
 
-1. Download the JAR matching your exact Minecraft version and mod loader from [Releases v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) and drop it into your client's `mods` folder.
-2. Install the matching **MTR** build and at least one supported map mod (**Xaero's World Map** or **JourneyMap**). Fabric users must also install **Fabric API**.
+1. Download the JAR matching your exact Minecraft version and mod loader from [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) and drop it into your client's `mods` folder.
+2. Install the matching **MTR** build and a supported map for your Minecraft version. Fabric users must also install **Fabric API**.
 3. *(Optional, Recommended)* Install the matching **MTR Map Overlay** JAR on the server to enable full-dimension route snapshots, whole-map live trains, and live station boards. *(Note: Both sides use the `mtrmap` mod ID; remove any legacy `mtrsurveyor` JARs before upgrading.)*
-4. Open your fullscreen map. Use `Routes`, `Tracks`, and `MTR ▾` (Xaero), `TRACKS` / `ROUTES` / `LAYERS` (JourneyMap), or client commands to customize layers.
+4. Open your fullscreen map. Use `Routes`, `Tracks`, and `MTR ▾` (Xaero or Ember’s Atlas), the left rail bookmark (Antique Atlas 4), `TRACKS` / `ROUTES` / `LAYERS` (JourneyMap), or client commands to customize layers.
 
 ## Commands & Configuration
 
@@ -123,10 +127,10 @@ Requires a **Java 21** toolchain. The `main` branch targets **Minecraft 1.21.1**
 
 | Target | Windows | macOS / Linux | Output Artifact |
 | :--- | :--- | :--- | :--- |
-| **NeoForge 1.21.1** | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-1.6.1.jar` |
-| **Fabric 1.21.1** | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-1.6.1.jar` |
-| **NeoForge 1.21.4** | `.\gradlew.bat build -Pminecraft_version=1.21.4` | `./gradlew build -Pminecraft_version=1.21.4` | `build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-mc1.21.4-1.6.1.jar` |
-| **Fabric 1.21.4** | `.\fabric\gradlew.bat -p fabric build -Pminecraft_version=1.21.4` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.21.4` | `fabric/build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.21.4-1.6.1.jar` |
+| **NeoForge 1.21.1** | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-1.7.0.jar` |
+| **Fabric 1.21.1** | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-1.7.0.jar` |
+| **NeoForge 1.21.4** | `.\gradlew.bat build -Pminecraft_version=1.21.4` | `./gradlew build -Pminecraft_version=1.21.4` | `build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-mc1.21.4-1.7.0.jar` |
+| **Fabric 1.21.4** | `.\fabric\gradlew.bat -p fabric build -Pminecraft_version=1.21.4` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.21.4` | `fabric/build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.21.4-1.7.0.jar` |
 
 ### Architecture Overview
 

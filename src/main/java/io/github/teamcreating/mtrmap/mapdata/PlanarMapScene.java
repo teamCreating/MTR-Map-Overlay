@@ -96,14 +96,15 @@ public final class PlanarMapScene {
             Map<String, TrackPatternLayout.Placement> patterns, boolean showTracks, boolean showRoutes,
             double scale, double minX, double minZ, double maxX, double maxZ) {
         return buildStatic(tracks, palette, patterns, showTracks, showRoutes, scale, minX, minZ, maxX, maxZ,
-                track -> track.forScale(scale));
+                PlanarMapCache.Style.DEFAULT, track -> track.forScale(scale));
     }
 
     static List<Quad> buildStatic(List<MapTrack> tracks,
             Map<String, List<TrackRoutePalette.Entry>> palette,
             Map<String, TrackPatternLayout.Placement> patterns, boolean showTracks, boolean showRoutes,
             double scale, double minX, double minZ, double maxX, double maxZ,
-            java.util.function.UnaryOperator<MapTrack> tessellator) {
+            PlanarMapCache.Style style, java.util.function.UnaryOperator<MapTrack> tessellator) {
+        boolean ink = style == PlanarMapCache.Style.ANTIQUE;
         if (!Double.isFinite(scale) || scale <= 0) return List.of();
         final List<Quad> result = new ArrayList<>();
         // Native curves are tessellated only on static-cache rebuilds, after coarse
@@ -117,12 +118,12 @@ public final class PlanarMapScene {
         final RouteRibbonGeometry.QuadSink backing = new RouteRibbonGeometry.QuadSink() {
             @Override public void quad(double a, double b, double c, double d, double e, double f, double g, double h,
                     int color, int alpha) {
-                addTo(result, a, b, c, d, e, f, g, h, color, alpha, null);
+                addTo(result, a, b, c, d, e, f, g, h, ink ? AtlasInk.INK : color, alpha, null);
             }
             @Override public void feather(double a, double b, double c, double d, double e, double f, double g, double h,
                     int color, int alpha) {
-                final Quad q = addTo(result, a, b, c, d, e, f, g, h, color, alpha, null);
-                if (q != null) result.set(result.size() - 1, new Quad(a, b, c, d, e, f, g, h, color, alpha, null, true));
+                final Quad q = addTo(result, a, b, c, d, e, f, g, h, ink ? AtlasInk.INK : color, alpha, null);
+                if (q != null) result.set(result.size() - 1, new Quad(a, b, c, d, e, f, g, h, ink ? AtlasInk.INK : color, alpha, null, true));
             }
         };
         // Finish every backing before drawing any route, including at crossings.
@@ -130,7 +131,15 @@ public final class PlanarMapScene {
             final List<TrackRoutePalette.Entry> bands = palette.getOrDefault(track.id, List.of());
             final double routeWidth = showRoutes ? RouteRibbonGeometry.halfWidth(bands, scale) : 0;
             if (showTracks || routeWidth > 0) {
-                final double width = RailRenderStyle.backingWidth(routeWidth, scale, showTracks);
+                double width = RailRenderStyle.backingWidth(routeWidth, scale, showTracks);
+                if (ink) {
+                    width = Math.max(width, routeWidth + .45 / scale);
+                    var placement = patterns.getOrDefault(track.id, TrackPatternLayout.Placement.DEFAULT);
+                    RouteRibbonGeometry.drawStrip(track, placement, width + .65 / scale, scale, minX, minZ, maxX, maxZ,
+                            (a, b, c, d, e, f, g, h, color, alpha) ->
+                                    addTo(result, a, b, c, d, e, f, g, h, AtlasInk.PAPER, alpha, null));
+                    if (showTracks) AtlasInk.sleepers(result, track, placement, width, scale, minX, minZ, maxX, maxZ);
+                }
                 RouteRibbonGeometry.drawStrip(track, patterns.getOrDefault(track.id, TrackPatternLayout.Placement.DEFAULT),
                         showRoutes ? profiles.get(track.id) : null, width, scale, minX, minZ, maxX, maxZ,
                         backing);
@@ -143,9 +152,9 @@ public final class PlanarMapScene {
                         patterns.getOrDefault(track.id, TrackPatternLayout.Placement.DEFAULT), profiles.get(track.id), scale,
                         minX, minZ, maxX, maxZ,
                         (a, b, c, d, e, f, g, h, color, alpha) ->
-                                addTo(result, a, b, c, d, e, f, g, h, color, alpha, null),
+                                addTo(result, a, b, c, d, e, f, g, h, ink ? AtlasInk.pigment(color) : color, alpha, null),
                         (a, b, c, d, e, f, g, h, color, alpha) ->
-                                addTo(details, a, b, c, d, e, f, g, h, color, alpha, null));
+                                addTo(details, a, b, c, d, e, f, g, h, ink ? AtlasInk.PAPER : color, alpha, null));
             }
             result.addAll(details);
         }
@@ -155,12 +164,17 @@ public final class PlanarMapScene {
     /** The supplied static geometry is an immutable buildStatic result. */
     public static PlanarMapScene withCars(List<Quad> staticQuads, List<MapCar> cars, double scale,
             double minX, double minZ, double maxX, double maxZ) {
+        return withCars(staticQuads, cars, scale, minX, minZ, maxX, maxZ, PlanarMapCache.Style.DEFAULT);
+    }
+
+    static PlanarMapScene withCars(List<Quad> staticQuads, List<MapCar> cars, double scale,
+            double minX, double minZ, double maxX, double maxZ, PlanarMapCache.Style style) {
         final PlanarMapScene scene = new PlanarMapScene(staticQuads);
         if (!Double.isFinite(scale) || scale <= 0) return scene;
         final double margin = TrainCarGeometry.MIN_HALF_WIDTH_BLOCKS;
         for (MapCar car : cars) {
             if (!car.valid() || !car.intersects(minX - margin, minZ - margin, maxX + margin, maxZ + margin)) continue;
-            final Quad target = TrainCarGeometry.draw(car, scene.carQuads::add);
+            final Quad target = TrainCarGeometry.draw(car, scene.carQuads::add, style, scale);
             if (target != null) scene.carTargets.add(target);
         }
         return scene;

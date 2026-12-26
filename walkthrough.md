@@ -517,3 +517,55 @@ Add both targets to CI. The protected Publish job can append the two 1.21.4 pack
 - Added 8 compressed WebP screenshots (`1920x1131`) under `docs/assets/screenshots/` (`hero.webp`, `overview.webp`, `routes-and-tracks.webp`, `pids-british.webp`, `pids-european.webp`, `layers-menu-topright.webp`, `station-hover-hsr.webp`, `platform-details.webp`).
 - Updated `README.md` and `README.zh-CN.md` to v1.6.1 (8 JARs across MC 1.20.1, 1.20.4, 1.21.1, and 1.21.4), adding the screenshot showcase, unified layers popover, `hudDock`, vector landmarks, world-scaled consists, status pill diagnostics, and MC 1.21.4 build commands.
 - Added `docs/distribution/1.6.1/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with public `raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/*.webp` image URLs.
+
+## 2026-12-26T20:50:01+08:00 (UTC+08:00) Codex — docs: claim Atlas and Surveyor integration work
+
+Start from the merged 1.6.1 baseline. Keep optional hosts isolated and use independent game profiles for validation.
+
+## 2026-12-26T20:50:14+08:00 (UTC+08:00) Codex — docs: register both branch assignments
+
+Record the active task on each worktree before changing sources.
+
+## 2026-12-26T21:04:23+08:00 (UTC+08:00) Codex — feat: add optional Atlas map layers and Surveyor stations (#34, #35)
+
+Share orthographic scene rendering and picking with Xaero. Draw inside each map clip and finish controls after host widgets. Project station deltas into Surveyor locally, preserve distant entries on nearby sync, and isolate duplicate markers. Added viewport and station reconciliation tests. The four intersecting Gradle builds passed. Game checks are in progress.
+
+## 2026-12-26T21:14:44+08:00 (UTC+08:00) Codex — fix: preserve provider pins and avoid competing simulator hooks
+
+Remove the empty Simulator.sync override shared with MTR Surveyor. Reconcile late provider updates and hide only matching global station pins in a copied Antique Atlas render list. Move the Ember dock clear of coordinates in narrow windows. Added a host layout regression test. First-pass game checks on four targets reached both Atlas maps and the legacy hosts with refreshing boards. Repeat on the updated builds.
+
+## 2026-12-26T21:29:43+08:00 (UTC+08:00) Codex — test: exercise fullscreen Atlas maps without requiring Xaero
+
+Guard the optional Xaero projection in the development QA companion. The former unconditional accessor check failed when inspecting a non-Xaero screen in a profile without Xaero. Add a repeatable native-input check for map opening, layers, zoom, live station boards, visible trains, and dismissal. Wait for trains to enter the viewport to avoid treating an empty window as missing service. Rebuilt the Fabric QA companions for both branches and verified a standalone Atlas run on 1.21.1.
+
+## 2026-12-26T21:30:26+08:00 (UTC+08:00) Codex — docs: record Atlas and Surveyor game tests and compatibility limits
+
+Recorded the production JAR hashes, isolated game profiles, station key counts, board clocks, carriage samples and native screenshots. Updated both README languages to distinguish development artifacts and supported versions. Verified eight builds and artifact checks, four locales, four map hosts on 1.20.1 and 1.21.1, Atlas-only Fabric profiles, and the 1.20.4 controls. The 1.21.4 targets received build checks only. The test profiles used singleplayer copies. Only MTR Navigation registered for the navigation handoff probe. See docs/validation/atlas-surveyor.md for tested combinations, reproduction steps and remaining limits.
+
+## 2026-12-26T21:57:02+08:00 (UTC+08:00) Codex — docs: claim Antique Atlas styling and regression work
+
+Scope the parchment map design to Antique Atlas 4. Keep other host renderers and interactions intact and collect real client screenshots.
+
+## 2026-12-26T22:00:23+08:00 (UTC+08:00) Codex — feat: draw ink rails, station stamps and timber carriages in Antique Atlas
+
+Give the Antique Atlas scene cache its own paint style. Clip sleepers in world coordinates, preserve the rail pattern phase and shared route geometry, and keep identical car picking bounds. Add zoom-sensitive ink roundels and highlight ticks to the book. The 1.20.1 Fabric and 1.21.1 NeoForge builds passed with new geometry and isolation tests.
+
+## 2026-12-26T22:12:05+08:00 (UTC+08:00) Codex — feat: give Antique Atlas a left rail bookmark and parchment station ledger
+
+Read the native bookmark geometry and pin count to place an independent railway tab, keeping scroll arrows and the marker editor clear. Replace the Antique Atlas toolbar with a paper layer menu, use a folded note with a ribbon for tooltips, and fit the arrival ledger to the available page and measured translations. Keep ordinary host palettes, menu entries, and layouts. Added bookmark bounds, column and input regressions. The 1.20.1 Fabric test world confirmed the fourth bookmark, full platform and route labels and zero MTR controls in the native modal. NeoForge 1.21.1 passed after moving table measurement into the game-independent model.
+
+## 2026-12-26T22:20:59+08:00 (UTC+08:00) Codex — docs: record Antique Atlas screenshots and regression evidence
+
+Captured the native parchment tooltip, arrival board and left rail tab in English and Simplified Chinese. Recorded the marker editor and layer checks, verified other host station cards against prior screenshots, and tracked carriage motion in the standalone Fabric profile. All eight builds, artifact checks, language checks and 21 in-game map cases passed. See docs/validation/antique-atlas.md for coverage and limitations.
+
+## 2026-12-26T22:24:38+08:00 (UTC+08:00) Codex — docs: claim v1.7.0 release preparation
+
+Coordinate the 1.21 and 1.20 source branches for the requested eight-target GitHub release.
+
+## 2026-12-26T22:24:56+08:00 (UTC+08:00) Codex — release: set MTR Map Overlay version to 1.7.0
+
+Use the requested version across both loaders in each source tree so Gradle expands the same release version into all eight artifacts. No runtime logic changed.
+
+## 2026-12-26T22:26:00+08:00 (UTC+08:00) Codex — docs: publish bilingual v1.7.0 installation and release notes
+
+Document the two Atlas integrations, Surveyor station markers, and loader requirements for all eight downloads. Distinguish the two Minecraft versions with Atlas support and preserve earlier validation records. Both CI tooling suites passed (21 main and 20 compatibility tests).

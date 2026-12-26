@@ -23,6 +23,19 @@ public final class PidsBoardModel {
                 destination + line + 2 * gutter, platform, width - time, time);
     }
 
+    /** Fit the paper ledger to its measured labels, preserving three gutters and a fixed ETA column. */
+    static Columns bookColumns(int width, int destination, int line, int platform) {
+        var base = columns(width);
+        int extra = Math.min(Math.max(0, platform - base.platformWidth()), Math.max(0, width / 3 - base.platformWidth()));
+        int total = base.destinationWidth() + base.lineWidth() - extra;
+        int dest = base.destinationWidth() - (extra + 1) / 2;
+        if (dest > destination && total - dest < line) dest = Math.max(destination, total - line);
+        else if (dest < destination && total - dest > line) dest = Math.min(destination, total - line);
+        dest = Math.max(total / 3, Math.min(total * 2 / 3, dest));
+        return new Columns(0, dest, dest + 6, total - dest, base.platform() - extra,
+                base.platformWidth() + extra, base.eta(), base.etaWidth());
+    }
+
     public static List<Row> rows(Board board, long now) {
         return rows(board, now, Map.of());
     }

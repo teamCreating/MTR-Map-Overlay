@@ -8,6 +8,8 @@ import java.util.HashMap;
 /** Bounded, render-thread viewport cache. Static geometry and car pose revisions are independent. */
 public final class PlanarMapCache {
     public static final int DEFAULT_MAX_QUADS = 100_000;
+    enum Style { DEFAULT, ANTIQUE }
+    private final Style style;
     private final int maxQuads;
     private WeakReference<Object> source;
     private double scale;
@@ -28,6 +30,11 @@ public final class PlanarMapCache {
     }
 
     public PlanarMapCache(int maxQuads) {
+        this(maxQuads, Style.DEFAULT);
+    }
+
+    PlanarMapCache(int maxQuads, Style style) {
+        this.style = style;
         if (maxQuads < 0) throw new IllegalArgumentException("Negative cache budget");
         this.maxQuads = maxQuads;
     }
@@ -62,7 +69,7 @@ public final class PlanarMapCache {
             final Map<String, MapTrack> nextMeshes = new HashMap<>();
             final int[] retainedPoints = {0};
             final List<PlanarMapScene.Quad> built = PlanarMapScene.buildStatic(rails, palette, patterns,
-                    showTracks, showRoutes, pixelsPerBlock, minX, minZ, maxX, maxZ, rail -> {
+                    showTracks, showRoutes, pixelsPerBlock, minX, minZ, maxX, maxZ, style, rail -> {
                         if (rail.curve == null && !(rail instanceof SpanMapTrack)) return rail;
                         MapTrack mesh = previous.get(rail.id);
                         if (mesh == null || mesh.curve != rail.curve) {
@@ -79,7 +86,7 @@ public final class PlanarMapCache {
             if (built.size() > maxQuads) {
                 // Correct uncached rendering is retained when a dense view exceeds the retention budget.
                 final PlanarMapScene uncached = PlanarMapScene.withCars(built, poses,
-                        pixelsPerBlock, minX, minZ, maxX, maxZ);
+                        pixelsPerBlock, minX, minZ, maxX, maxZ, style);
                 carBuilds++;
                 clear();
                 return uncached;
@@ -96,7 +103,7 @@ public final class PlanarMapCache {
         }
         if (scene == null || cars == null || cars.get() != poses) {
             final PlanarMapScene next = PlanarMapScene.withCars(geometry, poses, pixelsPerBlock,
-                    minX, minZ, maxX, maxZ);
+                    minX, minZ, maxX, maxZ, style);
             carBuilds++;
             if ((long) geometry.size() + next.carQuadCount() > maxQuads) {
                 clear();

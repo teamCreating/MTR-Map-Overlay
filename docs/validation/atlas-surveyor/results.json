@@ -1,0 +1,197 @@
+{
+  "sha256": {
+    "1.21.1-fabric": "ceb18ad46616d7f032bb9cdaddc18141bceb398e36cd969ca8f083e406174ba4",
+    "1.21.1-neoforge": "feffd58a696ca619d2261916ff9b324fdffe2d2514a0a8119296949fcb33ad09",
+    "1.21.4-fabric": "e26f877ef2d2b81f8ef3ec72894379d6a33dcc12f944febe1ca9307a7a7b53a5",
+    "1.21.4-neoforge": "2565febed3d651af8b8dbf10eabfb4157fb424e077c39f032b36efa0c98e6c25"
+  },
+  "runs": [
+    {
+      "profile": "1.21.1-fabric-allhoof",
+      "sha256": "ceb18ad46616d7f032bb9cdaddc18141bceb398e36cd969ca8f083e406174ba4",
+      "stationKeys": [
+        "mtrmap:station/1de34b7597f20c9a",
+        "mtrmap:station/23423cb842ffa3d1",
+        "mtrmap:station/2d2c6a5c9091d5f3",
+        "mtrmap:station/494569e7a256bda5"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2001,
+          "cars": 4,
+          "maxUniqueCarPositions": 7
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 22
+        },
+        {
+          "screen": "Fullscreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2099,
+          "cars": 4,
+          "maxUniqueCarPositions": 10
+        },
+        {
+          "screen": "GuiMap",
+          "station": "23423cb842ffa3d1",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2052,
+          "cars": 2,
+          "maxUniqueCarPositions": 1
+        }
+      ]
+    },
+    {
+      "profile": "1.21.1-neoforge-allfinal",
+      "sha256": "feffd58a696ca619d2261916ff9b324fdffe2d2514a0a8119296949fcb33ad09",
+      "stationKeys": [
+        "mtrmap:station/1de34b7597f20c9a",
+        "mtrmap:station/23423cb842ffa3d1",
+        "mtrmap:station/2d2c6a5c9091d5f3",
+        "mtrmap:station/494569e7a256bda5"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 14
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 1
+        },
+        {
+          "screen": "Fullscreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2051,
+          "cars": 4,
+          "maxUniqueCarPositions": 9
+        },
+        {
+          "screen": "GuiMap",
+          "station": "23423cb842ffa3d1",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 11
+        }
+      ]
+    },
+    {
+      "profile": "1.21.1-neoforge-allnav",
+      "sha256": "feffd58a696ca619d2261916ff9b324fdffe2d2514a0a8119296949fcb33ad09",
+      "stationKeys": [
+        "mtrmap:station/1de34b7597f20c9a",
+        "mtrmap:station/23423cb842ffa3d1",
+        "mtrmap:station/2d2c6a5c9091d5f3",
+        "mtrmap:station/494569e7a256bda5"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 25
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2099,
+          "cars": 4,
+          "maxUniqueCarPositions": 23
+        },
+        {
+          "screen": "Fullscreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2051,
+          "cars": 4,
+          "maxUniqueCarPositions": 16
+        },
+        {
+          "screen": "GuiMap",
+          "station": "23423cb842ffa3d1",
+          "board": "LIMITED",
+          "arrivals": 2,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 14
+        }
+      ],
+      "navigation": {
+        "ember": {
+          "provider": "mtrnav:journey",
+          "screen": "io.github.teamcreating.mtrnav.client.NavigationScreen",
+          "destinationObserved": "QA Destination"
+        },
+        "aa": {
+          "provider": "mtrnav:journey",
+          "screen": "io.github.teamcreating.mtrnav.client.NavigationScreen",
+          "destinationObserved": "QA Transfer"
+        },
+        "howtogo": "No provider registered. The chooser expectation in the separate handoff probe failed."
+      }
+    },
+    {
+      "profile": "1.21.1-fabric-allsolopeernew",
+      "sha256": "ceb18ad46616d7f032bb9cdaddc18141bceb398e36cd969ca8f083e406174ba4",
+      "stationKeys": [
+        "mtrsurveyor:train_station/1de34b7597f20c9a",
+        "mtrsurveyor:train_station/23423cb842ffa3d1",
+        "mtrsurveyor:train_station/2d2c6a5c9091d5f3",
+        "mtrsurveyor:train_station/494569e7a256bda5"
+      ],
+      "maps": [
+        {
+          "screen": "AtlasScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2051,
+          "cars": 4,
+          "maxUniqueCarPositions": 19
+        },
+        {
+          "screen": "WorldMapScreen",
+          "station": "1de34b7597f20c9a",
+          "board": "LIMITED",
+          "arrivals": 1,
+          "advancedMs": 2050,
+          "cars": 4,
+          "maxUniqueCarPositions": 22
+        }
+      ]
+    }
+  ]
+}

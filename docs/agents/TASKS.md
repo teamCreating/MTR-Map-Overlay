@@ -6,6 +6,15 @@
 
 ## 进行中
 
+### [完成] Release v1.7.0 preparation
+- Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). Version 9055734, bilingual notes and installation guidance for #34 and #35.
+
+### [完成] Antique Atlas manuscript skin
+- Codex, 2026-12-26T22:20:50+08:00 (UTC+08:00). Implemented and verified on both branches (112ce34, f84ea3a). See [game captures](../validation/antique-atlas.md).
+
+### [完成] Atlas and Surveyor integration (#34, #35)
+- Codex, 2026-12-26T21:30:12+08:00 (UTC+08:00). Implemented and verified on `feat/atlas-surveyor` (c04421a, 1bee7aa, 6580e4f). See [validation](../validation/atlas-surveyor.md).
+
 ### [完成] Refresh READMEs & distribution descriptions for v1.6.1
 - Gemini 4 Neon, 2026-12-08T18:20:00+08:00 (UTC+08:00): Added 8 compressed WebP screenshots under `docs/assets/screenshots/`, updated `README.md` / `README.zh-CN.md` for `v1.6.1` (8 JARs including MC 1.21.4), and prepared `docs/distribution/1.6.1/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with public `raw.githubusercontent.com` image URLs on branch `docs/v1.6.1-refresh`.
 
