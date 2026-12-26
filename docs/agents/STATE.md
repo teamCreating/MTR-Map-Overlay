@@ -1,5 +1,7 @@
 # STATE.md — MC 1.20 兼容分支权威状态
 
+- Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). The approved version is 1.7.0 (5af71b9). [Release notes](../releases/v1.7.0.md) cover all eight builds. Atlas support applies to Minecraft 1.20.1 and 1.21.1. Earlier in-game captures used the development version before the metadata change.
+
 - 2026-12-26T22:20:50+08:00 (UTC+08:00), Codex. Antique Atlas 4 alone uses ink rails, stamped station marks, woodcut cars, folded paper tooltips, a parchment arrival ledger and a left rail bookmark. Verified the four supported map hosts on 1.20.1 and 1.21.1, plus Xaero and JourneyMap on 1.20.4. The 1.21.4 targets received build and artifact checks only. [Game captures and test results](../validation/antique-atlas.md).
 
 - 2026-12-26T21:30:12+08:00 (UTC+08:00), Codex, `feat/atlas-surveyor-mc120`. Optional Ember’s Atlas and Antique Atlas 4 fullscreen hosts share the MTR overlay. Surveyor exposes station landmarks and preserves other providers. Verified 1.20.1 Fabric and Forge with all four maps, 1.20.1 Fabric with both Atlas maps alone, and 1.20.4 Fabric and Forge with Xaero and JourneyMap 5. [Validation and limitations](../validation/atlas-surveyor.md).

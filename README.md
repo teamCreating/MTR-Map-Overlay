@@ -10,13 +10,13 @@
   <p><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/teamCreating/MTR-Map-Overlay/tree/compat/mtr-4.0-mc-1.20">MC 1.20 compatibility branch</a></p>
 </div>
 
-### Optional Atlas support on this development branch (Minecraft 1.20.1)
+### Optional Atlas support in v1.7.0 (Minecraft 1.20.1)
 
 [Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
 
 In Antique Atlas 4, open the red railway bookmark on the left to control the layers. Hover a station to read the note, then click it and choose **Expand** for arrivals. [See in-game screenshots](docs/validation/antique-atlas.md).
 
-Build this branch to try the integration. The published 1.6.1 files predate these changes. Other Surveyor frontends receive station pins only. See [tested versions and screenshots](docs/validation/atlas-surveyor.md).
+Other Surveyor frontends receive station pins only. See [tested versions and screenshots](docs/validation/atlas-surveyor.md).
 
 Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
 
@@ -49,7 +49,7 @@ When the mod is installed on the server as well as the client, it can request a 
 | Map mod | Xaero's World Map 1.45.0+; JourneyMap 6.0.6+ (1.20.1) or 5.10.0 (1.20.4), for the same MC and loader |
 | Xaero's Minimap | Optional; used only to remove old `[MTR]` waypoints created by earlier releases |
 
-1. Build or download the **Forge** or **Fabric** JAR for your exact Minecraft version (1.20.1 / 1.20.4) for this branch. Install one matching loader build in the client's `mods` directory. This branch keeps version **1.6.1** for testing. The `main` branch continues to target NeoForge/Fabric MC 1.21.1.
+1. Build or download the **Forge** or **Fabric** JAR for your exact Minecraft version (1.20.1 / 1.20.4) for this branch. Install one matching loader build in the client's `mods` directory. [Download v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) · [Release notes](docs/releases/v1.7.0.md)
 2. Install MTR and your chosen map mod for that same loader. Fabric additionally needs Fabric API.
 3. Optionally install the matching MTR Map Overlay JAR and MTR on the server to enable the whole-network view. Client and server must use the `mtrmap` mod ID; older `mtrsurveyor` builds are not compatible with this release.
 4. For Ember’s Atlas and Antique Atlas 4 on 1.20.1, open the map and use the MTR controls. For Xaero or JourneyMap, open the fullscreen map. Both maps have matching `ROUTES` and `TRACKS` icons (green left bar = on, red = off); JourneyMap puts them in its add-on button panel. The `/mtrmap config routeLines` and `trackLines` switches apply to both maps. Hover over a line, icon or train for details. Whole-map trains require dynamic-v1 support on both client and server; a client-only install falls back to nearby MTR data.
@@ -87,10 +87,10 @@ Run Gradle with JDK 21. Both builds compile mod classes for Java 17 (both Minecr
 
 | Loader | Windows | macOS / Linux | Output |
 | --- | --- | --- | --- |
-| Forge 1.20.1 | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.1-1.6.1.jar` |
-| Fabric 1.20.1 | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.1-1.6.1.jar` |
-| Forge 1.20.4 | `.\gradlew.bat build "-Pminecraft_version=1.20.4"` | `./gradlew build -Pminecraft_version=1.20.4` | `build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.4-1.6.1.jar` |
-| Fabric 1.20.4 | `.\fabric\gradlew.bat -p fabric build "-Pminecraft_version=1.20.4"` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.20.4` | `fabric/build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.4-1.6.1.jar` |
+| Forge 1.20.1 | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.1-1.7.0.jar` |
+| Fabric 1.20.1 | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.1-1.7.0.jar` |
+| Forge 1.20.4 | `.\gradlew.bat build "-Pminecraft_version=1.20.4"` | `./gradlew build -Pminecraft_version=1.20.4` | `build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.4-1.7.0.jar` |
+| Fabric 1.20.4 | `.\fabric\gradlew.bat -p fabric build "-Pminecraft_version=1.20.4"` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.20.4` | `fabric/build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.4-1.7.0.jar` |
 
 All four targets run the shared JUnit tests. Check the packaged JARs with `python tools/verify_artifacts.py` and `python tools/verify_artifacts.py --minecraft 1.20.4`. The test-world generator is opt-in and is skipped during ordinary builds. Forge uses Gradle 8.8 / ForgeGradle 6.0.54; Fabric uses Gradle 9.5.0 / Loom 1.17.21. The bundled JourneyMap API is extracted and remapped for compilation only; it is not shipped inside this mod. A successful build does not replace an in-game compatibility check, especially when Xaero's internal map renderer changes.
 

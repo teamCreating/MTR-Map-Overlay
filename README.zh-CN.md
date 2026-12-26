@@ -2,17 +2,17 @@
 
 [Snapshot 开发构建（未经实机验收）](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot)
 
-开发分支 `feat/atlas-surveyor-mc120` 保留版本号 **1.6.1**。已移植主线最新功能，主线仍支持 NeoForge/Fabric 1.21.1。
+[v1.7.0 下载](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) · [发布说明](docs/releases/v1.7.0.md)
 
 历史版本 [v1.5.3](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.5.3)，附件文件名标明 Minecraft、MTR 和加载器。[发布说明](docs/releases/v1.5.3.md)。
 
-### 本开发分支的可选地图支持（Minecraft 1.20.1）
+### v1.7.0 可选地图支持（Minecraft 1.20.1）
 
 [Ember’s Atlas](https://modrinth.com/mod/embers-atlas) 和 [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) 可在全屏地图中使用 MTR 图层、车站到站板和图层控制。[Surveyor](https://modrinth.com/mod/surveyor) 还可向其他前端提供车站地标。Forge 或 NeoForge 下使用 Surveyor 和 Antique Atlas 需要 Connector 和 Forgified Fabric API。多张地图共用 M 键时，请分别设置快捷键。
 
 在 Antique Atlas 4 中，点击左侧红色铁路书签可管理图层。悬停车站可查看纸签，点击车站后选择「展开」可查看到站板。[查看实机截图](docs/validation/antique-atlas.md)。
 
-请使用本分支的构建，已发布的 1.6.1 不包含这项功能。其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
+其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
 
 Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生成。兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
 
@@ -58,10 +58,10 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 
 产物：
 
-- `build/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.1-1.6.1.jar`
-- `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.1-1.6.1.jar`
-- `build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.4-1.6.1.jar`
-- `fabric/build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.4-1.6.1.jar`
+- `build/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.1-1.7.0.jar`
+- `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.1-1.7.0.jar`
+- `build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-forge-mc1.20.4-1.7.0.jar`
+- `fabric/build/mc1.20.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.20.4-1.7.0.jar`
 
 只安装对应加载器的一份 JAR。Forge 使用 Gradle 8.8 / ForgeGradle 6.0.54；Fabric 使用 Gradle 9.5.0 / Loom 1.17.21。JourneyMap 发布包内的 v2 API 会按原包校验、提取并重映射作为编译依赖，不打包进本模组。
 
