@@ -565,3 +565,7 @@ Coordinate the 1.21 and 1.20 source branches for the requested eight-target GitH
 ## 2026-12-26T22:24:56+08:00 (UTC+08:00) Codex — release: set MTR Map Overlay version to 1.7.0
 
 Use the requested version across both loaders in each source tree so Gradle expands the same release version into all eight artifacts. No runtime logic changed.
+
+## 2026-12-26T22:26:00+08:00 (UTC+08:00) Codex — docs: publish bilingual v1.7.0 installation and release notes
+
+Document the two Atlas integrations, Surveyor station markers, and loader requirements for all eight downloads. Distinguish the two Minecraft versions with Atlas support and preserve earlier validation records. Both CI tooling suites passed (21 main and 20 compatibility tests).

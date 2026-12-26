@@ -9,7 +9,7 @@
     <a href="README.md">English</a> ·
     <a href="README.zh-CN.md">简体中文</a> ·
     <a href="https://mtrmapoverlay.benli06.site/zh/">官网与文档</a> ·
-    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1">v1.6.1 正式版</a> ·
+    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0">v1.7.0 正式版</a> ·
     <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot">快照构建</a>
   </p>
 
@@ -21,19 +21,19 @@
   <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 Xaero 世界地图实机截图" width="960">
 </div>
 
-### 本开发分支的可选地图支持（Minecraft 1.21.1）
+### v1.7.0 可选地图支持（Minecraft 1.20.1 / 1.21.1）
 
 [Ember’s Atlas](https://modrinth.com/mod/embers-atlas) 和 [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) 可在全屏地图中使用 MTR 图层、车站到站板和图层控制。[Surveyor](https://modrinth.com/mod/surveyor) 还可向其他前端提供车站地标。Forge 或 NeoForge 下使用 Surveyor 和 Antique Atlas 需要 Connector 和 Forgified Fabric API。多张地图共用 M 键时，请分别设置快捷键。
 
 在 Antique Atlas 4 中，点击左侧红色铁路书签可管理图层。悬停车站可查看纸签，点击车站后选择「展开」可查看到站板。[查看实机截图](docs/validation/antique-atlas.md)。
 
-请使用本分支的构建，已发布的 1.6.1 不包含这项功能。其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
+其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
 
 Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生成。兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
 
 **MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）** 与 **JourneyMap（旅行地图）**。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、全缩放贴轨实时列车、高清矢量地标以及交互式车站 PIDS 到站看板。
 
-**当前支持版本（`v1.6.1`）：** Minecraft **1.20.1 / 1.20.4**（Forge & Fabric）以及 **1.21.1 / 1.21.4**（NeoForge & Fabric）— 全系列共 8 个 JAR。
+**当前支持版本（`v1.7.0`）：** Minecraft **1.20.1 / 1.20.4**（Forge & Fabric）以及 **1.21.1 / 1.21.4**（NeoForge & Fabric）— 全系列共 8 个 JAR。
 
 ## 核心特性
 
@@ -66,15 +66,9 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
   </tr>
 </table>
 
-## v1.6.1 更新亮点
+## v1.7.0 更新亮点
 
-> **版本状态说明：** [v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) 已作为**最新稳定版**发布，并补充提供 **Minecraft 1.21.4** NeoForge/Fabric 构建，全系列共 8 个 JAR。全图实时列车与车站到站看板需要客户端与服务端同时安装匹配的 `1.6.x` 构建。
-
-- **宿主避让控件与统一图层菜单**：Xaero 保留本地化 `Routes` / `Tracks` / `MTR ▾` 文字按钮并支持 `top_right` / `left` 停靠；JourneyMap 新增第 3 个原生 `LAYERS` 按钮。双地图共用浮动图层菜单，集中控制 8 项图层开关、PIDS 主题与停靠位置并即时保存。
-- **重设计矢量地标与连续缩放分级**：站点圆环、4 色换乘分段环、空站中空灰环、斜切站台停靠牌（`>=1.50x` 升级为带路线色条的紧凑号牌胶囊）及琥珀色车辆段菱形改用高清矢量绘制，重叠站台自动收纳直至放大显现。
-- **全缩放贴轨多节列车与状态诊断**：所有缩放层级均沿轨道方向按世界坐标比例绘制完整多节编组（移除独立远景方向箭头），左下角状态胶囊提供三行诊断提示，聚焦返回胶囊移至顶部居中。
-- **分层深度、Tooltip 与 PIDS 改进**：统一 `GuiGraphics.flush()` 分层深度与唯一悬停仲裁消除透字与遮挡；规范化 `||`/`|` 名称、补充线路色块与 `STATION` 优先去重，并改进 PIDS 自适应列宽、静态终点回退、`…` 截断与 3px 滚动条。
-- **新增 Minecraft 1.21.4 支持并保留 1.6.0 特性**：补充 MC 1.21.4 NeoForge/Fabric 构建，同时保留英文、简体中文、繁体中文与日语四语言界面以及逐站可用性检查的 Navigate 扩展 API。
+在 1.20.1 和 1.21.1 的两款 Atlas 地图中查看实时列车与到站板。其他 Surveyor 前端可显示车站标记。Xaero 和 JourneyMap 保留原有样式。[发布说明](docs/releases/v1.7.0.md)
 
 ## 导航对接与多语言
 
@@ -85,16 +79,16 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 | Minecraft | 加载器 (Loader) | Java | MTR 版本要求 | 兼容的地图模组（任选其一或同时安装） |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.21.4** | NeoForge 21.4.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map / JourneyMap `6.0.0-beta.47+` |
-| **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` |
-| **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` |
+| **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` / Ember’s Atlas / Antique Atlas 4 |
+| **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` / Ember’s Atlas / Antique Atlas 4 |
 | **1.20.4** | Forge 49.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `5.10.0` |
 
 *注：无需安装 Xaero's Minimap（小地图）；若已安装，本模组仅会用它来清理早期版本遗留的 `[MTR]` 旧路径点。*
 
-1. 前往 [Releases v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
+1. 前往 [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
 2. 安装对应版本的 **MTR** 与任意一款支持的地图模组（Fabric 环境需额外安装 **Fabric API**）。
 3. *（可选但推荐）* 在服务端同样放入匹配的 **MTR Map Overlay** JAR 文件，以启用全维度路网同步、全图实时列车与车站到站看板。*（注意：新版 Mod ID 已统一为 `mtrmap`，升级前请删除旧版 `mtrsurveyor` 文件。）*
-4. 进入游戏并打开全屏地图，可通过 `Routes` / `Tracks` / `MTR ▾`（Xaero 或本分支支持的两款 Atlas 地图）、`TRACKS` / `ROUTES` / `LAYERS`（JourneyMap）或客户端指令控制图层显示。
+4. 进入游戏并打开全屏地图，可通过 `Routes` / `Tracks` / `MTR ▾`（Xaero 或 Ember’s Atlas）、左侧铁路书签（Antique Atlas 4）、`TRACKS` / `ROUTES` / `LAYERS`（JourneyMap）或客户端指令控制图层显示。
 
 ## 指令与配置
 
@@ -126,10 +120,10 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 
 | 构建目标 | Windows | macOS / Linux | 构建产物路径 |
 | :--- | :--- | :--- | :--- |
-| **NeoForge 1.21.1** | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-1.6.1.jar` |
-| **Fabric 1.21.1** | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-1.6.1.jar` |
-| **NeoForge 1.21.4** | `.\gradlew.bat build -Pminecraft_version=1.21.4` | `./gradlew build -Pminecraft_version=1.21.4` | `build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-mc1.21.4-1.6.1.jar` |
-| **Fabric 1.21.4** | `.\fabric\gradlew.bat -p fabric build -Pminecraft_version=1.21.4` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.21.4` | `fabric/build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.21.4-1.6.1.jar` |
+| **NeoForge 1.21.1** | `.\gradlew.bat build` | `./gradlew build` | `build/libs/CRTools-MTR-Map-Overlay-1.7.0.jar` |
+| **Fabric 1.21.1** | `.\fabric\gradlew.bat -p fabric build` | `./fabric/gradlew -p fabric build` | `fabric/build/libs/CRTools-MTR-Map-Overlay-fabric-1.7.0.jar` |
+| **NeoForge 1.21.4** | `.\gradlew.bat build -Pminecraft_version=1.21.4` | `./gradlew build -Pminecraft_version=1.21.4` | `build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-mc1.21.4-1.7.0.jar` |
+| **Fabric 1.21.4** | `.\fabric\gradlew.bat -p fabric build -Pminecraft_version=1.21.4` | `./fabric/gradlew -p fabric build -Pminecraft_version=1.21.4` | `fabric/build/mc1.21.4/libs/CRTools-MTR-Map-Overlay-fabric-mc1.21.4-1.7.0.jar` |
 
 ## 常见问题排查 (Troubleshooting)
 
