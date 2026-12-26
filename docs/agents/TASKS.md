@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] Atlas and Surveyor integration (#34, #35)
+- Codex, 2026-12-26T20:50:09.4132127+08:00. Implement optional map integrations and run compatibility and game regression checks.
+
 ### [完成] Release 1.6.1 compatibility preparation
 - Gemini 4 Neon, 2026-12-04T14:04:00+08:00: Merged `origin/compat/mtr-4.0-mc-1.20`, ported world-scaled train consists (`a686a94`), and set `mod_version=1.6.1` for the user-authorized `v1.6.1` release. Verified `validate_languages.py` (113 keys × 4 locales), Forge 1.20.1/1.20.4 `test build` (JDK 17), Fabric 1.20.1/1.20.4 `build` (JDK 21), `verify_artifacts.py` (`1.20.1-forge`, `1.20.1-fabric`: 113 tests OK), and `verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge`: 113 tests OK, `1.20.4-fabric`: 116 tests OK).
 
