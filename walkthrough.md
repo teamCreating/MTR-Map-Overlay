@@ -491,3 +491,7 @@ Give the Antique Atlas scene cache its own paint style. Clip sleepers in world c
 ## 2026-12-26T22:12:06+08:00 (UTC+08:00) Codex — feat: give Antique Atlas a left rail bookmark and parchment station ledger
 
 Read the native bookmark geometry and pin count to place an independent railway tab, keeping scroll arrows and the marker editor clear. Replace the Antique Atlas toolbar with a paper layer menu, use a folded note with a ribbon for tooltips, and fit the arrival ledger to the available page and measured translations. Keep ordinary host palettes, menu entries, and layouts. Added bookmark bounds, column and input regressions. The 1.20.1 Fabric test world confirmed the fourth bookmark, full platform and route labels and zero MTR controls in the native modal. NeoForge 1.21.1 passed after moving table measurement into the game-independent model.
+
+## 2026-12-26T22:21:00+08:00 (UTC+08:00) Codex — docs: record Antique Atlas screenshots and regression evidence
+
+Captured the native parchment tooltip, arrival board and left rail tab in English and Simplified Chinese. Recorded the marker editor and layer checks, verified other host station cards against prior screenshots, and tracked carriage motion in the standalone Fabric profile. All eight builds, artifact checks, language checks and 21 in-game map cases passed. See docs/validation/antique-atlas.md for coverage and limitations.

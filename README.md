@@ -14,6 +14,8 @@
 
 [Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
 
+In Antique Atlas 4, open the red railway bookmark on the left to control the layers. Hover a station to read the note, then click it and choose **Expand** for arrivals. [See in-game screenshots](docs/validation/antique-atlas.md).
+
 Build this branch to try the integration. The published 1.6.1 files predate these changes. Other Surveyor frontends receive station pins only. See [tested versions and screenshots](docs/validation/atlas-surveyor.md).
 
 Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
