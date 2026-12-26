@@ -20,4 +20,14 @@ class AtlasViewportTest {
         assertThrows(IllegalArgumentException.class, () -> new AtlasViewport(0, 0, 0, 0, 0, 320, 240));
         assertThrows(IllegalArgumentException.class, () -> new AtlasViewport(0, 0, 1, 5, 5, 5, 5));
     }
+
+    @Test void bookmarkFollowsPinsWithoutCoveringScrollArrows() {
+        var slot = AtlasViewport.Bookmark.place(32, 45, 24, 18, 2, 4, 138, 16);
+        assertEquals(32, slot.x());
+        assertEquals(125, slot.y());
+        var full = AtlasViewport.Bookmark.place(32, 45, 24, 18, 2, 10, 138, 16);
+        assertTrue(full.y() + full.height() <= 45 - 16);
+        var compact = AtlasViewport.Bookmark.place(12, 20, 24, 18, 2, 12, 138, 16);
+        assertTrue(compact.x() >= 12 + 24 && compact.y() >= 0);
+    }
 }
