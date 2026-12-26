@@ -1,5 +1,11 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). The approved version is 1.7.0 (5af71b9). [Release notes](../releases/v1.7.0.md) cover all eight builds. Atlas support applies to Minecraft 1.20.1 and 1.21.1. Earlier in-game captures used the development version before the metadata change.
+
+- 2026-12-26T22:20:50+08:00 (UTC+08:00), Codex. The book now places its layer control next to native pins. Use tools/atlas_runtime_qa.py with the appropriate installed hosts for regressions. The earlier atlas-surveyor report predates this skin. Version and release status unchanged. [Game captures and test results](../validation/antique-atlas.md).
+
+- 2026-12-26T21:30:12+08:00 (UTC+08:00), Codex, `feat/atlas-surveyor-mc120`. Issues #34 and #35 are implemented on this branch. Use the matching development builds and `tools/atlas_runtime_qa.py` for follow-up tests. Review Ember’s Atlas licensing and project-page disclosure before publishing. No release or version change. [Validation and limitations](../validation/atlas-surveyor.md).
+
 - 2026-12-04T14:04:00+08:00 (UTC+08:00), Gemini 4 Neon: Merged `origin/compat/mtr-4.0-mc-1.20`, ported world-scaled train consists (`a686a94`, keeping full consists visible across zooms with no upright cab marker), and updated `mod_version=1.6.1` for the user-authorized `v1.6.1` release.
 
 - 2026-12-04T12:37:00+08:00 (UTC+08:00), Gemini 4 Neon: Ported landmark icon style & zoom scaling optimization (`LandmarkStyle`, `LandmarkRenderer`, `OverlayUi`, `XaeroRouteRenderer`, refreshed `train_station.png`/`train_depot.png`, `LandmarkStyleTest`) onto `feat/ui-optimization-mc120`. Verified `validate_languages.py` (`113` keys × 4 locales), Forge 1.20.1 & 1.20.4 `test build` (JDK 17), Fabric 1.20.1 & 1.20.4 `build` (JDK 21), `verify_artifacts.py` (`1.20.1-forge`, `1.20.1-fabric`: 114 tests OK), and `verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge`: 114 tests OK, `1.20.4-fabric`: 117 tests OK). `mod_version` unchanged (`1.6.0`).

@@ -197,7 +197,7 @@ public final class RouteRibbonGeometry {
     }
 
     /** Liang-Barsky clipping preserves the original rail distance and hence stripe phase. */
-    private static boolean clip(double[] start, double[] end, double minX, double minZ,
+    static boolean clip(double[] start, double[] end, double minX, double minZ,
             double maxX, double maxZ, double[] result) {
         result[0] = 0;
         result[1] = 1;

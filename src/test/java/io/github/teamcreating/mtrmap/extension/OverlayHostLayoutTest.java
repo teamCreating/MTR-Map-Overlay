@@ -5,6 +5,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OverlayHostLayoutTest {
+    @Test void atlasControlsAvoidMapReadoutAndBottomToolbar() {
+        for (int width : new int[]{320, 427, 512, 640, 960}) {
+            for (Dock dock : Dock.values()) {
+                var layout = OverlayHostLayout.compute(Host.EMBER, dock, width, 240, 120, 140, 194, 68, 68);
+                assertFalse(layout.dockArea().intersects(new Rect(width / 2 - 72, 0, 144, 32)));
+                assertFalse(layout.dockArea().intersects(layout.focusPill()));
+                assertFalse(layout.statusPill().intersects(new Rect(0, 216, width, 24)));
+                assertTrue(layout.dockArea().right() <= width);
+            }
+        }
+    }
+
     @Test
     void xaeroLayoutNeverCollidesWithHostControlsOrHowToGoMapDisplayAcrossResolutions() {
         int[][] viewports = {{427, 240}, {512, 309}, {640, 360}, {960, 540}};

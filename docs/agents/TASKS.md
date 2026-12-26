@@ -6,6 +6,15 @@
 
 ## 进行中
 
+### [完成] Release v1.7.0 preparation
+- Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). Version 5af71b9, bilingual notes and installation guidance for #34 and #35.
+
+### [完成] Antique Atlas manuscript skin
+- Codex, 2026-12-26T22:20:50+08:00 (UTC+08:00). Implemented and verified on both branches (fadbabb, d12064f). See [game captures](../validation/antique-atlas.md).
+
+### [完成] Atlas and Surveyor integration (#34, #35)
+- Codex, 2026-12-26T21:30:12+08:00 (UTC+08:00). Implemented and verified on `feat/atlas-surveyor-mc120` (2c40940, 99b0d1b, 2873d39). See [validation](../validation/atlas-surveyor.md).
+
 ### [完成] Release 1.6.1 compatibility preparation
 - Gemini 4 Neon, 2026-12-04T14:04:00+08:00: Merged `origin/compat/mtr-4.0-mc-1.20`, ported world-scaled train consists (`a686a94`), and set `mod_version=1.6.1` for the user-authorized `v1.6.1` release. Verified `validate_languages.py` (113 keys × 4 locales), Forge 1.20.1/1.20.4 `test build` (JDK 17), Fabric 1.20.1/1.20.4 `build` (JDK 21), `verify_artifacts.py` (`1.20.1-forge`, `1.20.1-fabric`: 113 tests OK), and `verify_artifacts.py --minecraft 1.20.4` (`1.20.4-forge`: 113 tests OK, `1.20.4-fabric`: 116 tests OK).
 

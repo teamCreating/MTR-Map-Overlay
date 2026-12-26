@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.teamcreating.mtrmap.config.MTRMapConfig;
 import io.github.teamcreating.mtrmap.mapdata.MapDataCache;
 import io.github.teamcreating.mtrmap.mapdata.MapLandmark;
+import io.github.teamcreating.mtrmap.mapdata.AtlasInk;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -70,6 +71,12 @@ public final class LandmarkRenderer {
             int screenH,
             String selectedStationId,
             String hoveredLandmarkId) {
+        render(graphics, data, colorIndex, scale, projectX, projectY, screenW, screenH, selectedStationId, hoveredLandmarkId, false);
+    }
+
+    public static void render(GuiGraphics graphics, MapDataCache.DimensionData data, LandmarkStyle.RouteColorIndex colorIndex,
+            double scale, DoubleBinaryOperator projectX, DoubleBinaryOperator projectY, int screenW, int screenH,
+            String selectedStationId, String hoveredLandmarkId, boolean antique) {
         final MTRMapConfig config = MTRMapConfig.INSTANCE;
         if (!config.enabled.get() || data == null || data.landmarks.isEmpty()) {
             return;
@@ -167,7 +174,10 @@ public final class LandmarkRenderer {
             switch (item.landmark.type()) {
                 case DEPOT -> drawDepot(consumer, matrix, item);
                 case PLATFORM -> drawPlatform(consumer, matrix, item, badgeLabels);
-                case STATION -> drawStation(consumer, matrix, item, scale);
+                case STATION -> {
+                    if (antique) stamp(consumer, matrix, item, scale);
+                    else drawStation(consumer, matrix, item, scale);
+                }
             }
         }
 
@@ -195,6 +205,33 @@ public final class LandmarkRenderer {
                 pose.popPose();
             }
         }
+    }
+
+    private static void stamp(VertexConsumer out, Matrix4f pose, DrawItem item, double scale) {
+        double x = Math.round(item.sx), y = Math.round(item.sy);
+        boolean small = LandmarkStyle.isStationMicroDot(scale);
+        double r = small ? 2 : Math.round(item.radius);
+        int alpha = toAlpha(item.alpha);
+        int pigment = item.routeColors.length == 0 ? AtlasInk.OAK : AtlasInk.pigment(item.routeColors[0]);
+        if (item.highlighted()) {
+            for (int sign : new int[]{-1, 1}) {
+                double dx = x + sign * (r + 2), dy = y + sign * (r + 2);
+                fillDiamond(out, pose, dx, y, 2.3, AtlasInk.INK, alpha);
+                fillDiamond(out, pose, dx, y, 1.4, AtlasInk.GOLD, alpha);
+                fillDiamond(out, pose, x, dy, 2.3, AtlasInk.INK, alpha);
+                fillDiamond(out, pose, x, dy, 1.4, AtlasInk.GOLD, alpha);
+            }
+        }
+        fillDisc(out, pose, x, y, r + .7, 12, AtlasInk.PAPER, alpha);
+        fillDisc(out, pose, x, y, r, 12, AtlasInk.INK, alpha);
+        fillDisc(out, pose, x, y, r - 1, 12, AtlasInk.PAPER, alpha);
+        if (small) return;
+        double core = Math.max(1, r * .43);
+        if (item.routeColors.length > 1) {
+            int[] colors = new int[item.routeColors.length];
+            for (int i = 0; i < colors.length; i++) colors[i] = AtlasInk.pigment(item.routeColors[i]);
+            fillSegmentedRing(out, pose, x, y, core * .32, core + .55, colors, alpha);
+        } else fillDisc(out, pose, x, y, core, 8, pigment, alpha);
     }
 
     private static void drawStation(VertexConsumer consumer, Matrix4f matrix, DrawItem item, double scale) {

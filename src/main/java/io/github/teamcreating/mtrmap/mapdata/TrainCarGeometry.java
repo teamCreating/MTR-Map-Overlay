@@ -15,6 +15,10 @@ public final class TrainCarGeometry {
     private TrainCarGeometry() {}
 
     static PlanarMapScene.Quad draw(MapCar car, Consumer<PlanarMapScene.Quad> sink) {
+        return draw(car, sink, PlanarMapCache.Style.DEFAULT, 1);
+    }
+
+    static PlanarMapScene.Quad draw(MapCar car, Consumer<PlanarMapScene.Quad> sink, PlanarMapCache.Style style, double scale) {
         final MapVertex front = car.frontRight().lerp(car.frontLeft(), .5);
         final MapVertex back = car.backRight().lerp(car.backLeft(), .5);
         final double dx = front.x() - back.x(), dz = front.z() - back.z();
@@ -27,6 +31,20 @@ public final class TrainCarGeometry {
         final double halfLength = length / 2 - Math.min(END_INSET_BLOCKS, length / 4);
         final double endBorder = Math.min(BORDER_BLOCKS, halfLength / 2);
         final Symbol symbol = new Symbol(car, sink, x, z, dx / length, dz / length);
+        if (style == PlanarMapCache.Style.ANTIQUE) {
+            var body = symbol.rect(-halfWidth, -halfLength, halfWidth, halfLength, AtlasInk.INK);
+            double rim = Math.min(halfWidth * .42, Math.max(BORDER_BLOCKS, .95 / scale));
+            double w = halfWidth - rim, l = halfLength - Math.min(rim, halfLength / 2);
+            symbol.rect(-w, -l, w, l, AtlasInk.GOLD);
+            symbol.rect(-w, -l, w * .68, l, AtlasInk.PAPER);
+            if (l * scale >= 3 && w * scale >= 1.1) {
+                for (int i = -1; i <= 1; i++) {
+                    double middle = i * l * .58;
+                    symbol.rect(-w * .62, middle - .17 * l, w * .32, middle + .17 * l, AtlasInk.OAK);
+                }
+            }
+            return body;
+        }
         final var outline = symbol.rect(-halfWidth, -halfLength, halfWidth, halfLength, OUTLINE);
         symbol.rect(-halfWidth + BORDER_BLOCKS, -halfLength + endBorder,
                 halfWidth - BORDER_BLOCKS, halfLength - endBorder, SIDE);

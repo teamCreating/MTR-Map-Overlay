@@ -2,7 +2,7 @@ package io.github.teamcreating.mtrmap.extension;
 
 /** Host-aware safe layout regions for Xaero's World Map and JourneyMap Fullscreen. */
 public final class OverlayHostLayout {
-    public enum Host { XAERO, JOURNEYMAP }
+    public enum Host { XAERO, JOURNEYMAP, EMBER, ANTIQUE }
 
     public enum Dock {
         TOP_RIGHT("top_right"),
@@ -31,6 +31,18 @@ public final class OverlayHostLayout {
 
     private OverlayHostLayout() {}
 
+    /** Use the native page boundaries and leave both bookmark columns unobstructed. */
+    static Layout book(Rect slot, Rect page, int guiW, int guiH, int statusW, int focusW) {
+        int sw = Math.min(statusW, page.w() / 2);
+        int fw = Math.min(focusW, page.w());
+        Rect status = new Rect(page.x() + 4, page.bottom() - 19, sw, 15);
+        Rect focus = new Rect((guiW - fw) / 2, Math.max(3, page.y() - 20), fw, 16);
+        Rect safe = page.w() >= 184 && page.h() >= 190
+                ? new Rect(page.x() + 3, page.y() + 4, page.w() - 6, page.h() - 8)
+                : new Rect(slot.right() + 3, 4, guiW - slot.right() - 7, guiH - 8);
+        return new Layout(slot, false, status, focus, safe);
+    }
+
     public static Layout compute(Host host, Dock dock, int guiW, int guiH,
                                  int statusW, int focusW, int dockHorizW, int dockVertW, int dockVertH) {
         if (host == Host.JOURNEYMAP) {
@@ -48,6 +60,21 @@ public final class OverlayHostLayout {
             return new Layout(dockArea, false, statusPill, focusPill, new Rect(left, top, right - left, bottom - top));
         }
 
+        if (host == Host.EMBER || host == Host.ANTIQUE) {
+            int inset = host == Host.EMBER ? 34 : 24;
+            boolean horizontal = dock == Dock.TOP_RIGHT && guiW >= dockHorizW + 2 * inset;
+            // Ember displays coordinates and biome at the top center on compact windows.
+            int dockY = host == Host.EMBER && guiW / 2 - inset - dockHorizW < 72 ? 34 : 5;
+            Rect controls = horizontal ? new Rect(guiW - inset - dockHorizW, dockY, dockHorizW, 20)
+                    : new Rect(dock == Dock.LEFT ? inset : guiW - inset - dockVertW, 36, dockVertW, dockVertH);
+            int sw = Math.min(statusW, Math.max(72, guiW / 2 - inset));
+            int fw = Math.min(focusW, Math.max(60, guiW - 2 * inset));
+            return new Layout(controls, horizontal, new Rect(inset, guiH - 40, sw, 15),
+                    new Rect((guiW - fw) / 2, horizontal ? dockY + 24 : 6, fw, 16),
+                    new Rect(inset, horizontal ? dockY + 23 : 28, guiW - 2 * inset, guiH - (horizontal ? dockY + 50 : 55)));
+        }
+
+        // XAERO
         boolean horizontal = false;
         Rect dockArea;
         if (dock == Dock.LEFT) {
