@@ -521,3 +521,7 @@ Add both targets to CI. The protected Publish job can append the two 1.21.4 pack
 ## 2026-12-26T20:50:01+08:00 (UTC+08:00) Codex — docs: claim Atlas and Surveyor integration work
 
 Start from the merged 1.6.1 baseline. Keep optional hosts isolated and use independent game profiles for validation.
+
+## 2026-12-26T20:50:14+08:00 (UTC+08:00) Codex — docs: register both branch assignments
+
+Record the active task on each worktree before changing sources.

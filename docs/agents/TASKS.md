@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] Atlas and Surveyor integration (#34, #35)
+- Codex, 2026-12-26T20:50:09.2429517+08:00. Implement optional map integrations and run compatibility and game regression checks.
+
 ### [完成] Refresh READMEs & distribution descriptions for v1.6.1
 - Gemini 4 Neon, 2026-12-08T18:20:00+08:00 (UTC+08:00): Added 8 compressed WebP screenshots under `docs/assets/screenshots/`, updated `README.md` / `README.zh-CN.md` for `v1.6.1` (8 JARs including MC 1.21.4), and prepared `docs/distribution/1.6.1/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with public `raw.githubusercontent.com` image URLs on branch `docs/v1.6.1-refresh`.
 
