@@ -27,9 +27,21 @@ def check_host(host):
     if host in ("ember", "antique"):
         labels = state["labels"]
         controls = {b["label"] for b in state["buttons"]}
-        assert {labels["routes"], labels["tracks"]} <= controls
-        click_button(next(label for label in controls if "MTR" in label))
+        switches = {labels["routes"], labels["tracks"]}
+        menu = next(b for b in state["buttons"] if "MTR" in b["label"])
+        if host == "antique":
+            assert menu["x"] + menu["w"] < state["guiWidth"] / 2
+            assert switches.isdisjoint(controls)
+        else:
+            assert switches <= controls
+        click_button(menu["label"])
         layers = cli.capture(host + "-layers")
+        assert switches <= {b["label"] for b in layers["buttons"]}
+        if host == "antique":
+            # Exercise both transitions using the same native bookmark and restore the user's switches.
+            for key in ("routes", "tracks"):
+                click_button(labels[key])
+                click_button(labels[key])
         assert len(layers["buttons"]) > len(state["buttons"])
         cli.call("click", x=5, y=layers["guiHeight"] / 2)
         wait(lambda s: len(s["buttons"]) == len(state["buttons"]), "close layers", 5)

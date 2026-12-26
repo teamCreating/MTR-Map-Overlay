@@ -549,3 +549,7 @@ Scope the parchment map design to Antique Atlas 4. Keep other host renderers and
 ## 2026-12-26T22:00:23+08:00 (UTC+08:00) Codex — feat: draw ink rails, station stamps and timber carriages in Antique Atlas
 
 Give the Antique Atlas scene cache its own paint style. Clip sleepers in world coordinates, preserve the rail pattern phase and shared route geometry, and keep identical car picking bounds. Add zoom-sensitive ink roundels and highlight ticks to the book. The 1.20.1 Fabric and 1.21.1 NeoForge builds passed with new geometry and isolation tests.
+
+## 2026-12-26T22:12:05+08:00 (UTC+08:00) Codex — feat: give Antique Atlas a left rail bookmark and parchment station ledger
+
+Read the native bookmark geometry and pin count to place an independent railway tab, keeping scroll arrows and the marker editor clear. Replace the Antique Atlas toolbar with a paper layer menu, use a folded note with a ribbon for tooltips, and fit the arrival ledger to the available page and measured translations. Keep ordinary host palettes, menu entries, and layouts. Added bookmark bounds, column and input regressions. The 1.20.1 Fabric test world confirmed the fourth bookmark, full platform and route labels and zero MTR controls in the native modal. NeoForge 1.21.1 passed after moving table measurement into the game-independent model.

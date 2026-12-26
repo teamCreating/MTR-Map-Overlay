@@ -31,6 +31,18 @@ public final class OverlayHostLayout {
 
     private OverlayHostLayout() {}
 
+    /** Use the native page boundaries and leave both bookmark columns unobstructed. */
+    static Layout book(Rect slot, Rect page, int guiW, int guiH, int statusW, int focusW) {
+        int sw = Math.min(statusW, page.w() / 2);
+        int fw = Math.min(focusW, page.w());
+        Rect status = new Rect(page.x() + 4, page.bottom() - 19, sw, 15);
+        Rect focus = new Rect((guiW - fw) / 2, Math.max(3, page.y() - 20), fw, 16);
+        Rect safe = page.w() >= 184 && page.h() >= 190
+                ? new Rect(page.x() + 3, page.y() + 4, page.w() - 6, page.h() - 8)
+                : new Rect(slot.right() + 3, 4, guiW - slot.right() - 7, guiH - 8);
+        return new Layout(slot, false, status, focus, safe);
+    }
+
     public static Layout compute(Host host, Dock dock, int guiW, int guiH,
                                  int statusW, int focusW, int dockHorizW, int dockVertW, int dockVertH) {
         if (host == Host.JOURNEYMAP) {

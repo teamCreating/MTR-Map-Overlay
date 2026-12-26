@@ -30,6 +30,16 @@ public final class AntiqueAtlas {
     private final int borderX = renderer.getField("MAP_BORDER_WIDTH").getInt(null);
     private final int borderY = renderer.getField("MAP_BORDER_HEIGHT").getInt(null);
     private final Field state = Class.forName(SCREEN).getField("state");
+    private final Field modal = state.getDeclaringClass().getField("markerModal");
+    private final Method parent = modal.getType().getMethod("getParent");
+    private final Field bookmarks = state.getDeclaringClass().getField("markerBookmarks");
+    private final Field list = state.getDeclaringClass().getField("markerScrollBox");
+    private final Method listX = list.getType().getMethod("getGuiX"), listY = list.getType().getMethod("getGuiY");
+    private final Method viewport = list.getType().getMethod("getViewportSize");
+    private final Class<?> tab = Class.forName(GUI + "BookmarkButton");
+    private final int tabW = tab.getField("WIDTH").getInt(null), tabH = tab.getField("HEIGHT").getInt(null);
+    private final int gap = renderer.getField("BOOKMARK_SPACING").getInt(null);
+    private final int arrow = list.getType().getField("ARROW_SIZE").getInt(null);
     private final Object normal = renderer.getField("NORMAL").get(null);
     private final Method is = state.getType().getMethod("is", Class.forName(GUI + "core.ScreenState$State"));
 
@@ -63,12 +73,15 @@ public final class AntiqueAtlas {
         if (failed) return;
         try {
             Object map = screen.invoke(ctx);
-            if (!(boolean) is.invoke(state.get(map), normal)) return;
+            if (!(boolean) is.invoke(state.get(map), normal) || parent.invoke(modal.get(map)) != null) return;
             var g = (GuiGraphics) graphics.invoke(ctx);
             int bx = (int) bookX.invoke(map), by = (int) bookY.invoke(map);
             int left = bx + borderX, top = by + borderY;
+            Object box = list.get(map);
+            var slot = AtlasViewport.Bookmark.place((int) listX.invoke(box), (int) listY.invoke(box), tabW, tabH,
+                    gap, ((java.util.List<?>) bookmarks.get(map)).size(), (int) viewport.invoke(box), arrow);
             var view = new AtlasViewport((double) x.invoke(map, 0d), (double) z.invoke(map, 0d),
-                    (double) scale.invoke(map), left, top, left + (int) width.invoke(map), top + (int) height.invoke(map));
+                    (double) scale.invoke(map), left, top, left + (int) width.invoke(map), top + (int) height.invoke(map), slot);
             var dimension = ((ResourceKey<?>) dim.invoke(map)).location();
             // AtlasScreen enters this callback in book space, with its map scissor already active.
             g.pose().pushPose();

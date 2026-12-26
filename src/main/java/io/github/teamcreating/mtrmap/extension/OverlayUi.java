@@ -47,6 +47,7 @@ public final class OverlayUi {
     private static LandmarkStyle.RouteColorIndex routeColorIndex = LandmarkStyle.RouteColorIndex.EMPTY;
     private static List<PidsBoardModel.Row> rows = List.of();
     private static List<Component> pendingTooltip;
+    private static boolean paper, stationTip;
     private static int pendingTipX, pendingTipY;
 
     private static final int PAD = 8, ROW_HEIGHT = 22;
@@ -136,6 +137,8 @@ public final class OverlayUi {
         var mc = Minecraft.getInstance();
         if (screen != mc.screen || !Objects.equals(dimension, dim)) { clear(); screen = mc.screen; dimension = dim; }
         if (screen == null) return;
+        paper = host == OverlayHostLayout.Host.ANTIQUE;
+        stationTip = false;
         boolean wasBlocked = blocks(mouseX, mouseY);
         lastSeen = System.nanoTime(); width = g.guiWidth(); height = g.guiHeight(); buttons.clear(); targets.clear();
         pendingTooltip = null;
@@ -238,7 +241,17 @@ public final class OverlayUi {
             }
 
             if (!markers) {
-                renderMapDock(g, mouseX, mouseY, routesLbl, tracksLbl, menuLbl, w0, w1, w2, vertW);
+                if (paper && viewport != null && viewport.bookmark() != null) {
+                    var tab = viewport.bookmark();
+                    var slot = new OverlayHostLayout.Rect(tab.x(), tab.y(), tab.width(), tab.height());
+                    var page = new OverlayHostLayout.Rect(viewport.left(), viewport.top(),
+                            viewport.right() - viewport.left(), viewport.bottom() - viewport.top());
+                    hostLayout = OverlayHostLayout.book(slot, page, width, height, statusW, focusW);
+                    buttons.add(new Button(slot.x(), slot.y(), slot.w(), slot.h(), menuLbl, true, OverlayUi::toggleLayersMenu));
+                    boolean over = slot.contains(mouseX, mouseY);
+                    Manuscript.bookmark(g, slot, over || layersMenuOpen || focus == buttons.size() - 1);
+                    if (over && !layersMenuOpen) queueTooltip(List.of(text("menu_tooltip")), mouseX, mouseY);
+                } else renderMapDock(g, mouseX, mouseY, routesLbl, tracksLbl, menuLbl, w0, w1, w2, vertW);
             }
 
             renderStatusPill(g, data, statusInfo, statusText, mouseX, mouseY);
@@ -246,11 +259,12 @@ public final class OverlayUi {
             if (hasFocusPill) {
                 var fp = hostLayout.focusPill();
                 boolean hovered = fp.contains(mouseX, mouseY) && !layersMenuOpen;
-                g.fill(fp.x(), fp.y(), fp.right(), fp.bottom(), hovered ? 0xF0251C38 : 0xEA161124);
-                border(g, fp.x(), fp.y(), fp.w(), fp.h(), hovered ? 0xFFA27AE0 : 0xFF6B46A8);
+                if (paper) Manuscript.sheet(g, fp.x(), fp.y(), fp.w(), fp.h());
+                else g.fill(fp.x(), fp.y(), fp.right(), fp.bottom(), hovered ? 0xF0251C38 : 0xEA161124);
+                if (!paper) border(g, fp.x(), fp.y(), fp.w(), fp.h(), hovered ? 0xFFA27AE0 : 0xFF6B46A8);
                 buttons.add(new Button(fp.x(), fp.y(), fp.w(), fp.h(), focusText, true, registry::toggleOverview));
                 int tw = Math.min(fp.w() - 10, font.width(focusText));
-                labelEllipsis(g, focusText, fp.x() + (fp.w() - tw) / 2, fp.y() + 4, fp.w() - 10, 0xFFEAE2FF);
+                labelEllipsis(g, focusText, fp.x() + (fp.w() - tw) / 2, fp.y() + 4, fp.w() - 10, paper ? Manuscript.RED : 0xFFEAE2FF);
             }
 
             // Flush HUD controls/pills and advance Z so panel backgrounds never lose to batched dock glyphs.
@@ -270,14 +284,16 @@ public final class OverlayUi {
             }
 
             if (layersMenuOpen) {
-                renderLayersMenu(g, markers);
+                renderLayersMenu(g, markers || paper);
             }
 
             if (!blocks(mouseX, mouseY) && MTRMapConfig.INSTANCE.enabled.get()) {
                 var candidates = uniqueNear(mouseX, mouseY);
                 if (!candidates.isEmpty() && !Objects.equals(candidates.getFirst().station, selected)) {
                     var lines = new ArrayList<>(metadata(candidates.getFirst().marker));
-                    lines.add(candidates.size() > 1 ? text("overlap", candidates.size()) : text("station_hint").copy().withStyle(ChatFormatting.GRAY));
+                    var hint = candidates.size() > 1 ? text("overlap", candidates.size()) : text("station_hint");
+                    lines.add(paper || candidates.size() > 1 ? hint : hint.copy().withStyle(ChatFormatting.GRAY));
+                    stationTip = true;
                     queueTooltip(lines, mouseX, mouseY);
                 } else if (candidates.isEmpty() && hoveredCar != null) {
                     queueTooltip(TrainMapTooltip.lines(hoveredCar), mouseX, mouseY);
@@ -289,7 +305,8 @@ public final class OverlayUi {
             if (pendingTooltip != null && !pendingTooltip.isEmpty()) {
                 g.flush();
                 g.pose().translate(0, 0, 200);
-                g.renderComponentTooltip(font, pendingTooltip, pendingTipX, pendingTipY);
+                if (paper) Manuscript.tooltip(g, pendingTooltip, pendingTipX, pendingTipY, stationTip);
+                else g.renderComponentTooltip(font, pendingTooltip, pendingTipX, pendingTipY);
             }
         } finally {
             g.pose().popPose();
@@ -404,8 +421,14 @@ public final class OverlayUi {
         int dotColor = !info.enabled() ? 0xFF7D8590 : info.error() ? 0xFFE05252 : info.warning() ? 0xFFE2A83B : 0xFF39C16C;
         int textColor = !info.enabled() ? 0xFF9AA3AE : info.error() ? 0xFFFF8E8E : info.warning() ? 0xFFFFCA74 : 0xFFD9E6F2;
 
-        g.fill(sp.x(), sp.y(), sp.right(), sp.bottom(), bg);
-        border(g, sp.x(), sp.y(), sp.w(), sp.h(), borderColor);
+        if (paper) {
+            Manuscript.sheet(g, sp.x(), sp.y(), sp.w(), sp.h());
+            textColor = info.error() ? Manuscript.RED : Manuscript.INK;
+            dotColor = 0xFF000000 | AtlasInk.pigment(dotColor);
+        } else {
+            g.fill(sp.x(), sp.y(), sp.right(), sp.bottom(), bg);
+            border(g, sp.x(), sp.y(), sp.w(), sp.h(), borderColor);
+        }
         g.fill(sp.x() + 5, sp.y() + 5, sp.x() + 9, sp.y() + 9, dotColor);
         labelEllipsis(g, statusText, sp.x() + 12, sp.y() + 3, sp.w() - 16, textColor);
 
@@ -429,7 +452,11 @@ public final class OverlayUi {
         int menuH = rowCount * rowH + 18; // +5 top pad + 2*4 dividers + 5 bottom pad
         int menuW = Math.min(204, Math.max(156, width - 16));
         int mx, my;
-        if (markers) {
+        if (paper) {
+            var slot = hostLayout.dockArea();
+            mx = Math.min(width - menuW - 4, slot.right() + 3);
+            my = Math.max(4, Math.min(height - menuH - 4, slot.y() - 4));
+        } else if (markers) {
             mx = Math.max(bounds.x(), bounds.right() - menuW - 2);
             my = Math.max(bounds.y(), Math.min(bounds.bottom() - menuH, (height - menuH) / 2));
         } else {
@@ -439,14 +466,14 @@ public final class OverlayUi {
             if (my + menuH > height - 20) my = Math.max(4, area.y() - menuH - 4);
         }
         layersRect = new OverlayHostLayout.Rect(mx, my, menuW, menuH);
-        g.fill(mx, my, mx + menuW, my + menuH, 0xFF120E1C);
-        border(g, mx, my, menuW, menuH, 0xFF6B46A8);
+        if (paper) Manuscript.sheet(g, mx, my, menuW, menuH); else g.fill(mx, my, mx + menuW, my + menuH, 0xFF120E1C);
+        if (!paper) border(g, mx, my, menuW, menuH, 0xFF6B46A8);
 
         int y = my + 5;
         y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("enabled"), c.enabled.get(), () -> {
             c.enabled.set(!c.enabled.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync(); JourneyMapIntegration.refreshToolbar();
         });
-        g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, 0xFF39304B); y += 4;
+        g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, paper ? Manuscript.RULE : 0xFF39304B); y += 4;
         y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("routes"), c.routeLinesEnabled.get(), () -> {
             c.routeLinesEnabled.set(!c.routeLinesEnabled.get()); MTRMapConfig.save(); JourneyMapIntegration.refreshToolbar();
         });
@@ -468,7 +495,7 @@ public final class OverlayUi {
         y = menuToggle(g, mx + 4, y, menuW - 8, rowH, text("empty"), c.showEmptyStation.get(), () -> {
             c.showEmptyStation.set(!c.showEmptyStation.get()); MTRMapConfig.save(); JourneyMapIntegration.requestSync();
         });
-        g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, 0xFF39304B); y += 4;
+        g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, paper ? Manuscript.RULE : 0xFF39304B); y += 4;
 
         var currentStyle = PidsStyle.parse(c.pidsStyle.get());
         Component styleLabel = text("pids_style", Component.translatable("mtrmap.pids_style." + currentStyle.key));
@@ -497,12 +524,12 @@ public final class OverlayUi {
         buttons.add(b);
         var mc = Minecraft.getInstance();
         double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
-        if (b.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, 0x60483868);
+        if (b.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, paper ? 0x409B4C1B : 0x60483868);
         int boxX = x + 4, boxY = y + (h - 10) / 2;
-        g.fill(boxX, boxY, boxX + 10, boxY + 10, on ? 0xFF28523A : 0xFF1F1C2A);
-        border(g, boxX, boxY, 10, 10, on ? 0xFF49C97B : 0xFF605870);
-        if (on) g.fill(boxX + 3, boxY + 3, boxX + 7, boxY + 7, 0xFF68F09B);
-        labelEllipsis(g, labelText, boxX + 15, y + (h - 8) / 2, w - 22, on ? 0xFFEAECEF : 0xFF9A9AA6);
+        g.fill(boxX, boxY, boxX + 10, boxY + 10, paper ? Manuscript.LIGHT : on ? 0xFF28523A : 0xFF1F1C2A);
+        border(g, boxX, boxY, 10, 10, paper ? Manuscript.MUTED : on ? 0xFF49C97B : 0xFF605870);
+        if (on) g.fill(boxX + 3, boxY + 3, boxX + 7, boxY + 7, paper ? Manuscript.RED : 0xFF68F09B);
+        labelEllipsis(g, labelText, boxX + 15, y + (h - 8) / 2, w - 22, paper ? (on ? Manuscript.INK : Manuscript.MUTED) : on ? 0xFFEAECEF : 0xFF9A9AA6);
         return y + h;
     }
 
@@ -513,8 +540,8 @@ public final class OverlayUi {
         var bounds = hostLayout.safePanelBounds();
         int x = Math.max(bounds.x(), Math.min(bounds.right() - w, choiceAnchorX));
         int y = Math.max(bounds.y(), Math.min(bounds.bottom() - h, choiceAnchorY));
-        g.fill(x, y, x + w, y + h, 0xFF120E1C);
-        border(g, x, y, w, h, 0xFF6B46A8);
+        if (paper) Manuscript.sheet(g, x, y, w, h); else g.fill(x, y, x + w, y + h, 0xFF120E1C);
+        if (!paper) border(g, x, y, w, h, 0xFF6B46A8);
         int rowY = y + 4;
         for (var target : List.copyOf(choices).subList(0, rowCount)) {
             String title = clean(target.marker.name());
@@ -529,17 +556,24 @@ public final class OverlayUi {
     private static List<Component> metadata(MapLandmark value) {
         if (value == null) return List.of();
         var result = new ArrayList<Component>();
-        result.add(Component.literal(clean(value.name())).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
+        var title = Component.literal(clean(value.name()));
+        result.add(paper ? Manuscript.heading(title)
+                : title.withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
         if (value.type() == MapLandmark.Type.PLATFORM) {
-            result.add(text("platform_label", clean(value.symbol())).copy().withStyle(ChatFormatting.GRAY));
+            var platform = text("platform_label", clean(value.symbol()));
+            result.add(paper ? platform : platform.copy().withStyle(ChatFormatting.GRAY));
         }
         if (!value.description().isEmpty()) {
-            result.add(text("routes_label").copy().withStyle(ChatFormatting.GRAY));
+            if (!paper) result.add(text("routes_label").copy().withStyle(ChatFormatting.GRAY));
             for (String route : value.description().split(", ")) {
                 String cleaned = clean(route);
                 if (cleaned.isEmpty()) continue;
                 Integer color = routeColorIndex.resolveRouteColor(cleaned);
-                if (color != null) {
+                if (paper) {
+                    int dye = color == null ? AtlasInk.OAK : AtlasInk.pigment(color);
+                    result.add(Component.literal("◆ ").withColor(dye)
+                            .append(Component.literal(cleaned).withColor(AtlasInk.INK)));
+                } else if (color != null) {
                     result.add(Component.literal("■ ").withStyle(s -> s.withColor(0xFFFFFF & color))
                             .append(Component.literal(cleaned).withStyle(ChatFormatting.WHITE)));
                 } else {
@@ -564,7 +598,7 @@ public final class OverlayUi {
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
-    private static void labelEllipsis(GuiGraphics g, Component value, int x, int y, int maxWidth, int color) {
+    static void labelEllipsis(GuiGraphics g, Component value, int x, int y, int maxWidth, int color) {
         if (maxWidth <= 0) return;
         var font = Minecraft.getInstance().font;
         if (font.width(value) <= maxWidth) {
@@ -581,44 +615,58 @@ public final class OverlayUi {
     private static void action(GuiGraphics g, int x, int y, int w, int h, Component value, boolean enabled, Runnable action) {
         var button = new Button(x, y, w, h, value, enabled, action); buttons.add(button);
         var mc = Minecraft.getInstance(); double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
-        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, enabled ? 0x503A304C : 0x20202020);
-        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, enabled ? 0xDDDDDD : 0x777777);
+        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, paper ? 0x409B4C1B : enabled ? 0x503A304C : 0x20202020);
+        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, paper ? (enabled ? Manuscript.INK : 0xFF876E50) : enabled ? 0xDDDDDD : 0x777777);
     }
 
     private static void renderPanel(GuiGraphics g, int mouseX, int mouseY) {
         var font = Minecraft.getInstance().font;
         var lines = metadata(marker);
         var bounds = hostLayout.safePanelBounds();
-        boolean compact = expanded && height < 260;
+        boolean compact = expanded && (height < 260 || paper && bounds.h() < 220);
         int maxW = Math.max(170, bounds.w());
         panelW = expanded ? Math.min(360, maxW) : Math.min(maxW, Math.max(164, lines.stream().mapToInt(font::width).max().orElse(130) + 22));
-        int metadataHeight = compact ? 29 : 8 + lines.size() * 11;
+        if (paper && expanded) panelW = Math.min(panelW, Math.max(298, bounds.w() / 2));
+        int metadataHeight = (compact ? 29 : 8 + lines.size() * 11) + (paper ? 6 : 0);
         rebuildRows();
+        int rowHeight = paper && rows.stream().noneMatch(row -> row.scheduled() || row.terminating()) ? 17 : ROW_HEIGHT;
         int available = Math.max(80, bounds.h());
         int tableFixed = 32 + (board != null && board.status() != Status.READY ? 12 : 0);
-        visibleRows = expanded ? Math.max(1, Math.min(6, (available - metadataHeight - tableFixed - 25) / ROW_HEIGHT)) : 0;
-        panelH = metadataHeight + (expanded ? tableFixed + visibleRows * ROW_HEIGHT : 5) + 24;
+        visibleRows = expanded ? Math.max(1, Math.min(6, (available - metadataHeight - tableFixed - 25) / rowHeight)) : 0;
+        if (paper && expanded) visibleRows = Math.min(visibleRows, Math.max(3, rows.size()));
+        panelH = metadataHeight + (expanded ? tableFixed + visibleRows * rowHeight : 5) + 24;
         panelX = Math.max(bounds.x(), Math.min(bounds.right() - panelW, anchorX));
         panelY = Math.max(bounds.y(), Math.min(bounds.bottom() - panelH, anchorY));
-        frame(g, panelX, panelY, panelW, panelH);
+        if (paper) {
+            // Prefer below the station when neither page has room alongside it.
+            if (anchorX + panelW > bounds.right()) {
+                if (anchorX - 24 - panelW >= bounds.x()) panelX = anchorX - 24 - panelW;
+                else if (anchorY + 22 + panelH <= bounds.bottom()) panelY = anchorY + 22;
+                else if (anchorY - panelH >= bounds.y()) panelY = anchorY - panelH;
+            }
+            Manuscript.sheet(g, panelX, panelY, panelW, panelH);
+            Manuscript.ribbon(g, panelX + panelW - 30, panelY);
+        } else frame(g, panelX, panelY, panelW, panelH);
 
         int left = panelX + PAD, content = panelW - PAD * 2;
+        if (paper) Manuscript.rule(g, left, panelY + 19, content);
         if (compact) {
-            labelEllipsis(g, lines.isEmpty() ? Component.literal("") : lines.getFirst(), left, panelY + 8, content - 16, 0xFFFF55);
-            labelEllipsis(g, text("routes_summary", marker == null ? "" : clean(marker.description())), left, panelY + 19, content, 0xA0A0A0);
+            labelEllipsis(g, lines.isEmpty() ? Component.literal("") : lines.getFirst(), left, panelY + 8, content - (paper ? 28 : 16), 0xFFFF55);
+            labelEllipsis(g, text("routes_summary", marker == null ? "" : clean(marker.description())), left, panelY + (paper ? 25 : 19), content, paper ? Manuscript.MUTED : 0xA0A0A0);
         } else {
             for (int i = 0; i < lines.size(); i++) {
-                labelEllipsis(g, lines.get(i), left, panelY + 8 + i * 11, content - 15, i == 0 ? 0xFFFF55 : 0xDDDDDD);
+                labelEllipsis(g, lines.get(i), left, panelY + 8 + i * 11 + (paper && i > 0 ? 6 : 0),
+                        content - (paper ? (i == 0 ? 28 : 0) : 15), paper ? Manuscript.INK : i == 0 ? 0xFFFF55 : 0xDDDDDD);
             }
         }
         action(g, panelX + panelW - 18, panelY + 3, 14, 14, Component.literal("×"), true, () -> { selected = null; stop(); });
 
         int y = panelY + metadataHeight;
-        g.fill(left, y, panelX + panelW - PAD, y + 1, 0xFF49424F);
-        if (expanded) renderBoard(g, left, y + 6, content, mouseX, mouseY);
+        g.fill(left, y, panelX + panelW - PAD, y + 1, paper ? Manuscript.RULE : 0xFF49424F);
+        if (expanded) renderBoard(g, left, y + 6, content, mouseX, mouseY, rowHeight);
 
         int footer = panelY + panelH - 22;
-        g.fill(left, footer, panelX + panelW - PAD, footer + 1, 0xFF49424F);
+        g.fill(left, footer, panelX + panelW - PAD, footer + 1, paper ? Manuscript.RULE : 0xFF49424F);
         action(g, left - 2, footer + 2, content / 2, 18, text(expanded ? "collapse" : "expand"), true, () -> { expanded = !expanded; scroll = 0; stop(); });
 
         var runtime = ClientOverlayRuntime.INSTANCE;
@@ -643,8 +691,8 @@ public final class OverlayUi {
                 int choiceX = Math.min(panelX + panelW - choiceW - 4, Math.max(panelX + 4, navX + navW - choiceW));
                 int choiceH = Math.min(Math.max(28, panelH - 28), providers.size() * 20 + 8);
                 int choiceY = Math.max(bounds.y(), footer - choiceH - 2);
-                g.fill(choiceX, choiceY, choiceX + choiceW, choiceY + choiceH, 0xFF130E1D);
-                border(g, choiceX, choiceY, choiceW, choiceH, 0xFF6B46A8);
+                if (paper) Manuscript.sheet(g, choiceX, choiceY, choiceW, choiceH); else g.fill(choiceX, choiceY, choiceX + choiceW, choiceY + choiceH, 0xFF130E1D);
+                if (!paper) border(g, choiceX, choiceY, choiceW, choiceH, 0xFF6B46A8);
                 int rowY = choiceY + 4;
                 for (var provider : providers) {
                     if (rowY + 20 > choiceY + choiceH - 2) break;
@@ -673,7 +721,7 @@ public final class OverlayUi {
         };
     }
 
-    private static void renderBoard(GuiGraphics g, int left, int y, int content, int mouseX, int mouseY) {
+    private static void renderBoard(GuiGraphics g, int left, int y, int content, int mouseX, int mouseY, int rowHeight) {
         var theme = PidsStyle.parse(MTRMapConfig.INSTANCE.pidsStyle.get());
         var font = Minecraft.getInstance().font;
         boolean hasScroll = rows.size() > visibleRows && visibleRows > 0;
@@ -681,53 +729,67 @@ public final class OverlayUi {
 
         var count = Component.literal((Math.min(scroll + 1, rows.size())) + "–" + Math.min(rows.size(), scroll + visibleRows) + " / " + rows.size());
         int countWidth = rows.size() > visibleRows ? font.width(count) + 6 : 0;
-        labelEllipsis(g, text("next_arrivals"), left, y, content - countWidth, theme.destination);
-        if (countWidth > 0) labelEllipsis(g, count, left + content - countWidth + 6, y, countWidth - 6, 0x77727E);
+        if (paper) g.fill(left - 2, y - 2, left + content + 2, y + 10, Manuscript.RED);
+        labelEllipsis(g, text("next_arrivals"), left, y, content - countWidth, paper ? Manuscript.LIGHT : theme.destination);
+        if (countWidth > 0) labelEllipsis(g, count, left + content - countWidth + 6, y, countWidth - 6, paper ? Manuscript.LIGHT : 0x77727E);
         y += 13;
         if (board != null && board.status() != Status.READY) {
-            labelEllipsis(g, text("short." + board.status().name().toLowerCase(Locale.ROOT)), left, y, content, 0xA6A1AA);
+            labelEllipsis(g, text("short." + board.status().name().toLowerCase(Locale.ROOT)), left, y, content, paper ? Manuscript.MUTED : 0xA6A1AA);
             y += 12;
         }
         var cols = PidsBoardModel.columns(tableW);
-        g.fill(left - 2, y - 2, left + tableW + 2, y + 11, 0xFF000000 | theme.header);
-        labelEllipsis(g, text("destination"), left, y, cols.destinationWidth(), 0xC8CAD0);
-        labelEllipsis(g, text("line"), left + cols.line(), y, cols.lineWidth(), 0xC8CAD0);
-        labelEllipsis(g, text("platform_short"), left + cols.platform(), y, cols.platformWidth(), 0xC8CAD0);
+        if (paper && !rows.isEmpty()) {
+            int platformWidth = font.width(text("platform_short"));
+            int destWidth = font.width(text("destination")), lineWidth = font.width(text("line"));
+            for (int i = scroll; i < Math.min(rows.size(), scroll + visibleRows); i++) {
+                var row = rows.get(i);
+                platformWidth = Math.max(platformWidth, font.width(clean(row.platform())));
+                destWidth = Math.max(destWidth, font.width(clean(row.destination())));
+                lineWidth = Math.max(lineWidth, font.width(clean(row.route())) + 8);
+            }
+            cols = PidsBoardModel.bookColumns(tableW, destWidth, lineWidth, platformWidth);
+        }
+        g.fill(left - 2, y - 2, left + tableW + 2, y + 11, paper ? Manuscript.SHADE : 0xFF000000 | theme.header);
+        labelEllipsis(g, text("destination"), left, y, cols.destinationWidth(), paper ? Manuscript.INK : 0xC8CAD0);
+        labelEllipsis(g, text("line"), left + cols.line(), y, cols.lineWidth(), paper ? Manuscript.INK : 0xC8CAD0);
+        labelEllipsis(g, text("platform_short"), left + cols.platform(), y, cols.platformWidth(), paper ? Manuscript.INK : 0xC8CAD0);
         var in = text("in");
-        labelEllipsis(g, in, left + tableW - Math.min(cols.etaWidth(), font.width(in)), y, cols.etaWidth(), 0xC8CAD0);
+        labelEllipsis(g, in, left + tableW - Math.min(cols.etaWidth(), font.width(in)), y, cols.etaWidth(), paper ? Manuscript.INK : 0xC8CAD0);
         y += 13;
         if (rows.isEmpty()) {
             String state = board == null ? (io.github.teamcreating.mtrmap.network.MTRNetworkClient.canSendOverlay() ? "loading" : "unsupported")
                     : board.status() == Status.READY ? "no_service" : "state." + board.status().name().toLowerCase(Locale.ROOT);
-            labelEllipsis(g, text(state), left, y, content, 0xAAA5AE);
+            labelEllipsis(g, text(state), left, y, content, paper ? Manuscript.MUTED : 0xAAA5AE);
             return;
         }
         scroll = Math.min(scroll, Math.max(0, rows.size() - visibleRows));
         for (int i = scroll; i < Math.min(rows.size(), scroll + visibleRows); i++) {
             var row = rows.get(i);
-            int top = y + (i - scroll) * ROW_HEIGHT;
-            if (theme.stripes && i % 2 == 0) g.fill(left - 2, top - 1, left + tableW + 2, top + ROW_HEIGHT - 1, 0xFF171B22);
-            g.fill(left, top + ROW_HEIGHT - 2, left + tableW, top + ROW_HEIGHT - 1, 0xFF29252F);
+            int top = y + (i - scroll) * rowHeight;
+            if (theme.stripes && i % 2 == 0) g.fill(left - 2, top - 1, left + tableW + 2, top + rowHeight - 1, paper ? Manuscript.LIGHT : 0xFF171B22);
+            g.fill(left, top + rowHeight - 2, left + tableW, top + rowHeight - 1, paper ? Manuscript.RULE : 0xFF29252F);
 
             String destStr = clean(row.destination());
             if (destStr.isEmpty()) destStr = "—";
             int destColor = row.eta() == PidsBoardModel.Eta.MISSING ? theme.secondary : theme.destination;
+            if (paper) destColor = row.eta() == PidsBoardModel.Eta.MISSING ? Manuscript.MUTED : Manuscript.INK;
             labelEllipsis(g, Component.literal(destStr), left, top + 2, cols.destinationWidth(), destColor);
 
-            g.fill(left + cols.line(), top + 3, left + cols.line() + 5, top + 8, 0xFF000000 | row.color());
-            labelEllipsis(g, Component.literal(clean(row.route())), left + cols.line() + 8, top + 2, cols.lineWidth() - 8, theme.secondary);
+            if (paper) Manuscript.diamond(g, left + cols.line() + 2, top + 6, 0xFF000000 | AtlasInk.pigment(row.color()));
+            else g.fill(left + cols.line(), top + 3, left + cols.line() + 5, top + 8, 0xFF000000 | row.color());
+            labelEllipsis(g, Component.literal(clean(row.route())), left + cols.line() + 8, top + 2, cols.lineWidth() - 8, paper ? Manuscript.MUTED : theme.secondary);
 
             var platform = Component.literal(clean(row.platform()));
             int platW = Math.min(cols.platformWidth(), font.width(platform));
-            labelEllipsis(g, platform, left + cols.platform() + Math.max(0, (cols.platformWidth() - platW) / 2), top + 2, cols.platformWidth(), theme.destination);
+            labelEllipsis(g, platform, left + cols.platform() + Math.max(0, (cols.platformWidth() - platW) / 2), top + 2, cols.platformWidth(), paper ? Manuscript.INK : theme.destination);
 
             var time = eta(row);
-            labelEllipsis(g, time, left + tableW - Math.min(cols.etaWidth(), font.width(time)), top + 2, cols.etaWidth(), 0xFFD34E);
+            labelEllipsis(g, time, left + tableW - Math.min(cols.etaWidth(), font.width(time)), top + 2, cols.etaWidth(), paper ? Manuscript.RED : 0xFFD34E);
 
             if (row.scheduled() || row.terminating()) {
-                labelEllipsis(g, text(row.terminating() ? "terminating" : "scheduled_short"), left, top + 12, tableW, 0x918C96);
+                labelEllipsis(g, text(row.terminating() ? "terminating" : "scheduled_short"), left, top + 12, tableW, paper ? Manuscript.MUTED : 0x918C96);
             }
-            if (mouseX >= left && mouseX < left + tableW && mouseY >= top && mouseY < top + ROW_HEIGHT
+            if (mouseX >= left && mouseX < left + tableW && mouseY >= top && mouseY < top + rowHeight
                     && !navigationChoices && !layersMenuOpen && pendingTooltip == null) {
                 var details = new ArrayList<Component>();
                 String titleText = destStr.equals("—") ? clean(row.route()) : destStr;
@@ -743,12 +805,12 @@ public final class OverlayUi {
         }
         if (hasScroll) {
             int trackX = left + content - 3;
-            int trackH = visibleRows * ROW_HEIGHT - 2;
-            g.fill(trackX, y, trackX + 2, y + trackH, 0xFF241E2E);
+            int trackH = visibleRows * rowHeight - 2;
+            g.fill(trackX, y, trackX + 2, y + trackH, paper ? Manuscript.SHADE : 0xFF241E2E);
             int thumbH = Math.max(8, (int) Math.round(trackH * ((double) visibleRows / rows.size())));
             int maxOffset = Math.max(1, rows.size() - visibleRows);
             int thumbY = y + (int) Math.round((trackH - thumbH) * ((double) scroll / maxOffset));
-            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, 0xFF7B57B8);
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, paper ? Manuscript.MUTED : 0xFF7B57B8);
         }
     }
 
@@ -873,6 +935,7 @@ public final class OverlayUi {
     }
 
     public static void clear() {
+        paper = stationTip = false;
         stop(); screen = null; dimension = selected = null; marker = null;
         targetCatalog = null; cachedColorData = null; platformStations = Map.of(); routeDestinations = Map.of(); routeColorIndex = LandmarkStyle.RouteColorIndex.EMPTY;
         expanded = press = uiPress = navigationChoices = layersMenuOpen = false;
