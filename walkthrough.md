@@ -517,3 +517,7 @@ Add both targets to CI. The protected Publish job can append the two 1.21.4 pack
 - Added 8 compressed WebP screenshots (`1920x1131`) under `docs/assets/screenshots/` (`hero.webp`, `overview.webp`, `routes-and-tracks.webp`, `pids-british.webp`, `pids-european.webp`, `layers-menu-topright.webp`, `station-hover-hsr.webp`, `platform-details.webp`).
 - Updated `README.md` and `README.zh-CN.md` to v1.6.1 (8 JARs across MC 1.20.1, 1.20.4, 1.21.1, and 1.21.4), adding the screenshot showcase, unified layers popover, `hudDock`, vector landmarks, world-scaled consists, status pill diagnostics, and MC 1.21.4 build commands.
 - Added `docs/distribution/1.6.1/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with public `raw.githubusercontent.com/teamCreating/MTR-Map-Overlay/main/docs/assets/screenshots/*.webp` image URLs.
+
+## 2026-12-26T20:50:01+08:00 (UTC+08:00) Codex — docs: claim Atlas and Surveyor integration work
+
+Start from the merged 1.6.1 baseline. Keep optional hosts isolated and use independent game profiles for validation.
