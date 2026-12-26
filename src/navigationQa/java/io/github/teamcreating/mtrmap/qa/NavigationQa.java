@@ -41,7 +41,8 @@ public final class NavigationQa {
         result.addProperty("languageReloading",mc.getOverlay()!=null);
         var labels=new JsonObject();for(var key:List.of("navigate","navigation_unavailable","expand","collapse","routes","tracks","next_arrivals"))labels.addProperty(key,Component.translatable("mtrmap.ui."+key).getString());result.add("labels",labels);
         result.addProperty("guiWidth",mc.getWindow().getGuiScaledWidth());result.addProperty("guiHeight",mc.getWindow().getGuiScaledHeight());
-        if(mc.screen instanceof io.github.teamcreating.mtrmap.mixin.client.xaero.XaeroWorldMapAccessor map){
+        if(mc.screen!=null && mc.screen.getClass().getName().equals("xaero.map.gui.GuiMap")
+                && mc.screen instanceof io.github.teamcreating.mtrmap.mixin.client.xaero.XaeroWorldMapAccessor map){
             double scale=map.getScale()/((double)mc.getWindow().getWidth()/mc.getWindow().getGuiScaledWidth());
             result.add("mapProjection",JSON.toJsonTree(Map.of("originX",mc.screen.width/2d-map.getCameraX()*scale,"originY",mc.screen.height/2d-map.getCameraZ()*scale,"xStepX",scale,"xStepY",0d,"zStepX",0d,"zStepY",scale)));
         }else if(mc.screen!=null&&mc.screen.getClass().getName().equals("journeymap.client.ui.fullscreen.Fullscreen")){

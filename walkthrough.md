@@ -533,3 +533,7 @@ Share orthographic scene rendering and picking with Xaero. Draw inside each map 
 ## 2026-12-26T21:14:44+08:00 (UTC+08:00) Codex — fix: preserve provider pins and avoid competing simulator hooks
 
 Remove the empty Simulator.sync override shared with MTR Surveyor. Reconcile late provider updates and hide only matching global station pins in a copied Antique Atlas render list. Move the Ember dock clear of coordinates in narrow windows. Added a host layout regression test. First-pass game checks on four targets reached both Atlas maps and the legacy hosts with refreshing boards. Repeat on the updated builds.
+
+## 2026-12-26T21:29:43+08:00 (UTC+08:00) Codex — test: exercise fullscreen Atlas maps without requiring Xaero
+
+Guard the optional Xaero projection in the development QA companion. The former unconditional accessor check failed when inspecting a non-Xaero screen in a profile without Xaero. Add a repeatable native-input check for map opening, layers, zoom, live station boards, visible trains, and dismissal. Wait for trains to enter the viewport to avoid treating an empty window as missing service. Rebuilt the Fabric QA companions for both branches and verified a standalone Atlas run on 1.21.1.
