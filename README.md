@@ -21,6 +21,12 @@
   <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 on Xaero's World Map" width="960">
 </div>
 
+### Optional Atlas support on this development branch (Minecraft 1.21.1)
+
+[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
+
+Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
+
 **MTR Map Overlay** brings your [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) network into **Xaero's World Map** and **JourneyMap**. It reads MTR data directly without relying on MTR Surveyor, drawing physical tracks, color-coded transit lines, world-scaled real-time trains, crisp vector landmarks, and interactive station departure boards.
 
 **Supported versions (`v1.6.1`):** Minecraft **1.20.1 / 1.20.4** (Forge & Fabric) and **1.21.1 / 1.21.4** (NeoForge & Fabric) — 8 JARs total.

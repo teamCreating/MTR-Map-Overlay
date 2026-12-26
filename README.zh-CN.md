@@ -21,6 +21,12 @@
   <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 Xaero 世界地图实机截图" width="960">
 </div>
 
+### 本开发分支的可选地图支持（Minecraft 1.21.1）
+
+[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) 和 [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) 可在全屏地图中使用 MTR 图层、车站到站板和图层控制。[Surveyor](https://modrinth.com/mod/surveyor) 还可向其他前端提供车站地标。Forge 或 NeoForge 下使用 Surveyor 和 Antique Atlas 需要 Connector 和 Forgified Fabric API。多张地图共用 M 键时，请分别设置快捷键。
+
+Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生成。兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
+
 **MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）** 与 **JourneyMap（旅行地图）**。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、全缩放贴轨实时列车、高清矢量地标以及交互式车站 PIDS 到站看板。
 
 **当前支持版本（`v1.6.1`）：** Minecraft **1.20.1 / 1.20.4**（Forge & Fabric）以及 **1.21.1 / 1.21.4**（NeoForge & Fabric）— 全系列共 8 个 JAR。
