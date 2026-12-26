@@ -1,5 +1,7 @@
 # STATE.md — 项目权威状态
 
+- 2026-12-26T21:30:12+08:00 (UTC+08:00), Codex, `feat/atlas-surveyor`. Optional Ember’s Atlas and Antique Atlas 4 fullscreen hosts share the MTR overlay. Surveyor exposes station landmarks and preserves other providers. Verified 1.21.1 Fabric and NeoForge with all four maps, Hoofprint and peer coexistence on Fabric, and MTR Navigation on NeoForge. 1.21.4 received build and artifact checks only. [Validation and limitations](../validation/atlas-surveyor.md).
+
 - 2026-12-08T18:20:00+08:00 (UTC+08:00), Gemini 4 Neon: Refreshed bilingual `README.md` / `README.zh-CN.md`, added 8 compressed WebP screenshots under `docs/assets/screenshots/`, and created `docs/distribution/1.6.1/` (Modrinth Markdown, CurseForge HTML fragments, and short summaries using public `raw.githubusercontent.com` image URLs) for Release `v1.6.1` (including the MC 1.21.4 supplement, 8 JARs total) on branch `docs/v1.6.1-refresh`. Documentation/assets only; no mod code, version, or published binaries changed.
 
 - 2026-12-04T14:08:00+08:00 (UTC+08:00), Gemini 4 Neon: Merged `origin/main` (`cfa922d`), bumped `mod_version` to `1.6.1`, and prepared bilingual release notes at `docs/releases/v1.6.1.md` on `feat/ui-optimization` in preparation for Release `v1.6.1`.

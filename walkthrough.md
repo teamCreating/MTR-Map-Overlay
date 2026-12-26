@@ -537,3 +537,7 @@ Remove the empty Simulator.sync override shared with MTR Surveyor. Reconcile lat
 ## 2026-12-26T21:29:43+08:00 (UTC+08:00) Codex — test: exercise fullscreen Atlas maps without requiring Xaero
 
 Guard the optional Xaero projection in the development QA companion. The former unconditional accessor check failed when inspecting a non-Xaero screen in a profile without Xaero. Add a repeatable native-input check for map opening, layers, zoom, live station boards, visible trains, and dismissal. Wait for trains to enter the viewport to avoid treating an empty window as missing service. Rebuilt the Fabric QA companions for both branches and verified a standalone Atlas run on 1.21.1.
+
+## 2026-12-26T21:30:26+08:00 (UTC+08:00) Codex — docs: record Atlas and Surveyor game tests and compatibility limits
+
+Recorded the production JAR hashes, isolated game profiles, station key counts, board clocks, carriage samples and native screenshots. Updated both README languages to distinguish development artifacts and supported versions. Verified eight builds and artifact checks, four locales, four map hosts on 1.20.1 and 1.21.1, Atlas-only Fabric profiles, and the 1.20.4 controls. The 1.21.4 targets received build checks only. The test profiles used singleplayer copies. Only MTR Navigation registered for the navigation handoff probe. See docs/validation/atlas-surveyor.md for tested combinations, reproduction steps and remaining limits.

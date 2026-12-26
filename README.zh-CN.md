@@ -25,6 +25,8 @@
 
 [Ember’s Atlas](https://modrinth.com/mod/embers-atlas) 和 [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) 可在全屏地图中使用 MTR 图层、车站到站板和图层控制。[Surveyor](https://modrinth.com/mod/surveyor) 还可向其他前端提供车站地标。Forge 或 NeoForge 下使用 Surveyor 和 Antique Atlas 需要 Connector 和 Forgified Fabric API。多张地图共用 M 键时，请分别设置快捷键。
 
+请使用本分支的构建，已发布的 1.6.1 不包含这项功能。其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
+
 Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生成。兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
 
 **MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）** 与 **JourneyMap（旅行地图）**。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、全缩放贴轨实时列车、高清矢量地标以及交互式车站 PIDS 到站看板。
@@ -90,7 +92,7 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 1. 前往 [Releases v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
 2. 安装对应版本的 **MTR** 与任意一款支持的地图模组（Fabric 环境需额外安装 **Fabric API**）。
 3. *（可选但推荐）* 在服务端同样放入匹配的 **MTR Map Overlay** JAR 文件，以启用全维度路网同步、全图实时列车与车站到站看板。*（注意：新版 Mod ID 已统一为 `mtrmap`，升级前请删除旧版 `mtrsurveyor` 文件。）*
-4. 进入游戏并打开全屏地图，可通过 `Routes` / `Tracks` / `MTR ▾`（Xaero）、`TRACKS` / `ROUTES` / `LAYERS`（JourneyMap）或客户端指令控制图层显示。
+4. 进入游戏并打开全屏地图，可通过 `Routes` / `Tracks` / `MTR ▾`（Xaero 或本分支支持的两款 Atlas 地图）、`TRACKS` / `ROUTES` / `LAYERS`（JourneyMap）或客户端指令控制图层显示。
 
 ## 指令与配置
 

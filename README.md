@@ -25,6 +25,8 @@
 
 [Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
 
+Build this branch to try the integration. The published 1.6.1 files predate these changes. Other Surveyor frontends receive station pins only. See [tested versions and screenshots](docs/validation/atlas-surveyor.md).
+
 Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
 
 **MTR Map Overlay** brings your [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) network into **Xaero's World Map** and **JourneyMap**. It reads MTR data directly without relying on MTR Surveyor, drawing physical tracks, color-coded transit lines, world-scaled real-time trains, crisp vector landmarks, and interactive station departure boards.
@@ -88,9 +90,9 @@ Overlay provides the generic Navigate API; compatible third-party mods supply th
 *Note: Xaero's Minimap is not required; if present, it is only used to clean up legacy `[MTR]` waypoints from older releases.*
 
 1. Download the JAR matching your exact Minecraft version and mod loader from [Releases v1.6.1](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.6.1) and drop it into your client's `mods` folder.
-2. Install the matching **MTR** build and at least one supported map mod (**Xaero's World Map** or **JourneyMap**). Fabric users must also install **Fabric API**.
+2. Install the matching **MTR** build and a supported map for your Minecraft version. Fabric users must also install **Fabric API**.
 3. *(Optional, Recommended)* Install the matching **MTR Map Overlay** JAR on the server to enable full-dimension route snapshots, whole-map live trains, and live station boards. *(Note: Both sides use the `mtrmap` mod ID; remove any legacy `mtrsurveyor` JARs before upgrading.)*
-4. Open your fullscreen map. Use `Routes`, `Tracks`, and `MTR ▾` (Xaero), `TRACKS` / `ROUTES` / `LAYERS` (JourneyMap), or client commands to customize layers.
+4. Open your fullscreen map. Use `Routes`, `Tracks`, and `MTR ▾` (Xaero or either Atlas on this branch), `TRACKS` / `ROUTES` / `LAYERS` (JourneyMap), or client commands to customize layers.
 
 ## Commands & Configuration
 
