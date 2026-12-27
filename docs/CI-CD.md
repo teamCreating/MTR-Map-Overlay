@@ -37,10 +37,30 @@ Manifest 记录双分支源码 SHA、源码版本、各目标测试数量、文�
 | `candidate_run_id` | 已下载并验收的成功 Candidate 运行 ID |
 | `validation` | 测试人、时间、八平台人工验收记录或其链接 |
 | `dry_run` | 默认勾选；只读验证，不创建标签或发布 |
+| `distribution` | 默认 `none`，可选择在 GitHub 正式发布后分发到 Modrinth、CurseForge 或两者 |
 
 先保留 `dry_run` 演练，正式发布时取消。真实发布会先锁定 Artifact ID 和 Manifest 摘要，再等待 `github-release` Environment 审批。你批准后，重新下载同一 Artifact、核对全部证据，然后创建 `v版本` → main SHA、`v版本-mc1.20` → compat SHA。八包及验证材料全部上传并核对后，Draft 才转成正式 Release 并设为 Latest。不会重新编译。
 
 已存在标签必须指向同一源码 SHA；附件重试必须同名同哈希。正式发布默认保留已发布版本的附件和标签。对于用户指定的 `v1.6.1` 兼容补充，勾选 `mc1214_supplement`。同一审批流程仅追加两个 1.21.4 JAR 及独立清单和校验文件，使用 `v1.6.1-mc1.21.4` 标记补充包源码。
+
+## Modrinth 和 CurseForge 分发
+
+[Distribute](../.github/workflows/distribute.yml) 使用固定提交的 [mc-publish v3.3.2](https://github.com/Kira-NT/mc-publish/tree/c23376546a97f5ba7984e94445da359459b14419)。[项目与依赖配置](../tools/ci/distribution.json) 对应 [Modrinth](https://modrinth.com/project/ZU7SzyH7) 和 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mtr-map-overlay)。每个目标、每个平台单独上传一个 JAR。Minecraft、加载器、Java 版本与发布目标一致。MTR 为必需依赖，Fabric 包额外要求 Fabric API。Atlas 与 Surveyor 仅在 1.20.1 和 1.21.1 上列为可选依赖。
+
+1. 在 GitHub 仓库 Settings → Environments → `github-release` 下配置所需平台的环境密钥。Modrinth 使用有版本发布权限的 `MODRINTH_TOKEN`，CurseForge 使用上传令牌 `CURSEFORGE_TOKEN`。预演无需这两项密钥。
+2. 分发已有版本时，从 `main` 手动运行 **Distribute**，填写如 `v1.7.0` 的稳定版标签。保留 `dry_run` 可核对计划中的平台、项目、文件与 SHA-256。预演只读 GitHub，无法验证平台令牌或平台上已有的版本。
+3. 需要真实上传时，选 `platform` 为 `both`、`modrinth` 或 `curseforge`，将 `target` 设为 `all` 或单个目标（如 `1.21.1-fabric`），取消 `dry_run` 并审批分发任务。上传成功后，任务摘要会给出版本链接。
+4. 发布新版本时，也可以直接在 **Publish** 里选择 `distribution`。仅在正式 GitHub Release 成功后才调用分发流程。发布预演、历史补充包与 Snapshot 均不会触发分发。分发失败时，GitHub Release 保留原状。
+
+验证步骤会读取两个标签、正式附件、主线标签内的双语更新记录和测试证据，重建并校验候选包。支持从 v1.7.0 开始使用统一八目标清单的正式版。即使 Candidate 临时附件过期也能按原文件分发。
+
+每次上传成功都会按标签、平台和目标保存一份回执，最多保留 90 天。同名有效回执会跳过该任务。若回执过期、曾手动上传或上传后未保存回执，请先在平台确认结果，再单独重试缺失的目标。一个平台缺少密钥时，该平台的任务会失败，其他平台可以继续执行。
+
+手动预演示例
+
+```powershell
+gh workflow run distribute.yml --ref main -f tag=v1.7.0 -f platform=both -f target=all -f dry_run=true
+```
 
 ## 仓库设置与凭证
 
@@ -63,4 +83,4 @@ python tools/verify_platform_matrix.py --compat ../mtrmap-mc120
 python tools/verify_artifacts.py --loader all --minecraft 1.20.4
 ```
 
-两个分支的 `tools/ci`、`build.yml`、`build-target.yml` 必须同步更新。main 另外持有跨分支编排及发布工作流。首期不包含第三方渠道发布和自动启动 Minecraft。
+两个分支共用的构建工具、`build.yml` 和 `build-target.yml` 需同步更新。跨分支编排、GitHub 发布和第三方分发工作流由 main 维护。

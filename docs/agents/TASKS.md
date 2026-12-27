@@ -6,8 +6,8 @@
 
 ## 进行中
 
-### [进行中] mc-publish integration
-- Codex, 2026-12-27T22:52:16+08:00 (UTC+08:00). Integrate optional Modrinth and CurseForge distribution from verified GitHub release assets.
+### [完成] mc-publish integration
+- Codex, 2026-12-27T23:06:52+08:00 (UTC+08:00). Implemented and locally verified the optional distribution workflow in 52ed10c.
 
 ### [完成] Release v1.7.0 preparation
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). Version 9055734, bilingual notes and installation guidance for #34 and #35.
