@@ -14,6 +14,11 @@ on:
         description: 'Validate only; no environment approval, tags or release writes'
         type: boolean
         default: true
+      distribution:
+        description: Also distribute the verified GitHub release to mod stores
+        type: choice
+        options: [none, both, modrinth, curseforge]
+        default: none
       mc1214_supplement:
         description: 'Append only the two MC 1.21.4 builds to the existing v1.6.1 release'
         type: boolean
@@ -81,3 +86,12 @@ jobs:
           args=()
           if [ "$MC1214_SUPPLEMENT" = true ]; then args+=(--mc1214-supplement); fi
           python3 tools/ci/publish.py release --run-id "$CANDIDATE_RUN_ID" --artifact-id "$ARTIFACT_ID" --manifest-sha256 "$MANIFEST_SHA256" --validation "$VALIDATION" "${args[@]}"
+  distribute:
+    needs: [select, release]
+    if: ${{ !inputs.dry_run && !inputs.mc1214_supplement && inputs.distribution != 'none' }}
+    uses: ./.github/workflows/distribute.yml
+    with:
+      tag: v${{ needs.select.outputs.version }}
+      manifest_sha256: ${{ needs.select.outputs.manifest-sha256 }}
+      platform: ${{ inputs.distribution }}
+      dry_run: false

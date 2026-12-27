@@ -569,3 +569,15 @@ Use the requested version across both loaders in each source tree so Gradle expa
 ## 2026-12-26T22:26:00+08:00 (UTC+08:00) Codex — docs: publish bilingual v1.7.0 installation and release notes
 
 Document the two Atlas integrations, Surveyor station markers, and loader requirements for all eight downloads. Distinguish the two Minecraft versions with Atlas support and preserve earlier validation records. Both CI tooling suites passed (21 main and 20 compatibility tests).
+
+## 2026-12-27T22:52:16+08:00 (UTC+08:00) Codex — docs: claim mc-publish integration
+
+Prepare a distribution workflow on the main source tree. Reuse the two-branch release pipeline and preserve existing releases.
+
+## 2026-12-27T23:02:41+08:00 (UTC+08:00) Codex — ci: distribute verified GitHub releases through mc-publish
+
+Added opt-in Modrinth and CurseForge jobs after Publish and a standalone preview or retry path. Restored v1.7.0 from the GitHub release, checked the source tags, eight JARs, notes and test evidence, and verified 16 simulated requests with the pinned action. All 25 tooling tests and actionlint passed. The store tokens are absent and no live uploads were requested or made.
+
+## 2026-12-27T23:07:08+08:00 (UTC+08:00) Codex — docs: describe store approvals and selective retries
+
+Record the opt-in controls, environment secrets and receipt retention. Explain how to preview a stable release and recover a missing target without rebuilding the mod.
