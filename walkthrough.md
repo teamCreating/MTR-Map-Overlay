@@ -597,3 +597,6 @@ Keep the original release evidence intact and select an optional separately appr
 ## 2026-12-27T23:29:13+08:00 (UTC+08:00) Codex — docs: record store changelog acceptance
 
 The approved digest was preserved for all 16 locally simulated uploads with mc-publish 3.3.2. The source release and artifacts remained unchanged.
+
+### 2026-12-28 01:01+08:00 — Codex, Ember themes
+Claim the optional theme binding and reuse the existing ink renderer while preserving Ember controls.
