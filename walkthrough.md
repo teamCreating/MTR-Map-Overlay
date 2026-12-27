@@ -589,3 +589,7 @@ Documented the user's requirement in AGENTS.md so that drafting and release test
 ## 2026-12-27T23:25:45+08:00 (UTC+08:00) Codex — docs: claim approved store notes support
 
 Use the user-approved v1.7.0 draft with five screenshots for Modrinth and CurseForge only. Keep the tagged release and original assets intact.
+
+## 2026-12-27T23:28:14+08:00 (UTC+08:00) Codex — ci: pin approved illustrated store notes by SHA-256
+
+Keep the original release evidence intact and select an optional separately approved store changelog after bundle verification. Preserve the exact reviewed bilingual copy and five image URLs for 1.7.0. All 26 CI tests and actionlint passed.

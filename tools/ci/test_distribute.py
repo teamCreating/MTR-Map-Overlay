@@ -28,6 +28,22 @@ class DistributionTests(unittest.TestCase):
     def plan(self, platform='both', target='all'):
         return distribute.distribution_plan(self.bundle, self.manifest, self.config, platform, target)
 
+    def test_approved_notes_are_separate_from_candidate(self):
+        tagged = self.bundle / 'notes.md'
+        self.assertEqual(distribute.select_notes(self.bundle, self.manifest, ''), tagged)
+        approved = self.bundle / 'docs/distribution/1.7.0/notes.md'
+        approved.parent.mkdir(parents=True)
+        approved.write_bytes(b'Approved notes with screenshots')
+        digest = hashlib.sha256(approved.read_bytes()).hexdigest()
+        selected = distribute.select_notes(self.bundle, self.manifest, digest, self.bundle)
+        self.assertEqual(selected, approved)
+        jobs = distribute.distribution_plan(self.bundle, self.manifest, self.config, 'both', 'all', selected)
+        self.assertEqual({j['notes'] for j in jobs}, {digest})
+        approved.write_bytes(b'Changed notes')
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            distribute.select_notes(self.bundle, self.manifest, digest, self.bundle)
+        self.assertEqual(tagged.read_text(), 'Release notes')
+
     def test_matrix_and_dependencies(self):
         jobs = self.plan()
         self.assertEqual(len(jobs), 2 * len(TARGETS))
