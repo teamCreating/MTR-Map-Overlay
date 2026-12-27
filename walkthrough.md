@@ -593,3 +593,7 @@ Use the user-approved v1.7.0 draft with five screenshots for Modrinth and CurseF
 ## 2026-12-27T23:28:14+08:00 (UTC+08:00) Codex — ci: pin approved illustrated store notes by SHA-256
 
 Keep the original release evidence intact and select an optional separately approved store changelog after bundle verification. Preserve the exact reviewed bilingual copy and five image URLs for 1.7.0. All 26 CI tests and actionlint passed.
+
+## 2026-12-27T23:29:13+08:00 (UTC+08:00) Codex — docs: record store changelog acceptance
+
+The approved digest was preserved for all 16 locally simulated uploads with mc-publish 3.3.2. The source release and artifacts remained unchanged.

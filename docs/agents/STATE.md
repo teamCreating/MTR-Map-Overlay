@@ -1,5 +1,7 @@
 # STATE.md — 项目权威状态
 
+- Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). Distribute accepts notes_sha256 to select separately reviewed store copy after candidate verification. The GitHub release and tags stay unchanged.
+
 - Codex, 2026-12-27T23:06:52+08:00 (UTC+08:00). Publish defaults to GitHub only. Distribute previews existing stable tags and can upload verified files to Modrinth or CurseForge after environment approval. [Distribution guide](../CI-CD.md).
 
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). The approved version is 1.7.0 (9055734). [Release notes](../releases/v1.7.0.md) cover all eight builds. Atlas support applies to Minecraft 1.20.1 and 1.21.1. Earlier in-game captures used the development version before the metadata change.
