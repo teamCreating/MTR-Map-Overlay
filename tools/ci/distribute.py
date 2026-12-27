@@ -16,7 +16,17 @@ CONFIG = Path(__file__).with_name('distribution.json')
 MANIFEST = 'release-manifest.json'
 
 
-def distribution_plan(bundle, manifest, config, platform, target):
+def select_notes(bundle, manifest, expected_hash, root=CONFIG.parents[2]):
+    if not expected_hash:
+        return bundle / 'notes.md'
+    version = manifest['versions']['main']
+    notes = root / 'docs' / 'distribution' / version / 'notes.md'
+    require(sha256(notes) == expected_hash.lower(), 'Approved store notes digest mismatch')
+    return notes
+
+
+def distribution_plan(bundle, manifest, config, platform, target, notes=None):
+    digest = sha256(notes or bundle / 'notes.md')
     projects = config['projects']
     require(platform == 'both' or platform in projects, 'Unknown destination')
     require(target == 'all' or target in TARGETS, 'Unknown target')
@@ -37,7 +47,7 @@ def distribution_plan(bundle, manifest, config, platform, target):
                                  version=version, minecraft=mc, loader=loader,
                                  java=21 if branch == MAIN else 17,
                                  name=f"MTR Map Overlay {version} · {mc} {config['loaders'][loader]}",
-                                 jar=row['jar'], sha256=row['sha256'], notes=sha256(bundle / 'notes.md'),
+                                 jar=row['jar'], sha256=row['sha256'], notes=digest,
                                  dependencies='\n'.join(dependencies)))
     require(jobs, 'Empty distribution plan')
     return jobs
@@ -81,14 +91,18 @@ def main():
     parser.add_argument('--platform', default='both')
     parser.add_argument('--target', default='all')
     parser.add_argument('--manifest-sha256')
+    parser.add_argument('--notes-sha256')
     parser.add_argument('--out', type=Path, default=Path('distribution'))
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         bundle = Path(tmp)
         manifest = restore_release(repository(), args.tag, bundle, args.manifest_sha256)
-        jobs = distribution_plan(bundle, manifest, json.loads(CONFIG.read_text()), args.platform, args.target)
+        notes = select_notes(bundle, manifest, args.notes_sha256)
+        jobs = distribution_plan(bundle, manifest, json.loads(CONFIG.read_text()), args.platform, args.target, notes)
         args.out.mkdir(parents=True, exist_ok=False)
-        for name in {'notes.md'} | {j['jar'] for j in jobs}:
+        shutil.copyfile(notes, args.out / 'notes.md')
+        summary(f"Store notes SHA-256 `{jobs[0]['notes']}`")
+        for name in {j['jar'] for j in jobs}:
             shutil.copyfile(bundle / name, args.out / name)
         summary(f"### {args.tag} distribution plan\n\nManifest SHA-256 `{sha256(bundle / MANIFEST)}`\n\n"
                 "| Store | Project | File | SHA-256 |\n| --- | --- | --- | --- |")

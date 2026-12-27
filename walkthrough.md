@@ -585,3 +585,15 @@ Record the opt-in controls, environment secrets and receipt retention. Explain h
 ## 2026-12-27T23:12:25+08:00 (UTC+08:00) Codex — Release notes approval
 
 Documented the user's requirement in AGENTS.md so that drafting and release testing cannot be mistaken for permission to publish. The user must review and explicitly approve the exact copy and images before publication or live edits, including automated updates. Changes after approval require fresh review. No release or workflow was modified.
+
+## 2026-12-27T23:25:45+08:00 (UTC+08:00) Codex — docs: claim approved store notes support
+
+Use the user-approved v1.7.0 draft with five screenshots for Modrinth and CurseForge only. Keep the tagged release and original assets intact.
+
+## 2026-12-27T23:28:14+08:00 (UTC+08:00) Codex — ci: pin approved illustrated store notes by SHA-256
+
+Keep the original release evidence intact and select an optional separately approved store changelog after bundle verification. Preserve the exact reviewed bilingual copy and five image URLs for 1.7.0. All 26 CI tests and actionlint passed.
+
+## 2026-12-27T23:29:13+08:00 (UTC+08:00) Codex — docs: record store changelog acceptance
+
+The approved digest was preserved for all 16 locally simulated uploads with mc-publish 3.3.2. The source release and artifacts remained unchanged.

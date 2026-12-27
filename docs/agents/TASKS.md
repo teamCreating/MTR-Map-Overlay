@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Approved store notes
+- Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). Added and validated opt-in store notes in f8e77bd.
+
 ### [完成] Release notes approval
 - Codex, 2026-12-27T23:12:25+08:00. Recorded the user's review requirement in AGENTS.md.
 

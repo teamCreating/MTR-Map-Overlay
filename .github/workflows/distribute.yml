@@ -15,6 +15,10 @@ on:
         description: All targets or one manifest target such as 1.21.1-fabric
         type: string
         default: all
+      notes_sha256:
+        description: SHA-256 of the approved docs/distribution/<version>/notes.md (blank uses tagged notes)
+        type: string
+        required: false
       dry_run:
         description: Verify the release and preview the uploads without store access
         type: boolean
@@ -59,9 +63,10 @@ jobs:
           TAG: ${{ inputs.tag }}
           PLATFORM: ${{ inputs.platform }}
           TARGET: ${{ inputs.target || 'all' }}
+          NOTES_SHA256: ${{ inputs.notes_sha256 }}
           EXPECTED: ${{ inputs.manifest_sha256 }}
         run: |
-          python3 tools/ci/distribute.py --tag "$TAG" --platform "$PLATFORM" --target "$TARGET" --manifest-sha256 "$EXPECTED"
+          python3 tools/ci/distribute.py --tag "$TAG" --platform "$PLATFORM" --target "$TARGET" --manifest-sha256 "$EXPECTED" --notes-sha256 "$NOTES_SHA256"
       - id: save
         if: ${{ !inputs.dry_run }}
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
