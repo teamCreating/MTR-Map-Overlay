@@ -573,3 +573,7 @@ Document the two Atlas integrations, Surveyor station markers, and loader requir
 ## 2026-12-27T23:02:08+08:00 (UTC+08:00) Codex — v1.7.0 map screenshots
 
 Keep the four original Minecraft 1.21.1 Fabric captures together so players can compare the same station board across map mods. Visually checked each capture and the existing Hoofprint station marker example.
+
+## 2026-12-27T23:03:47+08:00 (UTC+08:00) Codex — v1.7.0 player guide
+
+Lead with finding a platform and checking arrivals in English and Chinese. Pair the four full maps for comparison and show Hoofprint separately because Surveyor supplies station markers. Pinned the screenshots to Git revisions, compared all five downloads with their original files, and verified that GitHub rendered five images. Read back the published body to confirm the original installation guidance and CI acceptance record remain intact.
