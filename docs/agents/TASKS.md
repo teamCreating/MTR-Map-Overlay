@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] Approved store notes
+- Codex, 2026-12-27T23:25:37+08:00 (UTC+08:00). Enable distribution of the exact approved bilingual v1.7.0 notes and five images without changing the GitHub release.
+
 ### [完成] Release notes approval
 - Codex, 2026-12-27T23:12:25+08:00. Recorded the user's review requirement in AGENTS.md.
 
