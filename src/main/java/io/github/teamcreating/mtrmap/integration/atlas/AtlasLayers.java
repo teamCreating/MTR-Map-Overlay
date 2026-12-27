@@ -62,7 +62,7 @@ public final class AtlasLayers {
             double maxX = v.worldX(v.right() + 16), maxZ = v.worldZ(v.bottom() + 16);
             List<MapCar> cars = config.trainCarsEnabled.get() && ViewRenderer.trains(key)
                     ? ClientTrainStream.cars(key, minX, minZ, maxX, maxZ, v.scale()) : List.of();
-            var cache = host == Host.EMBER ? ClientPlanarScenes.EMBER : ClientPlanarScenes.ANTIQUE;
+            var cache = host == Host.EMBER ? ClientPlanarScenes.ember(v.style()) : ClientPlanarScenes.ANTIQUE;
             var scene = cache.get(data, data.tracks, data.routePalette, data.trackPatterns, cars,
                     config.trackLinesEnabled.get(), config.routeLinesEnabled.get(), v.scale(), minX, minZ, maxX, maxZ);
             int width = g.guiWidth(), height = g.guiHeight();
@@ -72,7 +72,7 @@ public final class AtlasLayers {
             RenderSystem.disableCull();
             try { g.flush(); } finally { RenderSystem.enableCull(); }
             LandmarkRenderer.render(g, data, OverlayUi.routeColorIndex(data), v.scale(), v::x, v::y, width, height,
-                    OverlayUi.selectedStationId(), OverlayUi.hoveredLandmarkId(mx, my), host == Host.ANTIQUE);
+                    OverlayUi.selectedStationId(), OverlayUi.hoveredLandmarkId(mx, my), v.style().paper());
             g.flush();
             if (v.contains(mx, my) && !OverlayUi.blocks(mx, my) && !OverlayUi.hasPoint(mx, my)) {
                 double x = v.worldX(mx), z = v.worldZ(my);

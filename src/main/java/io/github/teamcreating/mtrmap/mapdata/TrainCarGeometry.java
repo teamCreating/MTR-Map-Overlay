@@ -31,7 +31,7 @@ public final class TrainCarGeometry {
         final double halfLength = length / 2 - Math.min(END_INSET_BLOCKS, length / 4);
         final double endBorder = Math.min(BORDER_BLOCKS, halfLength / 2);
         final Symbol symbol = new Symbol(car, sink, x, z, dx / length, dz / length);
-        if (style == PlanarMapCache.Style.ANTIQUE) {
+        if (style.paper()) {
             var body = symbol.rect(-halfWidth, -halfLength, halfWidth, halfLength, AtlasInk.INK);
             double rim = Math.min(halfWidth * .42, Math.max(BORDER_BLOCKS, .95 / scale));
             double w = halfWidth - rim, l = halfLength - Math.min(rim, halfLength / 2);

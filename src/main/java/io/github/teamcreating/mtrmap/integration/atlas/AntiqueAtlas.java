@@ -1,5 +1,7 @@
 package io.github.teamcreating.mtrmap.integration.atlas;
 
+import io.github.teamcreating.mtrmap.mapdata.PlanarMapCache.Style;
+
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Host;
 import net.minecraft.client.gui.GuiGraphics;
@@ -81,7 +83,7 @@ public final class AntiqueAtlas {
             var slot = AtlasViewport.Bookmark.place((int) listX.invoke(box), (int) listY.invoke(box), tabW, tabH,
                     gap, ((java.util.List<?>) bookmarks.get(map)).size(), (int) viewport.invoke(box), arrow);
             var view = new AtlasViewport((double) x.invoke(map, 0d), (double) z.invoke(map, 0d),
-                    (double) scale.invoke(map), left, top, left + (int) width.invoke(map), top + (int) height.invoke(map), slot);
+                    (double) scale.invoke(map), left, top, left + (int) width.invoke(map), top + (int) height.invoke(map), slot, Style.ANTIQUE);
             var dimension = ((ResourceKey<?>) dim.invoke(map)).location();
             // AtlasScreen enters this callback in book space, with its map scissor already active.
             g.pose().pushPose();

@@ -1,5 +1,7 @@
 package io.github.teamcreating.mtrmap.integration.atlas;
 
+import io.github.teamcreating.mtrmap.mapdata.PlanarMapCache.Style;
+
 import io.github.teamcreating.mtrmap.MTRMap;
 import io.github.teamcreating.mtrmap.extension.OverlayHostLayout.Host;
 import net.minecraft.client.Minecraft;
@@ -17,6 +19,33 @@ public final class EmberAtlas {
     private static boolean failed;
     private final Field dimension, zoom;
     private final Method x, z, markers, radius;
+
+    private Method currentTheme, mapMode;
+    private boolean themeUnavailable;
+
+    // Read the effective mode after resource packs and server rules have resolved the theme.
+    // The theme API is optional even when the camera binding is available.
+    private Style style() {
+        if (themeUnavailable) return Style.DEFAULT;
+        try {
+            if (currentTheme == null) {
+                var themes = Class.forName("dev.tysontheember.embersatlas.client.Themes");
+                currentTheme = themes.getMethod("current");
+                mapMode = currentTheme.getReturnType().getMethod("mode");
+            }
+            var theme = currentTheme.invoke(null);
+            if (theme == null || !(mapMode.invoke(theme) instanceof Enum<?> mode)) return Style.DEFAULT;
+            return switch (mode.name()) {
+                case "VANILLA" -> Style.PARCHMENT;
+                case "ANTIQUE" -> Style.ANTIQUE;
+                default -> Style.DEFAULT;
+            };
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            themeUnavailable = true;
+            MTRMap.LOGGER.warn("[MTRMap] Ember theme unavailable, using default overlay styling", ex);
+            return Style.DEFAULT;
+        }
+    }
 
     private EmberAtlas(Class<?> screen) throws ReflectiveOperationException {
         dimension = screen.getDeclaredField("viewDimension");
@@ -58,6 +87,6 @@ public final class EmberAtlas {
             bottom = Math.min(bottom, py + r);
             if (right <= left || bottom <= top) return;
         }
-        AtlasLayers.draw(Host.EMBER, g, dim, new AtlasViewport(ox, oy, scale, left, top, right, bottom), mx, my);
+        AtlasLayers.draw(Host.EMBER, g, dim, new AtlasViewport(ox, oy, scale, left, top, right, bottom, null, style()), mx, my);
     }
 }

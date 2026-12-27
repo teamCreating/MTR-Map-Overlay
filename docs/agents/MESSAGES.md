@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-28T01:03:34+08:00 — Implemented Ember theme switching for the 1.7.1 plan. Parchment uses warm ink and Antique adds rail hatching. Both use paper UI with Ember's existing dock. Validation deferred by request.
+
 - Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). The user approved docs/distribution/1.7.0/notes.md for both stores. The verified SHA-256 is fb3effa7425a14b5299a4f7bef084ebe0c1e14b392d875967ce11c164e10bda5. Any edits require renewed approval.
 
 - Codex, 2026-12-27T23:12:25+08:00. The user must review and explicitly approve the final release notes before publication or any live edit. See AGENTS.md §0.5.

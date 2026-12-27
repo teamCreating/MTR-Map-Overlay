@@ -1,5 +1,7 @@
 # STATE.md — 项目权威状态
 
+- Codex, 2026-12-28T01:03:34+08:00 — Implemented Ember theme switching for the 1.7.1 plan. Parchment uses warm ink and Antique adds rail hatching. Both use paper UI with Ember's existing dock. Validation deferred by request.
+
 - Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). Distribute accepts notes_sha256 to select separately reviewed store copy after candidate verification. The GitHub release and tags stay unchanged.
 
 - Codex, 2026-12-27T23:06:52+08:00 (UTC+08:00). Publish defaults to GitHub only. Distribute previews existing stable tags and can upload verified files to Modrinth or CurseForge after environment approval. [Distribution guide](../CI-CD.md).

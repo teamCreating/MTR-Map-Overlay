@@ -189,4 +189,5 @@
 - [完成] 全网同步（方案C）+ 轨道层 + 路径层重建 — ZCode，2026-09-05，commits 1e9ef5f..100bfab
 - [完成] 回退事故排查与仓库健康验证 — ZCode，2026-09-16（HEAD 无损，详见 AGENTS.md §4）
 
-### [进行中] Ember theme integration for 1.7.1 — Codex, 2026-12-28 01:01+08:00
+### [完成] Ember theme integration for 1.7.1 — Codex, 2026-12-28 01:01+08:00
+- Codex, 2026-12-28T01:03:34+08:00 — Implemented Ember theme switching for the 1.7.1 plan. Parchment uses warm ink and Antique adds rail hatching. Both use paper UI with Ember's existing dock. Validation deferred by request. Claim 72a80af, implementation in this commit.
