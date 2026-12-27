@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-27T23:12:25+08:00. The user must review and explicitly approve the final release notes before publication or any live edit. See AGENTS.md §0.5.
+
 - Codex, 2026-12-27T23:06:52+08:00 (UTC+08:00). Local checks passed for v1.7.0 with eight verified JARs and 16 simulated mc-publish requests. Configure MODRINTH_TOKEN and CURSEFORGE_TOKEN in github-release before live distribution. [Distribution guide](../CI-CD.md).
 
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). The approved version is 1.7.0 (9055734). [Release notes](../releases/v1.7.0.md) cover all eight builds. Atlas support applies to Minecraft 1.20.1 and 1.21.1. Earlier in-game captures used the development version before the metadata change.

@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Release notes approval
+- Codex, 2026-12-27T23:12:25+08:00. Recorded the user's review requirement in AGENTS.md.
+
 ### [完成] mc-publish integration
 - Codex, 2026-12-27T23:06:52+08:00 (UTC+08:00). Implemented and locally verified the optional distribution workflow in 52ed10c.
 

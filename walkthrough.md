@@ -581,3 +581,7 @@ Added opt-in Modrinth and CurseForge jobs after Publish and a standalone preview
 ## 2026-12-27T23:07:08+08:00 (UTC+08:00) Codex — docs: describe store approvals and selective retries
 
 Record the opt-in controls, environment secrets and receipt retention. Explain how to preview a stable release and recover a missing target without rebuilding the mod.
+
+## 2026-12-27T23:12:25+08:00 (UTC+08:00) Codex — Release notes approval
+
+Documented the user's requirement in AGENTS.md so that drafting and release testing cannot be mistaken for permission to publish. The user must review and explicitly approve the exact copy and images before publication or live edits, including automated updates. Changes after approval require fresh review. No release or workflow was modified.
