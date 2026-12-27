@@ -124,4 +124,5 @@
 - MC 1.20.4 JourneyMap 5 工具栏 icon 参数修复初始化异常。四目标 build、每个 25 项测试与产物检查通过；mod、pack、metadata 均为 1.5.1。
 - 代码/QA commit `4fce1a6` 已推送。本次打包的四个以 1.5.1 标注并包含 MC / MTR / loader 范围的 JAR 已加入 GitHub v1.5.1 release；保留原两个附件并更新中英文说明。production JAR 独立启动和跨机器联机未验证。
 
-### [进行中] Ember theme integration for 1.7.1 — Codex, 2026-12-28 01:01+08:00
+### [完成] Ember theme integration for 1.7.1 — Codex, 2026-12-28 01:01+08:00
+- Codex, 2026-12-28T01:03:38+08:00 — Implemented Ember theme switching for the 1.7.1 plan. Parchment uses warm ink and Antique adds rail hatching. Both use paper UI with Ember's existing dock. Validation deferred by request. Claim 293f931, implementation in this commit.

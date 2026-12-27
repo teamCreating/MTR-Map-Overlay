@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-28T01:03:38+08:00 — Implemented Ember theme switching for the 1.7.1 plan. Parchment uses warm ink and Antique adds rail hatching. Both use paper UI with Ember's existing dock. Validation deferred by request.
+
 - Codex, 2026-12-27T23:12:28+08:00. The user must review and explicitly approve the final release notes before publication or any live edit. See AGENTS.md §0.5.
 
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). The approved version is 1.7.0 (5af71b9). [Release notes](../releases/v1.7.0.md) cover all eight builds. Atlas support applies to Minecraft 1.20.1 and 1.21.1. Earlier in-game captures used the development version before the metadata change.

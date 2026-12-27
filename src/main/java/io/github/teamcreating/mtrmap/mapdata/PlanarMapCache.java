@@ -8,7 +8,11 @@ import java.util.HashMap;
 /** Bounded, render-thread viewport cache. Static geometry and car pose revisions are independent. */
 public final class PlanarMapCache {
     public static final int DEFAULT_MAX_QUADS = 100_000;
-    enum Style { DEFAULT, ANTIQUE }
+    public enum Style {
+        DEFAULT, PARCHMENT, ANTIQUE;
+
+        public boolean paper() { return this != DEFAULT; }
+    }
     private final Style style;
     private final int maxQuads;
     private WeakReference<Object> source;

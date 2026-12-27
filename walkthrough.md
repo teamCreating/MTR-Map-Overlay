@@ -514,3 +514,6 @@ Documented the user's requirement in AGENTS.md so that drafting and release test
 
 ### 2026-12-28 01:01+08:00 — Codex, Ember themes
 Claim the optional theme binding and reuse the existing ink renderer while preserving Ember controls.
+
+### 2026-12-28T01:03:38+08:00 — Codex, Ember map themes for 1.7.1
+Read the effective mode from Ember's current theme on each world map frame so resource packs and server selection are respected. Pass the style through the viewport to keep geometry, markers and the UI in sync. Replace the bounded Ember cache on mode changes. Use warm outlined routes on parchment and add sleepers on antique maps. Keep bookmark placement specific to the book host. The optional theme binding falls back to modern styling independently of camera support. Version metadata unchanged. Build, tests and gameplay verification deferred by request.

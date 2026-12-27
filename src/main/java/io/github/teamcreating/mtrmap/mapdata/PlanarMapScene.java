@@ -104,7 +104,7 @@ public final class PlanarMapScene {
             Map<String, TrackPatternLayout.Placement> patterns, boolean showTracks, boolean showRoutes,
             double scale, double minX, double minZ, double maxX, double maxZ,
             PlanarMapCache.Style style, java.util.function.UnaryOperator<MapTrack> tessellator) {
-        boolean ink = style == PlanarMapCache.Style.ANTIQUE;
+        boolean ink = style.paper();
         if (!Double.isFinite(scale) || scale <= 0) return List.of();
         final List<Quad> result = new ArrayList<>();
         // Native curves are tessellated only on static-cache rebuilds, after coarse
@@ -138,7 +138,7 @@ public final class PlanarMapScene {
                     RouteRibbonGeometry.drawStrip(track, placement, width + .65 / scale, scale, minX, minZ, maxX, maxZ,
                             (a, b, c, d, e, f, g, h, color, alpha) ->
                                     addTo(result, a, b, c, d, e, f, g, h, AtlasInk.PAPER, alpha, null));
-                    if (showTracks) AtlasInk.sleepers(result, track, placement, width, scale, minX, minZ, maxX, maxZ);
+                    if (showTracks && style == PlanarMapCache.Style.ANTIQUE) AtlasInk.sleepers(result, track, placement, width, scale, minX, minZ, maxX, maxZ);
                 }
                 RouteRibbonGeometry.drawStrip(track, patterns.getOrDefault(track.id, TrackPatternLayout.Placement.DEFAULT),
                         showRoutes ? profiles.get(track.id) : null, width, scale, minX, minZ, maxX, maxZ,

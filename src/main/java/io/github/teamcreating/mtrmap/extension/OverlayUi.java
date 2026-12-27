@@ -137,7 +137,8 @@ public final class OverlayUi {
         var mc = Minecraft.getInstance();
         if (screen != mc.screen || !Objects.equals(dimension, dim)) { clear(); screen = mc.screen; dimension = dim; }
         if (screen == null) return;
-        paper = host == OverlayHostLayout.Host.ANTIQUE;
+        paper = viewport != null && viewport.style().paper();
+        boolean bookmark = viewport != null && viewport.bookmark() != null;
         stationTip = false;
         boolean wasBlocked = blocks(mouseX, mouseY);
         lastSeen = System.nanoTime(); width = g.guiWidth(); height = g.guiHeight(); buttons.clear(); targets.clear();
@@ -239,7 +240,7 @@ public final class OverlayUi {
             }
 
             if (!markers) {
-                if (paper && viewport != null && viewport.bookmark() != null) {
+                if (bookmark) {
                     var tab = viewport.bookmark();
                     var slot = new OverlayHostLayout.Rect(tab.x(), tab.y(), tab.width(), tab.height());
                     var page = new OverlayHostLayout.Rect(viewport.left(), viewport.top(),
@@ -280,7 +281,7 @@ public final class OverlayUi {
             }
 
             if (layersMenuOpen) {
-                renderLayersMenu(g, markers || paper);
+                renderLayersMenu(g, markers || bookmark, bookmark);
             }
 
             if (!blocks(mouseX, mouseY) && MTRMapConfig.INSTANCE.enabled.get()) {
@@ -387,19 +388,29 @@ public final class OverlayUi {
         var b = new Button(x, y, w, h, lbl, true, action);
         buttons.add(b);
         boolean hovered = b.contains(mouseX, mouseY) || focus == buttons.size() - 1;
-        int bg = !overlayEnabled ? 0xCC111419 : hovered ? 0xF21E2632 : 0xEB141A22;
-        int borderColor = hovered ? 0xFFFFFFFF
-                : !overlayEnabled ? 0xFF3A3F47
-                : active ? (accentPurple ? 0xFF7B57B8 : 0xFF4CA873) : 0xFF454E5B;
-        int barColor = !overlayEnabled ? 0xFF4E5560
-                : accentPurple ? (active ? 0xFF8C62D6 : 0xFF5D4B82)
-                : (active ? 0xFF38C46D : 0xFFB83E54);
+        int txtColor;
+        if (paper) {
+            Manuscript.sheet(g, x, y, w, h);
+            if (hovered) border(g, x, y, w, h, Manuscript.RED);
+            int cx = x + 10, cy = y + h / 2;
+            Manuscript.diamond(g, cx, cy, overlayEnabled ? Manuscript.RED : Manuscript.MUTED);
+            if (!active || !overlayEnabled) g.fill(cx - 1, cy - 1, cx + 2, cy + 2, Manuscript.LIGHT);
+            txtColor = overlayEnabled && (active || hovered || accentPurple) ? Manuscript.INK : Manuscript.MUTED;
+        } else {
+            int bg = !overlayEnabled ? 0xCC111419 : hovered ? 0xF21E2632 : 0xEB141A22;
+            int borderColor = hovered ? 0xFFFFFFFF
+                    : !overlayEnabled ? 0xFF3A3F47
+                    : active ? (accentPurple ? 0xFF7B57B8 : 0xFF4CA873) : 0xFF454E5B;
+            int barColor = !overlayEnabled ? 0xFF4E5560
+                    : accentPurple ? (active ? 0xFF8C62D6 : 0xFF5D4B82)
+                    : (active ? 0xFF38C46D : 0xFFB83E54);
 
-        g.fill(x, y, x + w, y + h, bg);
-        border(g, x, y, w, h, borderColor);
-        g.fill(x + 1, y + 1, x + 3, y + h - 1, barColor);
-        g.blit(glyph, x + 5, y + (h - 12) / 2, 12, 12, 0, 0, 16, 16, 16, 16);
-        int txtColor = !overlayEnabled ? 0xFF7A808A : active || hovered ? 0xFFF0F4F8 : 0xFFB0B8C4;
+            g.fill(x, y, x + w, y + h, bg);
+            border(g, x, y, w, h, borderColor);
+            g.fill(x + 1, y + 1, x + 3, y + h - 1, barColor);
+            g.blit(glyph, x + 5, y + (h - 12) / 2, 12, 12, 0, 0, 16, 16, 16, 16);
+            txtColor = !overlayEnabled ? 0xFF7A808A : active || hovered ? 0xFFF0F4F8 : 0xFFB0B8C4;
+        }
         labelEllipsis(g, lbl, x + 20, y + (h - 8) / 2, w - 24, txtColor);
 
         if (b.contains(mouseX, mouseY) && !layersMenuOpen && pendingTooltip == null) {
@@ -439,7 +450,7 @@ public final class OverlayUi {
         }
     }
 
-    private static void renderLayersMenu(GuiGraphics g, boolean markers) {
+    private static void renderLayersMenu(GuiGraphics g, boolean markers, boolean bookmark) {
         var c = MTRMapConfig.INSTANCE;
         var bounds = hostLayout.safePanelBounds();
         int rowCount = markers ? 9 : 10;
@@ -448,7 +459,7 @@ public final class OverlayUi {
         int menuH = rowCount * rowH + 18;
         int menuW = Math.min(204, Math.max(156, width - 16));
         int mx, my;
-        if (paper) {
+        if (bookmark) {
             var slot = hostLayout.dockArea();
             mx = Math.min(width - menuW - 4, slot.right() + 3);
             my = Math.max(4, Math.min(height - menuH - 4, slot.y() - 4));

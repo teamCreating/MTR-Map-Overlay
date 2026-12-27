@@ -1,10 +1,12 @@
 package io.github.teamcreating.mtrmap.integration.atlas;
 
+import io.github.teamcreating.mtrmap.mapdata.PlanarMapCache.Style;
+
 /** Both atlases use north-up orthographic coordinates in scaled GUI pixels. */
 public record AtlasViewport(double originX, double originY, double scale, int left, int top, int right, int bottom,
-                            Bookmark bookmark) {
+                            Bookmark bookmark, Style style) {
     public AtlasViewport(double originX, double originY, double scale, int left, int top, int right, int bottom) {
-        this(originX, originY, scale, left, top, right, bottom, null);
+        this(originX, originY, scale, left, top, right, bottom, null, Style.DEFAULT);
     }
 
     public record Bookmark(int x, int y, int width, int height) {
