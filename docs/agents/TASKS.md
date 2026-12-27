@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Release notes approval
+- Codex, 2026-12-27T23:12:28+08:00. Recorded the user's review requirement in AGENTS.md.
+
 ### [完成] Release v1.7.0 preparation
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). Version 5af71b9, bilingual notes and installation guidance for #34 and #35.
 

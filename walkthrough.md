@@ -507,3 +507,7 @@ Use the requested version across both loaders in each source tree so Gradle expa
 ## 2026-12-26T22:26:01+08:00 (UTC+08:00) Codex — docs: publish bilingual v1.7.0 installation and release notes
 
 Document the two Atlas integrations, Surveyor station markers, and loader requirements for all eight downloads. Distinguish the two Minecraft versions with Atlas support and preserve earlier validation records. Both CI tooling suites passed (21 main and 20 compatibility tests).
+
+## 2026-12-27T23:12:28+08:00 (UTC+08:00) Codex — Release notes approval
+
+Documented the user's requirement in AGENTS.md so that drafting and release testing cannot be mistaken for permission to publish. The user must review and explicitly approve the exact copy and images before publication or live edits, including automated updates. Changes after approval require fresh review. No release or workflow was modified.
