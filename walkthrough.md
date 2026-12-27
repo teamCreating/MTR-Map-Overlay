@@ -511,3 +511,6 @@ Document the two Atlas integrations, Surveyor station markers, and loader requir
 ## 2026-12-27T23:12:28+08:00 (UTC+08:00) Codex — Release notes approval
 
 Documented the user's requirement in AGENTS.md so that drafting and release testing cannot be mistaken for permission to publish. The user must review and explicitly approve the exact copy and images before publication or live edits, including automated updates. Changes after approval require fresh review. No release or workflow was modified.
+
+### 2026-12-28 01:01+08:00 — Codex, Ember themes
+Claim the optional theme binding and reuse the existing ink renderer while preserving Ember controls.
