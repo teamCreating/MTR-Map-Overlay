@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-27T23:12:28+08:00. The user must review and explicitly approve the final release notes before publication or any live edit. See AGENTS.md §0.5.
+
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). The approved version is 1.7.0 (5af71b9). [Release notes](../releases/v1.7.0.md) cover all eight builds. Atlas support applies to Minecraft 1.20.1 and 1.21.1. Earlier in-game captures used the development version before the metadata change.
 
 - 2026-12-26T22:20:50+08:00 (UTC+08:00), Codex. The book now places its layer control next to native pins. Use tools/atlas_runtime_qa.py with the appropriate installed hosts for regressions. The earlier atlas-surveyor report predates this skin. Version and release status unchanged. [Game captures and test results](../validation/antique-atlas.md).
