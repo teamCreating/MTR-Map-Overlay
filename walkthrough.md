@@ -569,3 +569,7 @@ Use the requested version across both loaders in each source tree so Gradle expa
 ## 2026-12-26T22:26:00+08:00 (UTC+08:00) Codex — docs: publish bilingual v1.7.0 installation and release notes
 
 Document the two Atlas integrations, Surveyor station markers, and loader requirements for all eight downloads. Distinguish the two Minecraft versions with Atlas support and preserve earlier validation records. Both CI tooling suites passed (21 main and 20 compatibility tests).
+
+## 2026-12-27T23:02:08+08:00 (UTC+08:00) Codex — v1.7.0 map screenshots
+
+Keep the four original Minecraft 1.21.1 Fabric captures together so players can compare the same station board across map mods. Visually checked each capture and the existing Hoofprint station marker example.

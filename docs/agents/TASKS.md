@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [进行中] v1.7.0 player guide
+- Codex, 2026-12-27T23:01:36+08:00. Add a bilingual introduction and in-game map screenshots.
+
 ### [完成] Release v1.7.0 preparation
 - Codex, 2026-12-26T22:25:53+08:00 (UTC+08:00). Version 9055734, bilingual notes and installation guidance for #34 and #35.
 
