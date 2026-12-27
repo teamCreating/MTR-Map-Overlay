@@ -18,20 +18,10 @@
     <a href="https://www.curseforge.com/minecraft/mc-mods/mtr-map-overlay"><img src="docs/assets/badges/curseforge-cozy.svg" alt="Available on CurseForge" height="56"></a>
   </p>
 
-  <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 on Xaero's World Map" width="960">
+  <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.7.0 on Xaero's World Map" width="960">
 </div>
 
-### Optional Atlas support in v1.7.0 (Minecraft 1.20.1 / 1.21.1)
-
-[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) and [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) use the fullscreen MTR layers, station boards and shared controls. [Surveyor](https://modrinth.com/mod/surveyor) also receives station landmarks for its map frontends. On Forge or NeoForge, Surveyor and Antique Atlas require Connector and Forgified Fabric API. Assign distinct map keys if several maps share M.
-
-In Antique Atlas 4, open the red railway bookmark on the left to control the layers. Hover a station to read the note, then click it and choose **Expand** for arrivals. [See in-game screenshots](docs/validation/antique-atlas.md).
-
-Other Surveyor frontends receive station pins only. See [tested versions and screenshots](docs/validation/atlas-surveyor.md).
-
-Codex generated the Atlas compatibility code, Surveyor station bridge and their tests with AI assistance. This independent integration is maintained by MTR Map Overlay. Please report compatibility problems here.
-
-**MTR Map Overlay** brings your [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) network into **Xaero's World Map** and **JourneyMap**. It reads MTR data directly without relying on MTR Surveyor, drawing physical tracks, color-coded transit lines, world-scaled real-time trains, crisp vector landmarks, and interactive station departure boards.
+**MTR Map Overlay** brings your [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) network into **Xaero's World Map**, **JourneyMap**, and—on Minecraft **1.20.1 / 1.21.1**—optional [**Ember’s Atlas**](https://modrinth.com/mod/embers-atlas) and [**Antique Atlas 4**](https://modrinth.com/mod/antique-atlas-4), plus [**Surveyor**](https://modrinth.com/mod/surveyor) station pins. It reads MTR data directly without relying on MTR Surveyor, drawing physical tracks, color-coded transit lines, world-scaled real-time trains, crisp vector landmarks, and interactive station departure boards.
 
 **Supported versions (`v1.7.0`):** Minecraft **1.20.1 / 1.20.4** (Forge & Fabric) and **1.21.1 / 1.21.4** (NeoForge & Fabric) — 8 JARs total.
 
@@ -41,6 +31,12 @@ Codex generated the Atlas compatibility code, Surveyor station bridge and their 
 | :--- | :--- |
 | **Xaero's World Map** | Physical rails, route ribbons, world-scaled live trains, vector station/platform/depot icons, host-safe `Routes` / `Tracks` / `MTR ▾` controls, shared layers popover, and pinned station cards with live PIDS arrivals. |
 | **JourneyMap** | Fullscreen rails, shared-route bands, world-scaled live trains, vector landmarks, and station boards. Includes native `TRACKS`, `ROUTES`, and `LAYERS` toolbar toggles (supports JourneyMap 5 & 6). |
+| **Ember’s Atlas** *(1.20.1 / 1.21.1)* | Fullscreen MTR tracks, parallel route ribbons, world-scaled live trains, vector landmarks, live station boards, and shared `Routes` / `Tracks` / `MTR ▾` controls with layers popover. |
+| **Antique Atlas 4** *(1.20.1 / 1.21.1)* | Manuscript visual style with inked rails, track-phased hatching/ties (hidden at overview zoom), stamped station marks, woodcut carriages, folded paper tooltips, parchment station arrival ledger, and a left-side red railway bookmark to control layers. |
+| **Surveyor** *(1.20.1 / 1.21.1)* | Shares station landmarks (station pins only, e.g. hovering a station pin in Hoofprint shows its name) with Surveyor frontends while preserving existing station providers (such as `mtrsurveyor:train_station/`). |
+
+- **Optional Atlas & Surveyor Support (MC 1.20.1 / 1.21.1):** In **Antique Atlas 4**, open the red railway bookmark in the left column to manage layers; hover a station to read its note, then click it and choose **Expand** for parchment arrival boards. **Ember’s Atlas** uses the shared `MTR ▾` menu. On Forge or NeoForge, **Surveyor** and **Antique Atlas 4** require **Sinytra Connector** and **Forgified Fabric API** (NeoForge `21.1.262+` on 1.21.1). Assign distinct keybinds if multiple maps share `M`. See [Antique Atlas captures](docs/validation/antique-atlas.md) and [Atlas/Surveyor test matrix](docs/validation/atlas-surveyor.md).
+  > *AI-assistance disclosure:* The Atlas compatibility code, Surveyor station bridge, and their tests were generated with AI assistance (Codex). This independent integration is maintained by MTR Map Overlay; please report compatibility issues to MTR Map Overlay.
 
 - **Unified HUD & Shared Layers Popover:** On Xaero's World Map, localized `Routes`, `Tracks`, and `MTR ▾` controls sit cleanly clear of HowToGo's `Map display` and Create toggles (`top_right` by default, or `left` via the popover or `/mtrmap config hudDock`). JourneyMap adds a native `LAYERS` toolbar button. Both share a floating popover for all 8 layer switches, PIDS theme selection, and HUD dock placement with immediate persistence.
 - **Redesigned Vector Landmarks & Zoom Scaling:** Crisp procedural vector geometry renders station roundels, multi-color interchange rings (up to 4 distinct routes; hollow gray rings for empty stations), route-colored chamfered platform stop badges (upgrading to compact numbered/labeled pill badges at close zoom `>=1.50x`), and amber depot diamonds. Overlapping platform markers tuck cleanly beneath parent stations until zoom separates them, never cluttering Xaero waypoints, compasses, or minimaps.
@@ -64,11 +60,24 @@ Codex generated the Atlas compatibility code, Surveyor station bridge and their 
     <td width="50%"><img src="docs/assets/screenshots/layers-menu-topright.webp" alt="Unified MTR layers popover" /><br /><sub><b>Unified layers popover</b> — 8 layer toggles, PIDS style, and top-right / left HUD dock</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/platform-details.webp" alt="Close-up numbered platform pills and route card" /><br /><sub><b>Vector platform pills</b> — close-zoom numbered badges and pinned platform arrivals</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/antique-atlas-board.webp" alt="Antique Atlas 4 parchment arrival ledger and woodcut train" /><br /><sub><b>Antique Atlas 4 arrival ledger</b> — inked rails, woodcut carriages, and parchment PIDS board</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/antique-atlas-layers.webp" alt="Antique Atlas 4 left red railway bookmark and layer menu" /><br /><sub><b>Antique Atlas 4 layers</b> — red railway bookmark in the left column controlling overlay layers</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/embers-atlas-board.webp" alt="Ember’s Atlas fullscreen overlay and station board" /><br /><sub><b>Ember’s Atlas</b> — fullscreen overlay with shared MTR controls and live station arrivals</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/surveyor-hoofprint.webp" alt="Surveyor station pin hover in Hoofprint" /><br /><sub><b>Surveyor station pins</b> — hover a station pin in Hoofprint to view its name</sub></td>
+  </tr>
 </table>
 
 ## What's new in v1.7.0
 
-Follow live trains and inspect station boards in either Atlas on 1.20.1 and 1.21.1. Other Surveyor frontends receive station pins. Xaero and JourneyMap keep their original styles. [Release notes](docs/releases/v1.7.0.md)
+- **Ember’s Atlas (#34)** — full MTR overlay, moving trains, station boards, and shared `Routes` / `Tracks` / `MTR ▾` controls on Minecraft `1.20.1` and `1.21.1`.
+- **Antique Atlas 4** — manuscript skin featuring inked rails with track-phased hatching, stamped station marks, woodcut carriages, folded paper tooltips, parchment station arrival ledger, and a left red railway bookmark on `1.20.1` and `1.21.1`.
+- **Surveyor (#35)** — publishes station landmarks (station pins only) to Surveyor frontends such as Hoofprint while preserving existing station providers.
+- **Xaero & JourneyMap** — keep their existing controls, styles, and all `v1.6.1` features across all 8 JARs (`1.20.1`, `1.20.4`, `1.21.1`, `1.21.4`).
+
+[Read the full v1.7.0 release notes →](docs/releases/v1.7.0.md) · [Antique Atlas screenshots](docs/validation/antique-atlas.md) · [Atlas & Surveyor validation](docs/validation/atlas-surveyor.md)
 
 ## Navigation Integration & Languages
 
@@ -83,7 +92,7 @@ Overlay provides the generic Navigate API; compatible third-party mods supply th
 | **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` / Ember’s Atlas / Antique Atlas 4 |
 | **1.20.4** | Forge 49.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `5.10.0` |
 
-*Note: Xaero's Minimap is not required; if present, it is only used to clean up legacy `[MTR]` waypoints from older releases.*
+*Notes: Xaero's Minimap is not required; if present, it is only used to clean up legacy `[MTR]` waypoints from older releases. On Forge/NeoForge, **Surveyor** and **Antique Atlas 4** require **Sinytra Connector** and **Forgified Fabric API** (NeoForge `21.1.262+` on `1.21.1`). Assign distinct keys if multiple maps bind `M`.*
 
 1. Download the JAR matching your exact Minecraft version and mod loader from [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) and drop it into your client's `mods` folder.
 2. Install the matching **MTR** build and a supported map for your Minecraft version. Fabric users must also install **Fabric API**.
@@ -152,6 +161,7 @@ Shared and NeoForge sources live under [`src/main/java/io/github/teamcreating/mt
 - **Lines do not appear on Xaero's World Map:** Verify Xaero's **World Map** (not just Minimap) is installed, check that `Enable overlay`, `Routes`, and `Tracks` are enabled in the `MTR ▾` popover, and check `latest.log` for `Path layer render hook into Xaero's World Map is active`.
 - **No waypoints on the minimap:** By design. All icons are rendered exclusively on the fullscreen map to prevent HUD clutter.
 - **Upgrading from `mtrsurveyor`:** Delete the old `mtrsurveyor` JAR from `mods/`. The mod ID and command prefix are now `mtrmap` and `/mtrmap`.
+- **Atlas / Surveyor on Forge or NeoForge:** Install **Sinytra Connector** and **Forgified Fabric API** (NeoForge `21.1.262+` on MC `1.21.1`). If multiple map mods share the `M` keybind, assign separate keys in Minecraft Controls.
 
 ## Support Development
 

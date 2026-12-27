@@ -18,20 +18,10 @@
     <a href="https://www.curseforge.com/minecraft/mc-mods/mtr-map-overlay"><img src="docs/assets/badges/curseforge-cozy.svg" alt="Available on CurseForge" height="56"></a>
   </p>
 
-  <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.6.1 Xaero 世界地图实机截图" width="960">
+  <img src="docs/assets/screenshots/hero.webp" alt="MTR Map Overlay v1.7.0 Xaero 世界地图实机截图" width="960">
 </div>
 
-### v1.7.0 可选地图支持（Minecraft 1.20.1 / 1.21.1）
-
-[Ember’s Atlas](https://modrinth.com/mod/embers-atlas) 和 [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) 可在全屏地图中使用 MTR 图层、车站到站板和图层控制。[Surveyor](https://modrinth.com/mod/surveyor) 还可向其他前端提供车站地标。Forge 或 NeoForge 下使用 Surveyor 和 Antique Atlas 需要 Connector 和 Forgified Fabric API。多张地图共用 M 键时，请分别设置快捷键。
-
-在 Antique Atlas 4 中，点击左侧红色铁路书签可管理图层。悬停车站可查看纸签，点击车站后选择「展开」可查看到站板。[查看实机截图](docs/validation/antique-atlas.md)。
-
-其他 Surveyor 地图前端仅显示车站标记。详见[测试版本和实机截图](docs/validation/atlas-surveyor.md)。
-
-Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生成。兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
-
-**MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）** 与 **JourneyMap（旅行地图）**。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、全缩放贴轨实时列车、高清矢量地标以及交互式车站 PIDS 到站看板。
+**MTR Map Overlay** 可将 [Minecraft Transit Railway (MTR)](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) 的交通网络直接渲染至 **Xaero's World Map（Xaero 的世界地图）**、**JourneyMap（旅行地图）**，并在 Minecraft **1.20.1 / 1.21.1** 上可选支持 [**Ember’s Atlas**](https://modrinth.com/mod/embers-atlas)、[**Antique Atlas 4**](https://modrinth.com/mod/antique-atlas-4) 以及 [**Surveyor**](https://modrinth.com/mod/surveyor) 车站标记。本模组直接读取 MTR 原生数据（不依赖 MTR Surveyor），支持显示物理铁轨、彩色运营线路、全缩放贴轨实时列车、高清矢量地标以及交互式车站 PIDS 到站看板。
 
 **当前支持版本（`v1.7.0`）：** Minecraft **1.20.1 / 1.20.4**（Forge & Fabric）以及 **1.21.1 / 1.21.4**（NeoForge & Fabric）— 全系列共 8 个 JAR。
 
@@ -41,6 +31,12 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 | :--- | :--- |
 | **Xaero's World Map** | 物理铁轨、彩色线路带、贴轨多节实时列车、矢量车站/站台/车厂图标、宿主避让的 `Routes` / `Tracks` / `MTR ▾` 控件、统一浮动图层菜单，以及可固定的车站实时到站信息卡（PIDS）。 |
 | **JourneyMap** | 全屏物理铁轨、共线彩色线路带、实时列车、矢量地标与车站信息板；工具栏提供原生的 `TRACKS`、`ROUTES` 与 `LAYERS` 三个开关按钮（兼容 JourneyMap 5 & 6）。 |
+| **Ember’s Atlas** *(1.20.1 / 1.21.1)* | 全屏 MTR 轨道、并排彩色线路、贴轨实时列车、矢量地标、实时到站板，以及共用的 `Routes` / `Tracks` / `MTR ▾` 图层菜单。 |
+| **Antique Atlas 4** *(1.20.1 / 1.21.1)* | 手绘古籍视觉风格：墨线轨道与随轨道距离锁定的枕木排线（远景自动隐藏）、印章式车站、木刻风格车厢、折纸风提示签、羊皮纸到站板，以及位于左侧书栏的红色铁路书签图层开关。 |
+| **Surveyor** *(1.20.1 / 1.21.1)* | 向兼容的 Surveyor 前端（如 Hoofprint）共享车站标记（仅限车站图钉，悬停可看站名），并保留已有提供方的标记（如 `mtrsurveyor:train_station/`）。 |
+
+- **可选 Atlas 与 Surveyor 支持（MC 1.20.1 / 1.21.1）**：在 **Antique Atlas 4** 中，打开左侧栏的红色铁路书签即可管理图层；悬停车站查看纸签提示，点击车站后选择「展开（Expand）」查看羊皮纸到站板。**Ember’s Atlas** 共用 `MTR ▾` 图层菜单。在 Forge 或 NeoForge 下使用 **Surveyor** 与 **Antique Atlas 4** 需要安装 **Sinytra Connector** 和 **Forgified Fabric API**（1.21.1 要求 NeoForge `21.1.262+`）；多张地图共用 `M` 键时请分别设置快捷键。详见 [Antique Atlas 实机截图](docs/validation/antique-atlas.md)与 [Atlas/Surveyor 测试记录](docs/validation/atlas-surveyor.md)。
+  > *AI 辅助声明：* Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具（Codex）辅助生成。该兼容功能由 MTR Map Overlay 独立维护，遇到问题请向本项目反馈。
 
 - **宿主避让控件与统一图层菜单**：Xaero 世界地图保留本地化的 `Routes` / `Tracks` / `MTR ▾` 按钮，默认停靠右上角（`top_right`）以避让 HowToGo `Map display` 与 Create 控件（可通过菜单或 `/mtrmap config hudDock` 切换至左侧 `left`）；JourneyMap 新增第 3 个原生 `LAYERS` 工具栏按钮。双地图共用浮动图层菜单，集中控制 8 项图层开关、PIDS 主题与停靠位置并即时保存。
 - **重设计矢量地标与连续缩放分级**：采用高清矢量绘制车站圆环（最多 4 线分段换乘环，空站显示中空灰环，极远视野自动收束为微点）、路线色斜切站台停靠牌（近景 `>=1.50x` 短标识自动升级为带路线色条的紧凑号牌胶囊）与琥珀色车厂菱形；未与母站分离的重叠站台自动收纳直至放大显现，绝不挤占 Xaero 路径点、指南针或小地图。
@@ -64,11 +60,24 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
     <td width="50%"><img src="docs/assets/screenshots/layers-menu-topright.webp" alt="统一 MTR 图层菜单与右上角停靠" /><br /><sub><b>统一图层菜单</b> — 集中开关 8 项图层、PIDS 主题与停靠位置</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/platform-details.webp" alt="近景站台编号胶囊与固定信息卡" /><br /><sub><b>近景矢量地标</b> — 紧凑站台编号胶囊与精准站台到站预测</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/antique-atlas-board.webp" alt="Antique Atlas 4 羊皮纸到站板与木刻风格列车" /><br /><sub><b>Antique Atlas 4 羊皮纸到站板</b> — 墨线轨道、木刻车厢与古籍风 PIDS</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/antique-atlas-layers.webp" alt="Antique Atlas 4 左侧红色铁路书签与图层菜单" /><br /><sub><b>Antique Atlas 4 图层控制</b> — 左侧书栏红色铁路书签切换叠加图层</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/embers-atlas-board.webp" alt="Ember’s Atlas 全屏地图与实时到站板" /><br /><sub><b>Ember’s Atlas</b> — 共用 MTR 控件、实时列车与车站到站板</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/surveyor-hoofprint.webp" alt="Hoofprint 中的 Surveyor 车站标记悬停效果" /><br /><sub><b>Surveyor 车站标记</b> — 在 Hoofprint 中悬停车站图钉查看站名</sub></td>
+  </tr>
 </table>
 
 ## v1.7.0 更新亮点
 
-在 1.20.1 和 1.21.1 的两款 Atlas 地图中查看实时列车与到站板。其他 Surveyor 前端可显示车站标记。Xaero 和 JourneyMap 保留原有样式。[发布说明](docs/releases/v1.7.0.md)
+- **Ember’s Atlas（#34）**：在 Minecraft `1.20.1` 与 `1.21.1` 上提供完整的全屏 MTR 图层、实时列车、到站板与共用 `Routes` / `Tracks` / `MTR ▾` 控件。
+- **Antique Atlas 4**：专属手绘古籍风格（墨线轨道与随轨道距离锁定的枕木排线、印章式车站、木刻车厢、折纸风提示签、羊皮纸到站板及左侧红色铁路书签），支持 `1.20.1` 与 `1.21.1`。
+- **Surveyor（#35）**：向 Hoofprint 等 Surveyor 前端共享车站标记（仅图钉位置），并保留已有提供方标记。
+- **Xaero 与 JourneyMap**：沿用原有界面与交互风格，继续覆盖 `1.20.1`、`1.20.4`、`1.21.1`、`1.21.4` 全系列共 8 个 JAR。
+
+[阅读完整 v1.7.0 发布说明 →](docs/releases/v1.7.0.md) · [Antique Atlas 实机截图](docs/validation/antique-atlas.md) · [Atlas 与 Surveyor 测试记录](docs/validation/atlas-surveyor.md)
 
 ## 导航对接与多语言
 
@@ -83,7 +92,7 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 | **1.20.1** | Forge 47.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.6+` / Ember’s Atlas / Antique Atlas 4 |
 | **1.20.4** | Forge 49.x / Fabric (+ Fabric API) | 17+ | `>=4.0.5, <4.1` | Xaero's World Map `1.45.0+` / JourneyMap `5.10.0` |
 
-*注：无需安装 Xaero's Minimap（小地图）；若已安装，本模组仅会用它来清理早期版本遗留的 `[MTR]` 旧路径点。*
+*注：无需安装 Xaero's Minimap（小地图）；若已安装，本模组仅会用它来清理早期版本遗留的 `[MTR]` 旧路径点。在 Forge 或 NeoForge 下使用 **Surveyor** 与 **Antique Atlas 4** 需安装 **Sinytra Connector** 和 **Forgified Fabric API**（1.21.1 要求 NeoForge `21.1.262+`）。多张地图共用 `M` 键时请分别设置快捷键。*
 
 1. 前往 [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
 2. 安装对应版本的 **MTR** 与任意一款支持的地图模组（Fabric 环境需额外安装 **Fabric API**）。
@@ -131,6 +140,7 @@ Atlas 兼容代码、Surveyor 车站适配和相关测试由 AI 工具 Codex 生
 - **Xaero 地图上没有任何线条**：请确认安装的是 **Xaero's World Map（世界地图）** 而非仅有小地图，在右上角 `MTR ▾` 菜单中确认总开关、`Routes` 与 `Tracks` 已勾选，并检查 `latest.log` 中是否输出了 `Path layer render hook into Xaero's World Map is active`。
 - **小地图或游戏画面里没有路径点**：这是正常设计。所有图标仅绘制在全屏大地图上，避免遮挡日常游戏视野。
 - **从旧版 `mtrsurveyor` 升级失败**：请先删掉 `mods` 文件夹里的旧版 `mtrsurveyor` JAR 包，切勿新旧混装。
+- **Forge / NeoForge 下使用 Atlas 与 Surveyor**：需安装 **Sinytra Connector** 和 **Forgified Fabric API**（MC `1.21.1` 要求 NeoForge `21.1.262+`）；多款地图共用 `M` 键时请在按键设置中分别指定快捷键。
 - **Forge 快速进入问题**：1.6.0/1.6.1 已修复 Forge 1.20.4 单人加载和 Forge 1.20.1 连接未装 Overlay 服务器的问题。若 Forge 1.20.1 启动器自动直连超时，可改用游戏内多人服务器列表连接；详情见 [v1.6.1 发布说明](docs/releases/v1.6.1.md) 和 [1.6.0 实机记录](docs/validation/release-1.6.0.md)。
 
 ## 支持开发
