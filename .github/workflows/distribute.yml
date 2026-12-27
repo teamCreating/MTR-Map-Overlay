@@ -1,0 +1,154 @@
+name: Distribute
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable GitHub tag (vX.Y.Z)
+        required: true
+        type: string
+      platform:
+        description: Destination
+        type: choice
+        options: [both, modrinth, curseforge]
+        default: both
+      target:
+        description: All targets or one manifest target such as 1.21.1-fabric
+        type: string
+        default: all
+      dry_run:
+        description: Verify the release and preview the uploads without store access
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      platform:
+        required: true
+        type: string
+      manifest_sha256:
+        required: true
+        type: string
+      dry_run:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: stores-${{ inputs.tag }}-${{ inputs.dry_run }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'teamCreating/MTR-Map-Overlay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      artifact: ${{ steps.save.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - id: plan
+        name: Check both source tags, candidate, release files and test evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          PLATFORM: ${{ inputs.platform }}
+          TARGET: ${{ inputs.target || 'all' }}
+          EXPECTED: ${{ inputs.manifest_sha256 }}
+        run: |
+          python3 tools/ci/distribute.py --tag "$TAG" --platform "$PLATFORM" --target "$TARGET" --manifest-sha256 "$EXPECTED"
+      - id: save
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: distribution-${{ github.run_id }}-${{ github.run_attempt }}
+          path: distribution/
+          if-no-files-found: error
+          retention-days: 7
+
+  upload:
+    needs: plan
+    if: ${{ !inputs.dry_run }}
+    name: ${{ matrix.platform }} / ${{ matrix.target }}
+    environment: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      RECEIPT: published-${{ inputs.tag }}-${{ matrix.platform }}-${{ matrix.target }}
+    steps:
+      - id: previous
+        name: Check for an existing upload receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$RECEIPT" --jq '[.artifacts[] | select(.expired == false)] | length')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [[ "$count" != 0 ]]; then
+            echo "Skipped existing receipt \`$RECEIPT\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.previous.outputs.count == '0'
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          artifact-ids: ${{ needs.plan.outputs.artifact }}
+          merge-multiple: true
+          path: distribution
+      - if: steps.previous.outputs.count == '0'
+        name: Verify the selected JAR, changelog and store configuration
+        working-directory: distribution
+        env:
+          JAR: ${{ matrix.jar }}
+          SHA: ${{ matrix.sha256 }}
+          NOTES: ${{ matrix.notes }}
+          PLATFORM: ${{ matrix.platform }}
+          CONFIGURED: ${{ (matrix.platform == 'modrinth' && secrets.MODRINTH_TOKEN != '') || (matrix.platform == 'curseforge' && secrets.CURSEFORGE_TOKEN != '') }}
+        run: |
+          printf '%s  %s\n' "$SHA" "$JAR" "$NOTES" notes.md | sha256sum --check
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "::error::Set ${PLATFORM^^}_TOKEN in the github-release environment."
+            exit 1
+          fi
+      - id: publish
+        if: steps.previous.outputs.count == '0'
+        uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ matrix.platform == 'modrinth' && matrix.project || '' }}
+          modrinth-token: ${{ matrix.platform == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
+          modrinth-featured: false
+          modrinth-unfeature-mode: none
+          curseforge-id: ${{ matrix.platform == 'curseforge' && matrix.project || '' }}
+          curseforge-token: ${{ matrix.platform == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
+          files: distribution/${{ matrix.jar }}
+          name: ${{ matrix.name }}
+          version: ${{ matrix.version }}
+          version-type: release
+          changelog-file: distribution/notes.md
+          loaders: ${{ matrix.loader }}
+          game-versions: ${{ matrix.minecraft }}
+          java: ${{ matrix.java }}
+          environment: client | server?
+          dependencies: ${{ matrix.dependencies }}
+          retry-attempts: 1
+          fail-mode: fail
+      - if: steps.previous.outputs.count == '0'
+        name: Require a published version URL
+        env:
+          URL: ${{ steps.publish.outputs.modrinth-url || steps.publish.outputs.curseforge-url }}
+          SHA: ${{ matrix.sha256 }}
+        run: |
+          test -n "$URL"
+          printf '%s\n%s\n' "$URL" "$SHA" | tee receipt.txt >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.previous.outputs.count == '0'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: ${{ env.RECEIPT }}
+          path: receipt.txt
+          if-no-files-found: error
+          retention-days: 90

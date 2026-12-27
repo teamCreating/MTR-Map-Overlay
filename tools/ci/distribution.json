@@ -1,0 +1,13 @@
+{
+  "projects": {"modrinth": "ZU7SzyH7", "curseforge": "1710757"},
+  "loaders": {"fabric": "Fabric", "forge": "Forge", "neoforge": "NeoForge"},
+  "dependencies": [
+    {"type": "required", "curseforge": "minecraft-transit-railway", "modrinth": "XKPAmI6u"},
+    {"type": "required", "curseforge": "fabric-api", "modrinth": "P7dR8mSH", "loaders": ["fabric"]},
+    {"type": "optional", "curseforge": "xaeros-world-map", "modrinth": "NcUtCpym"},
+    {"type": "optional", "curseforge": "journeymap", "modrinth": "lfHFW1mp"},
+    {"type": "optional", "curseforge": "embers-atlas", "modrinth": "dssQIXdp", "minecraft": ["1.20.1", "1.21.1"]},
+    {"type": "optional", "curseforge": "antique-atlas-4", "modrinth": "Y5Ve4Ui4", "minecraft": ["1.20.1", "1.21.1"]},
+    {"type": "optional", "curseforge": "surveyor-map-framework", "modrinth": "4KjqhPc9", "minecraft": ["1.20.1", "1.21.1"]}
+  ]
+}

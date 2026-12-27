@@ -573,3 +573,7 @@ Document the two Atlas integrations, Surveyor station markers, and loader requir
 ## 2026-12-27T22:52:16+08:00 (UTC+08:00) Codex — docs: claim mc-publish integration
 
 Prepare a distribution workflow on the main source tree. Reuse the two-branch release pipeline and preserve existing releases.
+
+## 2026-12-27T23:02:41+08:00 (UTC+08:00) Codex — ci: distribute verified GitHub releases through mc-publish
+
+Added opt-in Modrinth and CurseForge jobs after Publish and a standalone preview or retry path. Restored v1.7.0 from the GitHub release, checked the source tags, eight JARs, notes and test evidence, and verified 16 simulated requests with the pinned action. All 25 tooling tests and actionlint passed. The store tokens are absent and no live uploads were requested or made.
