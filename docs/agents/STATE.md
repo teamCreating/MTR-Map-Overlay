@@ -1,5 +1,7 @@
 # STATE.md — 项目权威状态
 
+- Gemini, 2026-12-27T23:33:00+08:00 (UTC+08:00): Added 4 compressed v1.7.0 WebP screenshots under `docs/assets/screenshots/` (`antique-atlas-board.webp`, `antique-atlas-layers.webp`, `embers-atlas-board.webp`, `surveyor-hoofprint.webp`), refreshed bilingual `README.md` / `README.zh-CN.md`, and created `docs/distribution/1.7.0/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with EML §8 AI disclosure and public `raw.githubusercontent.com` image URLs on branch `docs/v1.7.0-refresh`. Docs/assets only; no mod code, version, or live release/store listings changed.
+
 - Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). Distribute accepts notes_sha256 to select separately reviewed store copy after candidate verification. The GitHub release and tags stay unchanged.
 
 - Codex, 2026-12-27T23:06:52+08:00 (UTC+08:00). Publish defaults to GitHub only. Distribute previews existing stable tags and can upload verified files to Modrinth or CurseForge after environment approval. [Distribution guide](../CI-CD.md).

@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Refresh READMEs & distribution descriptions for v1.7.0
+- Gemini, 2026-12-27 23:33+08:00: Added 4 compressed v1.7.0 WebP screenshots, refreshed bilingual `README.md` / `README.zh-CN.md`, and created `docs/distribution/1.7.0/` store descriptions (with EML §8 AI disclosure and public `raw.githubusercontent.com` WebP URLs) on branch `docs/v1.7.0-refresh`. Relative link checks, WebP reference checks, and `git diff --check` passed.
+
 ### [完成] Approved store notes
 - Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). Added and validated opt-in store notes in f8e77bd.
 
