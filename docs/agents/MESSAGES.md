@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-31 21:10 +08:00. PR #43 at 145b5da. The navigation sidebar now keeps the same bounds across results, details and tabs. Buttons and fields have persistent borders. Checked 12 captures at 1440 x 900 on NeoForge 1.21.1, including Xaero and terrain at GUI scales 2 (both) and 3 (terrain). Local tests passed (267 Java, one skipped). Both local Fabric builds passed.
+
 - Codex, 2026-12-31 20:46 +08:00. PR #43 at 5c9fda8. Map and navigation labels use spacing between fields. Branch color tests passed. Refreshed four game captures on NeoForge 1.21.1. Local JUnit results were 265 passed and one skipped.
 
 - Codex, 2026-12-31 17:07 +08:00. PR #43 now shares the station-card action renderer with navigation. Route choices open details directly. Field validation and confirmations replace persistent rule text. Refreshed in-game captures from NeoForge 1.21.1.

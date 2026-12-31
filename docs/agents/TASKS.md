@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Stable navigation panel and readable controls
+- Codex, 2026-12-31 21:10 +08:00. PR #43 at 145b5da. Verified stable bounds across tabs, details and results in game.
+
 ### [完成] Map and navigation text spacing
 - Codex, 2026-12-31 20:46 +08:00. PR #43 at 5c9fda8. Updated label spacing and verified branch colors.
 
