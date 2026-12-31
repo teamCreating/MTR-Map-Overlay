@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "mtrmap",
+  "breaks": { "mtrnav": "*" },
   "version": "${version}",
   "name": "MTR Map Overlay",
   "description": "MTR rail, route and station overlays for Xaero's World Map and JourneyMap.",

@@ -21,6 +21,7 @@ public class MTRMap {
 
     public MTRMap(IEventBus modEventBus, ModContainer modContainer) {
         MTRMapConfig.register(modContainer);
+        new io.github.teamcreating.mtrmap.navigation.platform.neoforge.NeoNavigation(modEventBus);
 
         // Mod-bus events
         modEventBus.addListener(this::setup);

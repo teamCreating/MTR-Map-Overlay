@@ -53,5 +53,13 @@ versionRange = "[${journeymap_min_version},)"
 ordering = "AFTER"
 side = "CLIENT"
 
+[[dependencies.mtrmap]]
+modId = "mtrnav"
+type = "incompatible"
+versionRange = "[0,)"
+reason = "Navigation is built in. Remove the standalone MTR Navigation JAR."
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config = "mtrmap.mixins.json"
