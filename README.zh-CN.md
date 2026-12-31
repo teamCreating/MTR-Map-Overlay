@@ -79,13 +79,19 @@
 
 [阅读完整 v1.7.0 发布说明 →](docs/releases/v1.7.0.md) · [Antique Atlas 实机截图](docs/validation/antique-atlas.md) · [Atlas 与 Surveyor 测试记录](docs/validation/atlas-surveyor.md)
 
-## 导航对接与多语言
+## 1.21.1 与 1.21.4 内置导航
 
-本模组提供通用 Navigate API，具体适配与路线规划由兼容的第三方模组提供。选择器仅列出能处理当前车站的服务，并在点击时再确认一次。界面跟随 Minecraft 语言设置，`/mtrmap config pidsStyle` 这类命令名称保持不变。接入细节见 [API 指南](docs/api/overlay-api-v1.md)。
+本分支为 NeoForge 和 Fabric 加入导航。测试时请使用本 PR 的构建产物，已发布的 1.7.0 尚未包含这些改动。启动前移除独立版 `mtrnav` JAR，保留 `mtrnav-client.properties`、`mtrnav.properties`、个人与存档步行库以及[离线底图](docs/navigation-terrain.md)，无需迁移数据。
+
+按 **N**、输入 `/mtrmap navigation` 或 `/mtrnav`，也可以从地图的图层菜单打开导航。优先使用上次打开的兼容地图。没有兼容地图时，沿用 Nav 的地形视图。在地图上选站或按名称搜索，点击方案预览线路，在行程详情里开始导航。点 **−** 可收起侧栏，关闭地图后由 HUD 继续引导。
+
+底部五个入口依次为换乘查询、车站到发、当前行程、步行换乘和 HUD 设置。到站提醒默认提前 9 分钟，可设为 1～60 分钟。数据过期或无法确认班次时会暂停提醒。服务端安装后可共享步行建议并由管理员审核。服务端查询使用个人步行数据前需先征得同意。服务端未安装匹配版本时，可用 MTR 客户端已有数据查询并手动引导。
+
+内置导航可与第三方导航服务共存，接入方式见 [API 指南](docs/api/overlay-api-v1.md)。界面跟随 Minecraft 的语言设置。
 
 ## 环境要求与安装
 
-| Minecraft | 加载器 (Loader) | Java | MTR 版本要求 | 兼容的地图模组（任选其一或同时安装） |
+| Minecraft | 加载器 (Loader) | Java | MTR 版本要求 | 兼容的地图模组 |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.21.4** | NeoForge 21.4.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map / JourneyMap `6.0.0-beta.47+` |
 | **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` / Ember’s Atlas / Antique Atlas 4 |
@@ -95,7 +101,7 @@
 *注：无需安装 Xaero's Minimap（小地图）；若已安装，本模组仅会用它来清理早期版本遗留的 `[MTR]` 旧路径点。在 Forge 或 NeoForge 下使用 **Surveyor** 与 **Antique Atlas 4** 需安装 **Sinytra Connector** 和 **Forgified Fabric API**（1.21.1 要求 NeoForge `21.1.262+`）。多张地图共用 `M` 键时请分别设置快捷键。*
 
 1. 前往 [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) 下载与你的 **MC 版本 + 加载器** 完全匹配的单个 JAR 文件，放入客户端 `.minecraft/mods` 目录（文件名中已标明对应的加载器与 MTR 版本）。
-2. 安装对应版本的 **MTR** 与任意一款支持的地图模组（Fabric 环境需额外安装 **Fabric API**）。
+2. 安装对应版本的 **MTR**，Fabric 环境需额外安装 **Fabric API**。1.21.x 内置导航可在没有第三方地图的情况下使用。
 3. *（可选但推荐）* 在服务端同样放入匹配的 **MTR Map Overlay** JAR 文件，以启用全维度路网同步、全图实时列车与车站到站看板。*（注意：新版 Mod ID 已统一为 `mtrmap`，升级前请删除旧版 `mtrsurveyor` 文件。）*
 4. 进入游戏并打开全屏地图，可通过 `Routes` / `Tracks` / `MTR ▾`（Xaero 或 Ember’s Atlas）、左侧铁路书签（Antique Atlas 4）、`TRACKS` / `ROUTES` / `LAYERS`（JourneyMap）或客户端指令控制图层显示。
 

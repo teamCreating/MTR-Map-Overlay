@@ -79,13 +79,19 @@
 
 [Read the full v1.7.0 release notes →](docs/releases/v1.7.0.md) · [Antique Atlas screenshots](docs/validation/antique-atlas.md) · [Atlas & Surveyor validation](docs/validation/atlas-surveyor.md)
 
-## Navigation Integration & Languages
+## Built-in navigation on 1.21.1 and 1.21.4
 
-Overlay provides the generic Navigate API; compatible third-party mods supply their own adapters and route planners. Only providers available for the selected station appear in the chooser, and availability is verified again on click. The interface follows Minecraft's language, while command names such as `/mtrmap config pidsStyle` remain unchanged. See the [Public API Guide](docs/api/overlay-api-v1.md) for integration details.
+This branch adds navigation to the NeoForge and Fabric builds. For testing, use an artifact from the pull request. Published 1.7.0 binaries predate this integration. Remove the separate `mtrnav` JAR before launching. Keep `mtrnav-client.properties`, `mtrnav.properties`, the personal and world walking libraries and [offline terrain](docs/navigation-terrain.md) in place.
+
+Press **N**, use `/mtrmap navigation` or `/mtrnav`, or open navigation from the map layers menu. The last supported map you used takes priority. Without a supported map, the planner uses Nav’s existing terrain view. Choose stations on the map or search by name. Select a journey for a preview, open its timeline and start guidance. Collapse the panel with **−** to see more of the map. Close the map to follow the HUD.
+
+The five tabs cover routes, departures, the active journey, walking links and HUD settings. Set a departure alert 1–60 minutes ahead (default 9). An uncertain train identity or stale data pauses alerts. Server installation enables shared walking proposals and operator review. Personal links require consent before server queries can use them. Without the matching server component, available MTR client data supports local queries and manual guidance.
+
+Third-party planners can register alongside the built-in provider. See the [public API guide](docs/api/overlay-api-v1.md). The UI follows Minecraft’s language settings.
 
 ## Requirements & Installation
 
-| Minecraft | Loader | Java | MTR Version | Supported Map Mods (Choose one or more) |
+| Minecraft | Loader | Java | MTR Version | Supported map mods |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.21.4** | NeoForge 21.4.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map / JourneyMap `6.0.0-beta.47+` |
 | **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` / Ember’s Atlas / Antique Atlas 4 |
@@ -95,7 +101,7 @@ Overlay provides the generic Navigate API; compatible third-party mods supply th
 *Notes: Xaero's Minimap is not required; if present, it is only used to clean up legacy `[MTR]` waypoints from older releases. On Forge/NeoForge, **Surveyor** and **Antique Atlas 4** require **Sinytra Connector** and **Forgified Fabric API** (NeoForge `21.1.262+` on `1.21.1`). Assign distinct keys if multiple maps bind `M`.*
 
 1. Download the JAR matching your exact Minecraft version and mod loader from [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) and drop it into your client's `mods` folder.
-2. Install the matching **MTR** build and a supported map for your Minecraft version. Fabric users must also install **Fabric API**.
+2. Install the matching **MTR** build. A supported map is optional for built-in navigation on 1.21.x. Fabric users must also install **Fabric API**.
 3. *(Optional, Recommended)* Install the matching **MTR Map Overlay** JAR on the server to enable full-dimension route snapshots, whole-map live trains, and live station boards. *(Note: Both sides use the `mtrmap` mod ID; remove any legacy `mtrsurveyor` JARs before upgrading.)*
 4. Open your fullscreen map. Use `Routes`, `Tracks`, and `MTR ▾` (Xaero or Ember’s Atlas), the left rail bookmark (Antique Atlas 4), `TRACKS` / `ROUTES` / `LAYERS` (JourneyMap), or client commands to customize layers.
 

@@ -31,4 +31,3 @@ python tools/export_terrain.py "D:\Server\world" --server "metro.example.org:255
 默认主世界。其他维度分别追加 `--dimension minecraft:the_nether`、`--dimension minecraft:the_end` 或 `--dimension namespace:path`。有基岩顶的维度会显示顶层。各版本可共用同一世界相同坐标的 .mtn 文件，无需用不同 Minecraft 版本反复打开存档。
 
 每 4×4 格采样一个地表点，按方块名近似分类并添加高差阴影。支持标准 Java 版 Anvil 的 gzip、zlib 和未压缩区块，包括外置 .mcc，跳过未完成的区块。不支持 LZ4 等额外压缩格式。每个维度上限为 4096 个含有效数据的 512×512 区域，解压后的地形数组合计最多 64 MiB。工具返回 2 表示已写出部分结果且有区块读取失败，请检查控制台再分发。没有任何可用地形时不会替换已有文件。
-

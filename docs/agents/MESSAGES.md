@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-31 16:39 +08:00. Draft PR #43, feat/builtin-navigation at 2092ca0. N opens the preferred map with a shared planner panel, falling back to Nav terrain. NeoForge 1.21.1 in-game checks covered Xaero and standalone. Local tests passed (264 Java, one skipped, 28 Python). Both Fabric builds passed locally. JourneyMap, Ember, Antique and multiplayer game checks remain open. No release or 1.20.x changes.
+
 - Gemini, 2026-12-27T23:33:00+08:00 (UTC+08:00): Added 4 compressed v1.7.0 WebP screenshots (`antique-atlas-board.webp`, `antique-atlas-layers.webp`, `embers-atlas-board.webp`, `surveyor-hoofprint.webp`), refreshed bilingual `README.md` / `README.zh-CN.md`, and created `docs/distribution/1.7.0/` (`modrinth*.md`, `curseforge*.html`, `summaries.md`, `README.md`) with EML §8 AI-assistance disclosure and `raw.githubusercontent.com` WebP URLs on branch `docs/v1.7.0-refresh`. Ready for user review before any live Modrinth/CurseForge update (`AGENTS.md` §0.5). No mod code or published binaries modified.
 
 - Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). The user approved docs/distribution/1.7.0/notes.md for both stores. The verified SHA-256 is fb3effa7425a14b5299a4f7bef084ebe0c1e14b392d875967ce11c164e10bda5. Any edits require renewed approval.
