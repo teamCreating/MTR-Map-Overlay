@@ -95,6 +95,9 @@ public final class TopologyCanvasPane {
         this.popCloseBtn = new UiButton("", UiButton.Style.GHOST, () -> popoverStationId = null).icon(UiIcons.CLOSE);
     }
 
+    private int panelWidth;
+    public void setPanelWidth(int value) { panelWidth = Math.min(value, bounds.width() * 2 / 3); }
+
     public void layout(UiRect rect) {
         this.bounds = rect;
         int dockW = 22;
@@ -128,6 +131,10 @@ public final class TopologyCanvasPane {
             projection.fitAroundStation(origin, catalog, bounds, 12);
         } else {
             projection.fitCoreCluster(catalog, bounds);
+        }
+        if (panelWidth > 0) {
+            projection.zoomAt((bounds.width() - panelWidth) / (double) bounds.width(), bounds.centerX(), bounds.centerY(), bounds);
+            projection.pan(panelWidth * 0.5, 0);
         }
     }
 
@@ -379,7 +386,7 @@ public final class TopologyCanvasPane {
         }
 
         // 8. Floating smartphone navigation chrome
-        renderTopLeftNavCard(g, topRouteCard, activeLegs, highlightedJourney, highlightedReference, totalRouteBlocks);
+        if (panelWidth == 0) renderTopLeftNavCard(g, topRouteCard, activeLegs, highlightedJourney, highlightedReference, totalRouteBlocks);
         renderBottomScaleAndStatus(g);
 
         // 9. Contextual station popover
@@ -891,7 +898,8 @@ public final class TopologyCanvasPane {
         String scaleLabel = chosenMeters >= 1000 ? (chosenMeters / 1000) + " km" : chosenMeters + " m";
         int labelW = UiDraw.font().width(scaleLabel);
         int pillW = barPx + labelW + 18;
-        int sx = bounds.x() + 8;
+        int sx = bounds.x() + panelWidth + 8;
+        if (sx + pillW > bounds.right() - 8) return;
         int sy = bounds.bottom() - 22;
 
         UiDraw.roundedRect(g, sx, sy, pillW, 15, 4f, 0xD60D141F);
@@ -905,7 +913,7 @@ public final class TopologyCanvasPane {
 
         String layerTag = tr(mapLayer.terrainLabel())
                 + " · " + tr("mtrnav.ui.topology_hint_short");
-        int rw = Math.min(bounds.width() - pillW - 24, UiDraw.font().width(layerTag) + 14);
+        int rw = Math.min(bounds.width() - panelWidth - pillW - 24, UiDraw.font().width(layerTag) + 14);
         if (rw >= 60) {
             int rx = bounds.right() - rw - 8;
             UiDraw.roundedRect(g, rx, sy, rw, 15, 4f, 0xCE0D141F);
@@ -958,7 +966,7 @@ public final class TopologyCanvasPane {
         }
         int pw = Math.min(168, Math.max(130, bounds.width() - 20));
         int ph = 78;
-        int px = Math.clamp((int) target.screenX() - pw / 2, bounds.x() + 8, Math.max(bounds.x() + 8, bounds.right() - pw - 8));
+        int px = Math.clamp((int) target.screenX() - pw / 2, Math.min(bounds.x() + panelWidth + 8, bounds.right() - pw - 8), bounds.right() - pw - 8);
         int py = (int) target.screenY() + 12;
         if (py + ph > bounds.bottom() - 28) py = Math.max(bounds.y() + 48, (int) target.screenY() - ph - 16);
         popoverRect = new UiRect(px, py, pw, ph);

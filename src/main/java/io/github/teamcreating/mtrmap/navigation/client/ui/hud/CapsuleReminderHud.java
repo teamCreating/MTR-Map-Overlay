@@ -89,7 +89,7 @@ public final class CapsuleReminderHud {
                 UiDraw.circle(g, 11, h / 2f, 3.2f, tint);
                 UiDraw.text(g, NavFormat.routeCode(event.routeId()) + " · " + NavFormat.station(reminder.stationId()),
                         20, (h - 8) / 2, w - 76, UiTokens.TEXT_PRIMARY);
-                int tw = UiDraw.font().width(time);
+                int tw = UiDraw.boldWidth(time);
                 UiDraw.bold(g, time, w - tw - 10, (h - 8) / 2, tw + 2, alertColor ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);
             } else {
                 // Expanded Card
@@ -98,12 +98,12 @@ public final class CapsuleReminderHud {
                 UiIcons.BELL.draw(g, 9, 5, 10, alertColor ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);
                 UiDraw.bold(g, tr("mtrnav.reminder_stage." + stage), 23, 6, w - 76,
                         alertColor ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);
-                int tw = UiDraw.font().width(time);
+                int tw = UiDraw.boldWidth(time);
                 UiDraw.bold(g, time, w - tw - 10, 6, tw + 2, UiTokens.TEXT_PRIMARY);
 
                 UiDraw.bold(g, NavFormat.routeCode(event.routeId()) + " · " + NavFormat.station(reminder.stationId()),
                         10, 24, w - 20, UiTokens.TEXT_PRIMARY);
-                String plat = tr("mtrnav.platform", NavFormat.platform(event.platformId()));
+                String plat = NavFormat.platformLabel(event.platformId());
                 int pw = Math.min((w - 24) / 2, UiDraw.font().width(plat) + 8);
                 UiDraw.text(g, "→ " + NavFormat.primary(event.destination()), 10, 38, w - pw - 22, UiTokens.TEXT_SECONDARY);
                 UiDraw.pill(g, plat, w - pw - 8, 36, pw, UiTokens.SURFACE_ELEVATED, UiTokens.TEXT_PRIMARY);
@@ -139,7 +139,7 @@ public final class CapsuleReminderHud {
                 String title = reminder == null ? "星汐快线 · 苔灯港"
                         : NavFormat.routeCode(reminder.event().routeId()) + " · " + NavFormat.station(reminder.stationId());
                 UiDraw.text(g, title, 20, (h - 8) / 2, w - 76, UiTokens.TEXT_PRIMARY);
-                int tw = UiDraw.font().width("03:20");
+                int tw = UiDraw.boldWidth("03:20");
                 UiDraw.bold(g, "03:20", w - tw - 10, (h - 8) / 2, tw + 2, UiTokens.STATUS_LIVE);
                 return;
             }
@@ -149,7 +149,8 @@ public final class CapsuleReminderHud {
             UiDraw.roundedRect(g, 2, 4, 3, h - 8, 1.5f, tint);
             UiIcons.BELL.draw(g, 9, 5, 10, UiTokens.STATUS_LIVE);
             UiDraw.bold(g, tr("mtrnav.hud_reminder_preview"), 23, 6, 200, UiTokens.STATUS_LIVE);
-            UiDraw.bold(g, "03:20", w - 38, 6, 30, UiTokens.TEXT_PRIMARY);
+            int timeWidth = UiDraw.boldWidth("03:20");
+            UiDraw.bold(g, "03:20", w - timeWidth - 10, 6, timeWidth + 2, UiTokens.TEXT_PRIMARY);
             UiDraw.bold(g, reminder == null ? tr("mtrnav.hud_preview_line")
                     : NavFormat.routeCode(reminder.event().routeId()) + " · " + NavFormat.station(reminder.stationId()),
                     10, 24, w - 20, UiTokens.TEXT_PRIMARY);

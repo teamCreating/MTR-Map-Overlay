@@ -28,11 +28,9 @@ import static io.github.teamcreating.mtrmap.navigation.core.Model.*;
  * right dual-mode pane switching cleanly between Itinerary Timeline and 2D Transit Topology.
  */
 public final class JourneyPlanView implements UiView {
-    private enum RightMode { TIMELINE, TOPOLOGY }
 
     private final WorkspaceHost host;
     private final TimelineDetailPane timeline;
-    private final TopologyCanvasPane topology;
     private final ScrollState cardScroll = new ScrollState();
 
     private final UiTextInput originInput;
@@ -44,9 +42,6 @@ public final class JourneyPlanView implements UiView {
     private final UiButton searchBtn;
     private final UiButton sortBtn;
     private final UiButton vehicleBtn;
-    private final UiButton modeTimelineBtn;
-    private final UiButton modeTopologyBtn;
-    private final UiButton overlayPreviewBtn;
     private final UiButton compactListBtn;
     private final UiButton compactDetailBtn;
     private final UiButton startBtn;
@@ -60,16 +55,6 @@ public final class JourneyPlanView implements UiView {
     private boolean wide = true;
     private boolean compactShowRight;
 
-    private static RightMode rememberedRightMode = RightMode.TOPOLOGY;
-    private static boolean rememberedUserToggled;
-
-    private RightMode rightMode = rememberedRightMode;
-    private boolean userToggledRightMode = rememberedUserToggled;
-
-    public static void resetSessionView() {
-        rememberedRightMode = RightMode.TOPOLOGY;
-        rememberedUserToggled = false;
-    }
     private int selectedJourney;
     private String externalDimension = "", externalDestination = "";
     private int externalTargetTicks;
@@ -88,7 +73,6 @@ public final class JourneyPlanView implements UiView {
     public JourneyPlanView(WorkspaceHost host) {
         this.host = host;
         this.timeline = new TimelineDetailPane(host);
-        this.topology = new TopologyCanvasPane(host);
 
         this.originInput = new UiTextInput(tr("mtrnav.origin"))
                 .placeholder(tr("mtrnav.origin") + " · " + tr("mtrnav.station_hint"))
@@ -122,23 +106,6 @@ public final class JourneyPlanView implements UiView {
                 () -> host.openDrawer(new VehicleFilterDrawer()))
                 .icon(UiIcons.FILTER).tooltip(tr("mtrnav.vehicle_filter"));
 
-        this.modeTimelineBtn = new UiButton(tr("mtrnav.ui.mode_timeline"), UiButton.Style.CHIP, () -> {
-            rightMode = RightMode.TIMELINE;
-            userToggledRightMode = true;
-            rememberedRightMode = rightMode;
-            rememberedUserToggled = true;
-            updateOverlayPlan();
-        }).icon(UiIcons.ROUTE);
-        this.modeTopologyBtn = new UiButton(tr("mtrnav.ui.mode_topology"), UiButton.Style.CHIP, () -> {
-            rightMode = RightMode.TOPOLOGY;
-            userToggledRightMode = true;
-            rememberedRightMode = rightMode;
-            rememberedUserToggled = true;
-            updateOverlayPlan();
-        }).icon(UiIcons.MAP);
-        this.overlayPreviewBtn = new UiButton(tr("mtrnav.ui.overlay_preview"), UiButton.Style.CHIP, this::toggleOverlayPreview)
-                .icon(UiIcons.LOCATE).tooltip(tr("mtrnav.ui.overlay_preview_hint"));
-
         this.compactListBtn = new UiButton(tr("mtrnav.ui.list"), UiButton.Style.CHIP, () -> compactShowRight = false);
         this.compactDetailBtn = new UiButton(tr("mtrnav.ui.details"), UiButton.Style.CHIP, () -> compactShowRight = true);
 
@@ -146,13 +113,21 @@ public final class JourneyPlanView implements UiView {
                 .icon(UiIcons.CHECK);
     }
 
-    public void setRightModeTopology(boolean topologyMode) {
-        this.rightMode = topologyMode ? RightMode.TOPOLOGY : RightMode.TIMELINE;
-        this.userToggledRightMode = true;
-        rememberedRightMode = this.rightMode;
-        rememberedUserToggled = true;
-        updateOverlayPlan();
+    public Journey selection() {
+        return journeys.isEmpty() ? null : journeys.get(Math.clamp(selectedJourney, 0, journeys.size() - 1));
     }
+
+    public ConnectionPlan referenceSelection() {
+        var refs = activeReferencePlans();
+        return !journeys.isEmpty() || refs.isEmpty() ? null : refs.get(Math.clamp(selectedJourney, 0, refs.size() - 1));
+    }
+
+    public boolean backToList() {
+        if (!compactShowRight) return false;
+        compactShowRight = false;
+        return true;
+    }
+
 
     public void setStation(String stationId, boolean asOrigin) {
         if (catalog == null || catalog.station(stationId) == null) return;
@@ -233,7 +208,7 @@ public final class JourneyPlanView implements UiView {
             var chosen = journeys.get(Math.clamp(selectedJourney, 0, journeys.size() - 1));
             if (NewUiFixtures.enabled()) {
                 tracking = new JourneyTracker.State(chosen, 0, JourneyTracker.Phase.WAITING, "", false);
-                host.switchTab(WorkspaceHost.Tab.ACTIVE);
+                host.journeyStarted();
                 return;
             }
             pendingSelection = chosen.id();
@@ -244,7 +219,7 @@ public final class JourneyPlanView implements UiView {
         if (!refs.isEmpty()) {
             var chosenRef = refs.get(Math.clamp(selectedJourney, 0, refs.size() - 1));
             selectReference(chosenRef);
-            host.switchTab(WorkspaceHost.Tab.ACTIVE);
+            host.journeyStarted();
         }
     }
 
@@ -265,6 +240,10 @@ public final class JourneyPlanView implements UiView {
     }
 
     private void locateOrigin(boolean autoSearchAfterSelect) {
+        locateOrigin(autoSearchAfterSelect, true);
+    }
+
+    private void locateOrigin(boolean autoSearchAfterSelect, boolean prompt) {
         UiBridge.originLocation().attempted();
         var position = UiBridge.playerPosition();
         if (position == null) { locationMessage = tr("mtrnav.location_no_player"); return; }
@@ -281,7 +260,7 @@ public final class JourneyPlanView implements UiView {
             if (autoSearchAfterSelect && !destination.isEmpty() && !origin.equals(destination)) {
                 triggerSearch();
             }
-        } else {
+        } else if (prompt) {
             host.openDrawer(new StationPickerDrawer(
                     tr("mtrnav.nearby_stations"),
                     origin,
@@ -327,9 +306,6 @@ public final class JourneyPlanView implements UiView {
     public void onActivate() {
         syncInputsFromState();
         applyExternalDestinationIfReady();
-        if (!userToggledRightMode) {
-            rightMode = (!journeys.isEmpty() || !activeReferencePlans().isEmpty()) ? RightMode.TIMELINE : RightMode.TOPOLOGY;
-        }
     }
 
     public void clearExternalDestination() {
@@ -357,7 +333,8 @@ public final class JourneyPlanView implements UiView {
                 && externalDestination.isEmpty()
                 && UiBridge.originLocation().ready(!origin.isEmpty(), originInput.value().isBlank(),
                         UiBridge.playerPosition() != null, catalog != null && !catalog.stations().isEmpty())) {
-            locateOrigin();
+            // Opening the map must leave the canvas available for station selection.
+            locateOrigin(false, false);
         }
         if (locationCatalog != catalog) {
             locationCatalog = catalog;
@@ -373,7 +350,7 @@ public final class JourneyPlanView implements UiView {
 
         if (!pendingSelection.isEmpty() && tracking != null && tracking.journey().id().equals(pendingSelection)) {
             pendingSelection = "";
-            host.switchTab(WorkspaceHost.Tab.ACTIVE);
+            host.journeyStarted();
         }
         if (lastJourneys != journeys || lastReferencePlans != referencePlans) {
             lastJourneys = journeys;
@@ -381,9 +358,6 @@ public final class JourneyPlanView implements UiView {
             selectedJourney = 0;
             cardScroll.reset();
             timeline.resetScroll();
-            if (!userToggledRightMode) {
-                rightMode = (!journeys.isEmpty() || !activeReferencePlans().isEmpty()) ? RightMode.TIMELINE : RightMode.TOPOLOGY;
-            }
         }
         updateOverlayPlan();
     }
@@ -397,16 +371,12 @@ public final class JourneyPlanView implements UiView {
         int options = journeys.isEmpty() ? refs.size() : journeys.size();
         int selection = Math.clamp(selectedJourney, 0, Math.max(0, options - 1));
         UiBridge.selectOverlayPlan(catalog.dimension(), journeys.isEmpty() ? null : journeys.get(selection),
-                refs.isEmpty() ? null : refs.get(selection), rightMode == RightMode.TOPOLOGY && (wide || compactShowRight));
-        if (host.embedded() && options > 0 && tracking == null && !UiBridge.overlayPreviewEnabled()) {
+                refs.isEmpty() ? null : refs.get(selection), true);
+        if (options > 0 && tracking == null && !UiBridge.overlayPreviewEnabled()) {
             UiBridge.toggleOverlayPreview();
         }
     }
 
-    private void toggleOverlayPreview() {
-        updateOverlayPlan();
-        UiBridge.toggleOverlayPreview();
-    }
 
     @Override
     public void layout(UiRect bounds) {
@@ -449,20 +419,14 @@ public final class JourneyPlanView implements UiView {
         int cardsTop = barY + 26;
         this.cardsArea = new UiRect(sx, cardsTop, sw, Math.max(0, leftCol.bottom() - cardsTop));
 
-        // Right column: mode switcher + body + footer
+        // Journey details and start button
         int rx = rightCol.x();
         int ry = rightCol.y() + topOffset;
         int rw = rightCol.width();
-        int tabW = Math.min(98, (rw - (showOverlayPreviewChip() ? 90 : 6)) / 2);
-        modeTimelineBtn.bounds(new UiRect(rx, ry, tabW, 19));
-        modeTopologyBtn.bounds(new UiRect(rx + tabW + 4, ry, tabW, 19));
-        int prevW = Math.min(82, Math.max(56, rw - tabW * 2 - 12));
-        overlayPreviewBtn.bounds(new UiRect(rx + rw - prevW, ry, prevW, 19));
-
         this.footerRect = new UiRect(rx, rightCol.bottom() - 28, rw, 28);
-        this.rightBody = new UiRect(rx, ry + 24, rw, Math.max(0, footerRect.y() - (ry + 24) - 6));
+        int bodyTop = ry;
+        this.rightBody = new UiRect(rx, bodyTop, rw, Math.max(0, footerRect.y() - bodyTop - 6));
         timeline.layout(rightBody);
-        topology.layout(rightBody);
 
         int startW = Math.min(116, Math.max(82, rw / 3));
         startBtn.bounds(new UiRect(footerRect.right() - startW, footerRect.y() + 4, startW, 22));
@@ -537,7 +501,7 @@ public final class JourneyPlanView implements UiView {
 
         // Fit 5 cards smoothly on standard 1080p/2x without scroll; scroll gracefully on small screens
         int availH = Math.max(0, cardsArea.height() - 10);
-        int cardH = availH >= 285 ? 54 : Math.max(44, (availH - 16) / 5);
+        int cardH = availH >= 285 ? 54 : Math.max(48, (availH - 16) / 5);
         int step = cardH + 4;
         cardScroll.update(cardsArea.y() + 5, availH, count * step - 4, 14);
 
@@ -700,15 +664,7 @@ public final class JourneyPlanView implements UiView {
         }
     }
 
-    private boolean showOverlayPreviewChip() {
-        return !host.embedded() && tracking == null && UiBridge.overlayAvailable()
-                && rightCol.width() >= 256
-                && (!journeys.isEmpty() || !activeReferencePlans().isEmpty());
-    }
-
     private void renderRightColumn(GuiGraphics g, UiContext ctx) {
-        modeTimelineBtn.selected(rightMode == RightMode.TIMELINE).render(g, ctx);
-        modeTopologyBtn.selected(rightMode == RightMode.TOPOLOGY).render(g, ctx);
 
         List<ConnectionPlan> refs = journeys.isEmpty() ? activeReferencePlans() : List.of();
         int optionCount = journeys.isEmpty() ? refs.size() : journeys.size();
@@ -716,16 +672,7 @@ public final class JourneyPlanView implements UiView {
         Journey current = journeys.isEmpty() ? null : journeys.get(selectedJourney);
         ConnectionPlan currentRef = journeys.isEmpty() && !refs.isEmpty() ? refs.get(selectedJourney) : null;
 
-        if (showOverlayPreviewChip()) {
-            boolean worldReady = catalog != null && UiBridge.overlayWorldReady(catalog.dimension());
-            overlayPreviewBtn.enabled(worldReady);
-            overlayPreviewBtn.tooltip(tr(worldReady ? "mtrnav.ui.overlay_preview_hint" : "mtrnav.ui.overlay_preview_need_server"));
-            overlayPreviewBtn.selected(worldReady && UiBridge.overlayPreviewEnabled()).render(g, ctx);
-        }
-
-        if (rightMode == RightMode.TOPOLOGY) {
-            topology.render(g, ctx, current, currentRef);
-        } else if (current != null) {
+        if (current != null) {
             timeline.renderJourney(g, ctx, current, -1);
             timeline.updateTooltips(ctx);
         } else if (currentRef != null) {
@@ -780,11 +727,8 @@ public final class JourneyPlanView implements UiView {
             }
         }
         if (wide || compactShowRight) {
-            if (modeTimelineBtn.mouseClicked(x, y, button) || modeTopologyBtn.mouseClicked(x, y, button)
-                    || (showOverlayPreviewChip() && overlayPreviewBtn.mouseClicked(x, y, button))
-                    || startBtn.mouseClicked(x, y, button)) return true;
-            if (rightMode == RightMode.TOPOLOGY && topology.mouseClicked(x, y, button)) return true;
-            if (rightMode == RightMode.TIMELINE && timeline.mouseClicked(x, y, button)) return true;
+            if (startBtn.mouseClicked(x, y, button)) return true;
+            if (timeline.mouseClicked(x, y, button)) return true;
         }
         return false;
     }
@@ -792,8 +736,7 @@ public final class JourneyPlanView implements UiView {
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (button == 0 && cardScroll.drag(y)) return true;
-        if (rightMode == RightMode.TOPOLOGY && topology.mouseDragged(x, y, button)) return true;
-        return rightMode == RightMode.TIMELINE && timeline.mouseDragged(x, y, button);
+        return timeline.mouseDragged(x, y, button);
     }
 
     @Override
@@ -807,12 +750,8 @@ public final class JourneyPlanView implements UiView {
                 | searchBtn.mouseReleased(x, y, button)
                 | sortBtn.mouseReleased(x, y, button)
                 | vehicleBtn.mouseReleased(x, y, button)
-                | modeTimelineBtn.mouseReleased(x, y, button)
-                | modeTopologyBtn.mouseReleased(x, y, button)
-                | overlayPreviewBtn.mouseReleased(x, y, button)
                 | startBtn.mouseReleased(x, y, button)
                 | cardScroll.endDrag()
-                | topology.mouseReleased(x, y, button)
                 | timeline.mouseReleased(button);
         return handled;
     }
@@ -821,9 +760,7 @@ public final class JourneyPlanView implements UiView {
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         if ((wide || !compactShowRight) && cardsArea.contains(x, y)) return cardScroll.scrollBy(vertical, 32);
         if ((wide || compactShowRight) && rightBody.contains(x, y)) {
-            return rightMode == RightMode.TOPOLOGY
-                    ? topology.mouseScrolled(x, y, vertical)
-                    : timeline.mouseScrolled(x, y, vertical);
+            return timeline.mouseScrolled(x, y, vertical);
         }
         return false;
     }

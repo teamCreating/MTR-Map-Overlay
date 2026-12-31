@@ -27,6 +27,15 @@ public interface XaeroWorldMapAccessor {
     @Accessor
     double getScale();
 
+    @Accessor("userScale")
+    double mtrmap$getUserScale();
+
+    @Accessor("userScale")
+    void mtrmap$setUserScale(double value);
+
+    @Accessor("destScale")
+    static void mtrmap$setDestinationScale(double value) { throw new AssertionError(); }
+
     @Accessor("scale")
     void setScale(double value);
 

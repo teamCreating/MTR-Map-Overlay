@@ -189,6 +189,10 @@ public final class UiDraw {
         g.drawString(f, clipped, x, y, themed(color), false);
     }
 
+    public static int boldWidth(String value) {
+        return font().width(net.minecraft.network.chat.Component.literal(value).withStyle(net.minecraft.ChatFormatting.BOLD));
+    }
+
     public static void bold(GuiGraphics g, String value, int x, int y, int maxWidth, int color) {
         if (value == null || value.isEmpty() || maxWidth <= 0) return;
         Font f = font();

@@ -68,6 +68,13 @@ public final class NavFormat {
         return catalog == null ? Model.RouteType.UNKNOWN : catalog.routeType(id);
     }
 
+    public static String platformLabel(String id) {
+        String label = platform(id);
+        if (label.contains("站台") || label.toLowerCase(Locale.ROOT).contains("platform")
+                || label.equals(tr("mtrnav.platform_pending"))) return label;
+        return tr("mtrnav.platform", label);
+    }
+
     public static String platform(String id) {
         var p = catalog == null ? null : catalog.platform(id);
         return p == null ? tr("mtrnav.platform_pending") : Model.displayName(p.name());

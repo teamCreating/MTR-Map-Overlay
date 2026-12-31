@@ -34,13 +34,25 @@ public final class OverlayUi {
         selected = null;
         layersMenuOpen = navigationChoices = false;
         JourneyMapIntegration.refreshToolbar();
-        if (navigation == null) navigation = new MapNavigation();
+        if (navigation == null) navigation = new MapNavigation(OverlayUi::closeNavigation);
         return navigation;
+    }
+
+    public static boolean toggleNavigation() {
+        if (!valid()) return false;
+        if (navigation == null) showNavigation();
+        else closeNavigation();
+        return true;
     }
 
     static void closeNavigation() {
         if (navigation != null) navigation.dispose();
         navigation = null;
+    }
+
+    public static void openNavigationDrawer(io.github.teamcreating.mtrmap.navigation.client.ui.framework.SlideDrawer drawer) {
+        if (hasNavigation()) navigation.openDrawer(drawer);
+        else if (Minecraft.getInstance().screen instanceof NavigationMapScreen map) map.openDrawer(drawer);
     }
 
     public static boolean hasNavigation() { return navigation != null && valid(); }
@@ -94,7 +106,7 @@ public final class OverlayUi {
     private static Component text(String key, Object... args) { return Component.translatable("mtrmap.ui." + key, args); }
     private static String clean(String value) { return MtrNameFormat.format(value); }
 
-    public static boolean live() { return valid() && expanded && selected != null && MTRMapConfig.INSTANCE.enabled.get(); }
+    public static boolean live() { return valid() && (navigation != null || expanded && selected != null && MTRMapConfig.INSTANCE.enabled.get()); }
     public static boolean isLayersMenuOpen() { return valid() && layersMenuOpen; }
     public static void toggleLayersMenu() {
         if (!valid()) return;
@@ -174,6 +186,7 @@ public final class OverlayUi {
         boolean wasBlocked = blocks(mouseX, mouseY);
         lastSeen = System.nanoTime(); width = g.guiWidth(); height = g.guiHeight(); buttons.clear(); targets.clear();
         pendingTooltip = null;
+        if (NavigationMaps.rendered(host)) showNavigation();
 
         var runtime = ClientOverlayRuntime.INSTANCE;
         var worldRef = runtime.world(dim.replaceFirst("/", ":")).orElse(null);
@@ -924,6 +937,7 @@ public final class OverlayUi {
 
     public static boolean key(int key, int modifiers) {
         if (!valid()) return false;
+        if ((navigation == null || !navigation.typing()) && io.github.teamcreating.mtrmap.navigation.client.NavigationClient.isOpenKey.test(key, 0)) return toggleNavigation();
         if (navigation != null && selected == null && !layersMenuOpen && choices.isEmpty() && navigation.key(key, modifiers)) return true;
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             if (layersMenuOpen || !choices.isEmpty() || navigationChoices) {
@@ -955,7 +969,10 @@ public final class OverlayUi {
     }
 
     public static void tick() {
-        if (hasNavigation()) navigation.tick();
+        if (hasNavigation()) {
+            navigation.tick();
+            if (navigation != null && hostLayout != null) navigation.frameSelection(dimension, hostLayout.safePanelBounds());
+        }
         if (!valid() || !MTRMapConfig.INSTANCE.enabled.get()) {
             if (subscription != null) stop();
             if (!valid() && screen != null) clear();

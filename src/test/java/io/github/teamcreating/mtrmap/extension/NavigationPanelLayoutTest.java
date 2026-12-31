@@ -5,6 +5,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static io.github.teamcreating.mtrmap.extension.OverlayHostLayout.*;
 
 class NavigationPanelLayoutTest {
+    @Test void preferLastUsedMapThenStableDefaultThenTerrain() {
+        var maps = java.util.EnumSet.of(Host.XAERO, Host.JOURNEYMAP);
+        assertEquals(Host.JOURNEYMAP, NavigationPanelLayout.preferredHost(Host.JOURNEYMAP, maps));
+        assertEquals(Host.XAERO, NavigationPanelLayout.preferredHost(Host.ANTIQUE, maps));
+        assertEquals(Host.XAERO, NavigationPanelLayout.preferredHost(null, maps));
+        assertNull(NavigationPanelLayout.preferredHost(Host.XAERO, java.util.Set.of()));
+    }
+
     @Test void staysInsideHostAndDoesNotInterceptOutsideClicks() {
         for (Host host : Host.values()) for (Dock dock : Dock.values()) {
             for (int width : new int[] {320, 450, 960}) {

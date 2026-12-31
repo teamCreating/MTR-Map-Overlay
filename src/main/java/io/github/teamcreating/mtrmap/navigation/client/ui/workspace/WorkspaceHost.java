@@ -3,13 +3,13 @@ package io.github.teamcreating.mtrmap.navigation.client.ui.workspace;
 import io.github.teamcreating.mtrmap.navigation.client.ui.framework.SlideDrawer;
 
 /**
- * Navigation and drawer host interface implemented by WorkspaceScreen.
+ * Navigation and drawer host interface shared by all maps.
  */
 public interface WorkspaceHost {
     enum Tab { PLAN, BOARD, ACTIVE, WALKING, HUD }
 
-    default boolean embedded() { return false; }
     void switchTab(Tab tab);
+    default void journeyStarted() { switchTab(Tab.ACTIVE); }
     void openDrawer(SlideDrawer drawer);
     void closeDrawer();
     void openStationBoard(String stationId);

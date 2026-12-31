@@ -113,7 +113,7 @@ public final class ReminderDrawer extends SlideDrawer {
         int tw = cardRect.width() - 20;
         int bw = UiDraw.lineBadge(g, NavFormat.routeCode(ev.routeId()), tx, cardRect.y() + 6, 90, tint);
         UiDraw.text(g, NavFormat.station(stationId), tx + bw + 6, cardRect.y() + 9, tw - bw - 6, UiTokens.TEXT_PRIMARY);
-        UiDraw.text(g, "→ " + NavFormat.primary(ev.destination()) + " · " + tr("mtrnav.platform", NavFormat.platform(ev.platformId())),
+        UiDraw.text(g, "→ " + NavFormat.primary(ev.destination()) + " · " + NavFormat.platformLabel(ev.platformId()),
                 tx, cardRect.y() + 23, tw, UiTokens.TEXT_SECONDARY);
         String times = tr("mtrnav.arrival") + " " + (live == null ? "—" : NavFormat.remaining(ev.arrival()))
                 + " · " + tr(ev.realtime() ? "mtrnav.realtime" : "mtrnav.scheduled");

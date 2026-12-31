@@ -4,7 +4,7 @@ import io.github.teamcreating.mtrmap.navigation.core.ui.UiRect;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Contract for a full-area view hosted inside WorkspaceScreen.
+ * Contract for a full-area view hosted inside the map panel.
  */
 public interface UiView {
     default void onActivate() {}

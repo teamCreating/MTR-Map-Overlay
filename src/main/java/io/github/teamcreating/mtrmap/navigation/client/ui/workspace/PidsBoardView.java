@@ -172,7 +172,7 @@ public final class PidsBoardView implements UiView {
 
         if (!compact) {
             String clock = NavFormat.liveClock();
-            int clockW = UiDraw.font().width(clock);
+            int clockW = UiDraw.boldWidth(clock);
             UiDraw.circle(g, headerRect.right() - 168 - clockW - 8, headerRect.y() + 12, 3f,
                     boardFresh() ? UiTokens.STATUS_LIVE : UiTokens.STATUS_WARN);
             UiDraw.bold(g, clock, headerRect.right() - 168 - clockW, headerRect.y() + 8, clockW + 4, UiTokens.TEXT_PRIMARY);

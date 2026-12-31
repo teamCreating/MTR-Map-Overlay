@@ -264,8 +264,8 @@ public final class TimelineDetailPane {
             UiDraw.circle(g, x + 9, y + 9, 4.0f, tint);
         }
 
-        int clockW = clock.isEmpty() ? 0 : UiDraw.font().width(clock) + 6;
-        String platText = tr("mtrnav.platform", NavFormat.platform(platformId));
+        int clockW = clock.isEmpty() ? 0 : UiDraw.boldWidth(clock) + 6;
+        String platText = NavFormat.platformLabel(platformId);
         int platW = Math.min(92, UiDraw.font().width(platText) + 10);
         int nameMax = Math.max(24, w - 24 - clockW - platW - 10);
         String name = NavFormat.station(stationId);

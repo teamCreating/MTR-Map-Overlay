@@ -37,7 +37,7 @@ public final class LcdNavigationHud {
             UiDraw.roundedRect(g, 1, 1, w - 2, 18, UiTokens.RADIUS_SM, UiTokens.HUD_HEADER);
             UiDraw.roundedRect(g, 2, 4, 3, h - 8, 1.5f, tint);
             int bx = 8 + UiDraw.lineBadge(g, "星汐快线", 8, 3, 76, tint) + 6;
-            int rtW = UiDraw.font().width("01:42") + 4;
+            int rtW = UiDraw.boldWidth("01:42") + 4;
             UiDraw.text(g, tr("mtrnav.hud_preview"), bx, 6, Math.max(0, w - bx - rtW - 8), UiTokens.TEXT_SECONDARY);
             UiDraw.bold(g, "01:42", w - rtW - 6, 6, rtW, UiTokens.STATUS_LIVE);
 
@@ -110,7 +110,7 @@ public final class LcdNavigationHud {
                     : walking ? tr("mtrnav.walk_seconds", tracking.walk().seconds())
                     : untimed ? tr("mtrnav.ui.ref_nav_tag")
                     : leg == null ? "" : NavFormat.remaining(riding ? leg.arrival() : leg.departure());
-            int rtW = rightTime.isEmpty() ? 0 : UiDraw.font().width(rightTime) + 4;
+            int rtW = rightTime.isEmpty() ? 0 : UiDraw.boldWidth(rightTime) + 4;
             UiDraw.text(g, phaseTxt, bx, 6, Math.max(0, w - bx - rtW - 8), UiTokens.TEXT_SECONDARY);
             if (!rightTime.isEmpty()) {
                 UiDraw.bold(g, rightTime, w - rtW - 6, 6, rtW, untimed ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);
@@ -157,7 +157,7 @@ public final class LcdNavigationHud {
 
             // Direction + platform + consist
             String sub = example ? tr("mtrnav.hud_reminder_direction")
-                    : walking ? (tracking.walk().toPlatformId().isEmpty() ? tr("mtrnav.walk_source." + tracking.walk().source()) : tr("mtrnav.platform", NavFormat.platform(tracking.walk().toPlatformId())))
+                    : walking ? (tracking.walk().toPlatformId().isEmpty() ? tr("mtrnav.walk_source." + tracking.walk().source()) : NavFormat.platformLabel(tracking.walk().toPlatformId()))
                     : leg == null ? "" : tr("mtrnav.direction", NavFormat.primary(leg.direction())) + " · " + NavFormat.platform(riding ? leg.toPlatformId() : leg.fromPlatformId());
             UiDraw.text(g, sub, 10, 62, w - 18, UiTokens.TEXT_SECONDARY);
 

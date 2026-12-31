@@ -129,13 +129,13 @@ public final class ActiveTripView implements UiView {
             var walk = tracking.walk();
             headline = tr("mtrnav.walk_to", NavFormat.station(walk.toStationId()));
             subline = tr("mtrnav.walk_estimated", walk.seconds())
-                    + (walk.toPlatformId().isEmpty() ? "" : " · " + tr("mtrnav.platform", NavFormat.platform(walk.toPlatformId())));
+                    + (walk.toPlatformId().isEmpty() ? "" : " · " + NavFormat.platformLabel(walk.toPlatformId()));
         } else if (leg != null) {
             boolean untimed = ConnectionPlan.isGuidedJourney(journey);
             headline = tr(riding ? "mtrnav.next_alight" : "mtrnav.next_board",
                     NavFormat.station(riding ? leg.toStationId() : leg.fromStationId()));
             subline = NavFormat.route(leg.routeId()) + " · "
-                    + tr("mtrnav.platform", NavFormat.platform(riding ? leg.toPlatformId() : leg.fromPlatformId()))
+                    + NavFormat.platformLabel(riding ? leg.toPlatformId() : leg.fromPlatformId())
                     + (untimed
                     ? ""
                     : " · " + tr(riding ? "mtrnav.arrival" : "mtrnav.departure") + " "

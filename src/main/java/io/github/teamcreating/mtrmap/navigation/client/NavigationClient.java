@@ -3,7 +3,6 @@ package io.github.teamcreating.mtrmap.navigation.client;
 import io.github.teamcreating.mtrnav.api.*;
 import io.github.teamcreating.mtrmap.navigation.client.ui.NavigationUi;
 import io.github.teamcreating.mtrmap.navigation.client.ui.workspace.NewUiFixtures;
-import io.github.teamcreating.mtrmap.navigation.client.ui.workspace.WorkspaceScreen;
 import io.github.teamcreating.mtrmap.navigation.core.*;
 import io.github.teamcreating.mtrmap.navigation.network.*;
 import net.minecraft.client.Minecraft;
@@ -69,10 +68,16 @@ public final class NavigationClient {
 
     public static String currentDimension() { return dimension; }
     public static void transport(BooleanSupplier canSend, Consumer<NavRequest> send) { available = canSend; sender = send; }
+    static boolean mapOrWorkspaceOpen() {
+        var screen = Minecraft.getInstance().screen;
+        return screen instanceof io.github.teamcreating.mtrmap.extension.NavigationMapScreen
+                || io.github.teamcreating.mtrmap.extension.OverlayUi.hasNavigation();
+    }
     public static void open() {
-        NavigationUi.openWorkspace();
+        io.github.teamcreating.mtrmap.extension.NavigationMaps.open();
     }
     public static void tick() {
+        io.github.teamcreating.mtrmap.extension.NavigationMaps.tick();
         NavigationUi.tickFixtures();
         if (NewUiFixtures.enabled()) return;
         var mc = Minecraft.getInstance();
@@ -88,7 +93,7 @@ public final class NavigationClient {
         if (mc.player == null || mc.level == null) return;
         long now = System.nanoTime();
         tickReminder(now);
-        WalkingClient.tick(mc.screen instanceof WorkspaceScreen || io.github.teamcreating.mtrmap.extension.OverlayUi.hasNavigation() || tracking != null);
+        WalkingClient.tick(mapOrWorkspaceOpen() || tracking != null);
         OverlayBridge.tick(dim, tracking);
         if (!available.getAsBoolean() || Boolean.getBoolean("mtrnav.forceNative")) {
             usingNative = true;
@@ -97,7 +102,7 @@ public final class NavigationClient {
         }
         if (usingNative) { NativeMtrClient.reset(); usingNative = false; catalog = null; }
         if (!helloSent || (catalog == null && now - lastHello > 3_000_000_000L)) { helloSent = true; lastHello = now; send("hello", "", ""); }
-        if ((mc.screen instanceof WorkspaceScreen || io.github.teamcreating.mtrmap.extension.OverlayUi.hasNavigation() || tracking != null || reminder != null) && now - lastPoll > 1_000_000_000L) {
+        if ((mapOrWorkspaceOpen() || tracking != null || reminder != null) && now - lastPoll > 1_000_000_000L) {
             lastPoll = now;
             String primary = !boardStation.isEmpty() ? boardStation : reminder == null ? "" : reminder.stationId();
             send("poll", "", "", primary);
@@ -110,6 +115,7 @@ public final class NavigationClient {
         originLocation.reset(); WalkingClient.reset(); fastestArrival = 0; partialResults = false;
         catalog = null; journeys = List.of(); setReferencePlans(List.of()); referenceReason = ""; arrivals = List.of(); tracking = null; localGuidedTracker = null; reminder = null;
         boardLoading = false; boardUpdatedNanos = boardSampleMillis = 0; pollContexts.clear();
+        io.github.teamcreating.mtrmap.extension.NavigationMaps.reset();
         NavigationUi.reset();
         origin = destination = boardStation = ""; status = "mtrnav.connecting";
         queryId = lastTrackingId = lastPoll = lastSample = 0; helloSent = false;

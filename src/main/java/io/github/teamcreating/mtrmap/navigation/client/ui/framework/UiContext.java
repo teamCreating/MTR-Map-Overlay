@@ -32,6 +32,8 @@ public final class UiContext {
         }
     }
 
+    public void inheritTooltip(UiContext child) { tooltip(child.tooltipText); }
+
     public void flushTooltip(GuiGraphics g, int maxWidth) {
         if (tooltipText == null) return;
         var font = UiDraw.font();
