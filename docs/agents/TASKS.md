@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Map and navigation text spacing
+- Codex, 2026-12-31 20:46 +08:00. PR #43 at 5c9fda8. Updated label spacing and verified branch colors.
+
 ### [完成] Built-in navigation for 1.21.x
 - Codex, 2026-12-31 16:39 +08:00. PR #43 at 2092ca0. Integrated the planner, map actions, HUD and optional server. Open runtime checks are listed in the draft.
 

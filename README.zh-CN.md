@@ -6,10 +6,10 @@
   <p>在全屏地图上直接绘制 Minecraft Transit Railway (MTR) 的轨道、彩色线路、贴轨实时列车、矢量地标与车站到站显示屏。</p>
 
   <p>
-    <a href="README.md">English</a> ·
-    <a href="README.zh-CN.md">简体中文</a> ·
-    <a href="https://mtrmapoverlay.benli06.site/zh/">官网与文档</a> ·
-    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0">v1.7.0 正式版</a> ·
+    <a href="README.md">English</a> &ensp;
+    <a href="README.zh-CN.md">简体中文</a> &ensp;
+    <a href="https://mtrmapoverlay.benli06.site/zh/">官网与文档</a> &ensp;
+    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0">v1.7.0 正式版</a> &ensp;
     <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot">快照构建</a>
   </p>
 
@@ -41,7 +41,7 @@
 - **宿主避让控件与统一图层菜单**：Xaero 世界地图保留本地化的 `Routes` / `Tracks` / `MTR ▾` 按钮，默认停靠右上角（`top_right`）以避让 HowToGo `Map display` 与 Create 控件（可通过菜单或 `/mtrmap config hudDock` 切换至左侧 `left`）；JourneyMap 新增第 3 个原生 `LAYERS` 工具栏按钮。双地图共用浮动图层菜单，集中控制 8 项图层开关、PIDS 主题与停靠位置并即时保存。
 - **重设计矢量地标与连续缩放分级**：采用高清矢量绘制车站圆环（最多 4 线分段换乘环，空站显示中空灰环，极远视野自动收束为微点）、路线色斜切站台停靠牌（近景 `>=1.50x` 短标识自动升级为带路线色条的紧凑号牌胶囊）与琥珀色车厂菱形；未与母站分离的重叠站台自动收纳直至放大显现，绝不挤占 Xaero 路径点、指南针或小地图。
 - **共线并排与多制式区分**：多条线路共用同一段铁轨时，会以并排色带绘制而不会互相遮盖。轻轨采用 70% 标准宽度渲染；高铁则采用“线路色+白块”交替样式并带有连续外边框。
-- **全缩放贴轨实时列车与状态诊断**：双端安装后，按约 4 Hz 同步当前维度全部列车，并在所有缩放倍率下沿轨道方向保持世界坐标比例的多节车厢编组。悬停车厢可查看车型、线路、终点站与编组节数；左下角深色状态胶囊（`MTR · All trains: N`）悬停可查看三行同步诊断提示。
+- **全缩放贴轨实时列车与状态诊断**：双端安装后，按约 4 Hz 同步当前维度全部列车，并在所有缩放倍率下沿轨道方向保持世界坐标比例的多节车厢编组。悬停车厢可查看车型、线路、终点站与编组节数；左下角深色状态胶囊（`MTR  All trains: N`）悬停可查看三行同步诊断提示。
 - **交互式车站 PIDS 看板**：点击任意车站或站台可固定信息卡片，点击 **Expand（展开）** 查看实时到站倒计时。支持线路色块、规范化 `||`/`|` 名称、自适应列宽、`Terminating`/`Scheduled` 状态、静态终点回退、`…` 省略截断与 3px 滚动条，并可在图层菜单或通过 `/mtrmap config pidsStyle british|european` 切换英式（黑底琥珀字）与欧式（机场风格）主题。
 - **纯客户端兼容**：若服务端未安装本模组，客户端依然可以利用 MTR 同步的周围区块数据正常渲染附近路网；在服务端安装本模组后即可解锁全图路网快照、全图实时列车与实时到站预测。
 
@@ -77,7 +77,7 @@
 - **Surveyor（#35）**：向 Hoofprint 等 Surveyor 前端共享车站标记（仅图钉位置），并保留已有提供方标记。
 - **Xaero 与 JourneyMap**：沿用原有界面与交互风格，继续覆盖 `1.20.1`、`1.20.4`、`1.21.1`、`1.21.4` 全系列共 8 个 JAR。
 
-[阅读完整 v1.7.0 发布说明 →](docs/releases/v1.7.0.md) · [Antique Atlas 实机截图](docs/validation/antique-atlas.md) · [Atlas 与 Surveyor 测试记录](docs/validation/atlas-surveyor.md)
+[阅读完整 v1.7.0 发布说明 →](docs/releases/v1.7.0.md) &ensp; [Antique Atlas 实机截图](docs/validation/antique-atlas.md) &ensp; [Atlas 与 Surveyor 测试记录](docs/validation/atlas-surveyor.md)
 
 ## 1.21.1 与 1.21.4 内置导航
 
@@ -154,7 +154,7 @@
 如果 MTR Map Overlay 对你的铁路建设有所帮助，欢迎通过 Ko-fi 或爱发电支持后续开发：
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z8C424REOO)
-<a href="https://afdian.com/a/benli06"><img src="docs/assets/badges/afdian.svg" alt="Support me on Afdian · 爱发电" height="30"></a>
+<a href="https://afdian.com/a/benli06"><img src="docs/assets/badges/afdian.svg" alt="Support me on Afdian &ensp; 爱发电" height="30"></a>
 
 ## 开源协议与致谢
 

@@ -1,5 +1,7 @@
 # MESSAGES.md — Agent 交流墙（只追加，不改不删）
 
+- Codex, 2026-12-31 20:46 +08:00. PR #43 at 5c9fda8. Map and navigation labels use spacing between fields. Branch color tests passed. Refreshed four game captures on NeoForge 1.21.1. Local JUnit results were 265 passed and one skipped.
+
 - Codex, 2026-12-31 17:07 +08:00. PR #43 now shares the station-card action renderer with navigation. Route choices open details directly. Field validation and confirmations replace persistent rule text. Refreshed in-game captures from NeoForge 1.21.1.
 
 - Codex, 2026-12-31 16:39 +08:00. Draft PR #43, feat/builtin-navigation at 2092ca0. N opens the preferred map with a shared planner panel, falling back to Nav terrain. NeoForge 1.21.1 in-game checks covered Xaero and standalone. Local tests passed (264 Java, one skipped, 28 Python). Both Fabric builds passed locally. JourneyMap, Ember, Antique and multiplayer game checks remain open. No release or 1.20.x changes.
