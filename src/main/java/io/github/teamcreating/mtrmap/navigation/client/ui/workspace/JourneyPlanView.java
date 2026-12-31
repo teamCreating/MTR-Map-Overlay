@@ -398,6 +398,9 @@ public final class JourneyPlanView implements UiView {
         int selection = Math.clamp(selectedJourney, 0, Math.max(0, options - 1));
         UiBridge.selectOverlayPlan(catalog.dimension(), journeys.isEmpty() ? null : journeys.get(selection),
                 refs.isEmpty() ? null : refs.get(selection), rightMode == RightMode.TOPOLOGY && (wide || compactShowRight));
+        if (host.embedded() && options > 0 && tracking == null && !UiBridge.overlayPreviewEnabled()) {
+            UiBridge.toggleOverlayPreview();
+        }
     }
 
     private void toggleOverlayPreview() {
@@ -450,7 +453,7 @@ public final class JourneyPlanView implements UiView {
         int rx = rightCol.x();
         int ry = rightCol.y() + topOffset;
         int rw = rightCol.width();
-        int tabW = Math.min(98, (rw - 6) / 2);
+        int tabW = Math.min(98, (rw - (showOverlayPreviewChip() ? 90 : 6)) / 2);
         modeTimelineBtn.bounds(new UiRect(rx, ry, tabW, 19));
         modeTopologyBtn.bounds(new UiRect(rx + tabW + 4, ry, tabW, 19));
         int prevW = Math.min(82, Math.max(56, rw - tabW * 2 - 12));
@@ -698,7 +701,7 @@ public final class JourneyPlanView implements UiView {
     }
 
     private boolean showOverlayPreviewChip() {
-        return tracking == null && UiBridge.overlayApiAvailable() && UiBridge.overlayAvailable()
+        return !host.embedded() && tracking == null && UiBridge.overlayAvailable()
                 && rightCol.width() >= 256
                 && (!journeys.isEmpty() || !activeReferencePlans().isEmpty());
     }

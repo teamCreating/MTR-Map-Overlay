@@ -66,7 +66,8 @@ public final class NativeMtrClient {
         if (!dimension.equals(currentDimension)) { reset(); dimension = currentDimension; }
         long now = System.nanoTime();
         var currentScreen = Minecraft.getInstance().screen;
-        boolean active = currentScreen instanceof io.github.teamcreating.mtrmap.navigation.client.ui.workspace.WorkspaceScreen
+        boolean sidebar = io.github.teamcreating.mtrmap.extension.OverlayUi.hasNavigation();
+        boolean active = sidebar || currentScreen instanceof io.github.teamcreating.mtrmap.navigation.client.ui.workspace.WorkspaceScreen
                 || NavigationClient.tracking != null || NavigationClient.reminder != null;
         if (!active || !gate.enabled()) return;
         var expired = pending.entrySet().stream().filter(e -> now - e.getValue().started() > 8_000_000_000L).map(Map.Entry::getKey).toList();
@@ -83,8 +84,8 @@ public final class NativeMtrClient {
         }
         if (lastCatalog == 0 || now - lastCatalog > 120_000_000_000L) catalog(overlay);
         if (network == null) return;
-        boolean wantsBoard = currentScreen instanceof io.github.teamcreating.mtrmap.navigation.client.ui.workspace.WorkspaceScreen ws && ws.wantsBoard();
-        boolean needsTimetable = NavigationClient.tracking != null || waitingQuery
+        boolean wantsBoard = io.github.teamcreating.mtrmap.extension.OverlayUi.hasBoard() || currentScreen instanceof io.github.teamcreating.mtrmap.navigation.client.ui.workspace.WorkspaceScreen ws && ws.wantsBoard();
+        boolean needsTimetable = sidebar && !wantsBoard || NavigationClient.tracking != null || waitingQuery
                 || (currentScreen instanceof io.github.teamcreating.mtrmap.navigation.client.ui.workspace.WorkspaceScreen && !wantsBoard);
         boolean departuresDue = needsTimetable && (lastDepartures == 0 || now - lastDepartures >= 3_000_000_000L);
         var reminder = NavigationClient.reminder;

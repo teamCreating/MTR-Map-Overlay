@@ -12,7 +12,8 @@
     "client.xaero.TrainMapPauseMixin",
     "client.atlas.EmberWorldMapMixin",
     "client.atlas.AntiqueMarkerMixin",
-    "client.OverlayPointerMixin"
+    "client.OverlayPointerMixin",
+    "client.OverlayTextMixin"
   ],
   "mixins": [
     "MainAccessorMixin",

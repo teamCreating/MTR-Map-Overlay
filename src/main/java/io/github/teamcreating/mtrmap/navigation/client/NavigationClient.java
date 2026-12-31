@@ -88,7 +88,7 @@ public final class NavigationClient {
         if (mc.player == null || mc.level == null) return;
         long now = System.nanoTime();
         tickReminder(now);
-        WalkingClient.tick(mc.screen instanceof WorkspaceScreen || tracking != null);
+        WalkingClient.tick(mc.screen instanceof WorkspaceScreen || io.github.teamcreating.mtrmap.extension.OverlayUi.hasNavigation() || tracking != null);
         OverlayBridge.tick(dim, tracking);
         if (!available.getAsBoolean() || Boolean.getBoolean("mtrnav.forceNative")) {
             usingNative = true;
@@ -97,7 +97,7 @@ public final class NavigationClient {
         }
         if (usingNative) { NativeMtrClient.reset(); usingNative = false; catalog = null; }
         if (!helloSent || (catalog == null && now - lastHello > 3_000_000_000L)) { helloSent = true; lastHello = now; send("hello", "", ""); }
-        if ((mc.screen instanceof WorkspaceScreen || tracking != null || reminder != null) && now - lastPoll > 1_000_000_000L) {
+        if ((mc.screen instanceof WorkspaceScreen || io.github.teamcreating.mtrmap.extension.OverlayUi.hasNavigation() || tracking != null || reminder != null) && now - lastPoll > 1_000_000_000L) {
             lastPoll = now;
             String primary = !boardStation.isEmpty() ? boardStation : reminder == null ? "" : reminder.stationId();
             send("poll", "", "", primary);

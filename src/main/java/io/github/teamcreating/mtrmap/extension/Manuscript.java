@@ -109,7 +109,7 @@ final class Manuscript {
             if (i == 0 && count > 1) rule(g, x + 9, ty + 11, w - 18);
             int color = i == 0 ? RED : i == count - 1 ? MUTED : INK;
             Component label = i == 0 ? (station ? line : heading(line)) : station ? line : Component.literal(line.getString());
-            OverlayUi.labelEllipsis(g, label, x + 9, ty, w - (i == 0 ? 32 : 17), color);
+            OverlayTheme.labelEllipsis(g, label, x + 9, ty, w - (i == 0 ? 32 : 17), color);
         }
     }
 }

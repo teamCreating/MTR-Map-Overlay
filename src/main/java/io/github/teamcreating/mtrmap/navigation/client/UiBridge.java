@@ -54,7 +54,6 @@ public final class UiBridge {
 
     // Overlay synergy detection & live map sync
     public static boolean overlayAvailable() { return OverlayBridge.isAvailable(); }
-    public static boolean overlayApiAvailable() { return OverlayBridge.isAvailable(); }
     public static boolean overlayWorldReady(String dimension) { return OverlayBridge.isWorldReady(dimension); }
     public static OverlayBridge.HighlightStatus overlayHighlightStatus() { return OverlayBridge.highlightStatus(); }
     public static boolean overlayPreviewEnabled() { return OverlayBridge.isPreviewEnabled(); }

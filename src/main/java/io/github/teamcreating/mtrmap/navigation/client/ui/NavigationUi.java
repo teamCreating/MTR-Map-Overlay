@@ -64,6 +64,7 @@ public final class NavigationUi {
     public static void openPlanFromOverlay(String navDimension, String stationId) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || stationId == null || stationId.isEmpty()) return;
+        if (io.github.teamcreating.mtrmap.extension.OverlayUi.navigateTo(navDimension, stationId)) return;
         UiBridge.notifyNativeOpened();
         var screen = new WorkspaceScreen(WorkspaceHost.Tab.PLAN);
         mc.setScreen(screen);

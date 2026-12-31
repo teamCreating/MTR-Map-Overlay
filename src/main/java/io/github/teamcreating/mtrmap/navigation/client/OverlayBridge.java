@@ -113,13 +113,13 @@ public final class OverlayBridge {
                 @Override public Catalog currentCatalog() { return NavigationClient.catalog; }
                 @Override public String displayName() { return NavigationClient.tr("mtrnav.title"); }
                 @Override public void openPlanTarget(String navDimension, String stationId) {
-                        NavigationUi.openPlanFromOverlay(navDimension, stationId);
+                    NavigationUi.openPlanFromOverlay(navDimension, stationId);
                 }
                 @Override public void logInfo(String message) {
-                        LogUtils.getLogger().info(message);
+                    LogUtils.getLogger().info(message);
                 }
                 @Override public void logWarn(String message, Throwable error) {
-                        LogUtils.getLogger().warn(message, error);
+                    LogUtils.getLogger().warn(message, error);
                 }
             });
         }
