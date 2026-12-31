@@ -123,9 +123,9 @@ class LandmarkStyleTest {
 
         LandmarkStyle.RouteColorIndex index = LandmarkStyle.RouteColorIndex.build(data, catalog);
 
-        assertEquals(0xD9383A, index.resolveRouteColor("2号线 Line 2 · 甘地→南苑"));
+        assertEquals(0xD9383A, index.resolveRouteColor("2号线 Line 2  甘地→南苑"));
         assertEquals(0xD9383A, index.resolveRouteColor("2号线 Line 2 → Terminus"));
-        assertEquals(0xEAB308, index.resolveRouteColor("Gold · Westbound"));
+        assertEquals(0xEAB308, index.resolveRouteColor(MtrNameFormat.format("Gold||Westbound")));
 
         MapLandmark multi = new MapLandmark("station:1", MapLandmark.Type.STATION, 0, 0, 0, "Hub", "Hub",
                 "Midnight Loop, Midnight Loop, 2号线|Line 2, Blue|Express, Green, Orange", true);

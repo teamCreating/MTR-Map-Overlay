@@ -120,6 +120,6 @@ public final class Model {
         public static Settings defaults() { return new Settings(6, 4, 30); }
     }
     public static String displayName(String raw) {
-        return raw == null ? "" : raw.replace("||", " · ").replace('|', ' ').trim();
+        return raw == null ? "" : raw.replace("||", "  ").replace('|', ' ').trim();
     }
 }

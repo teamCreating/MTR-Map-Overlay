@@ -260,13 +260,13 @@ public final class PidsBoardView implements UiView {
             String cd = stale ? "—" : NavFormat.remaining(event.arrival());
             int cdColor = stale ? UiTokens.TEXT_MUTED : 0xFFFFD34E;
             UiDraw.scaledText(g, cd, colTime, ry + 7, 60, cdColor, 1.35f);
-            UiDraw.text(g, NavFormat.clockTime(event.departure()) + " · " + tr(event.realtime() ? "mtrnav.live_short" : "mtrnav.schedule_short"),
+            UiDraw.text(g, NavFormat.clockTime(event.departure()) + "  " + tr(event.realtime() ? "mtrnav.live_short" : "mtrnav.schedule_short"),
                     colTime, ry + 26, 66, event.realtime() ? UiTokens.STATUS_LIVE : UiTokens.TEXT_MUTED);
 
             // Line + destination
             int lineMax = Math.max(8, (wide ? colConsist : colPlat) - colLine - 8);
             UiDraw.bold(g, NavFormat.primary(event.destination()), colLine, ry + 8, lineMax, 0xFF000000 | theme.destination);
-            UiDraw.text(g, NavFormat.route(event.routeId()) + " · " + UiBridge.routeCategory(NavFormat.routeType(event.routeId())),
+            UiDraw.text(g, NavFormat.route(event.routeId()) + "  " + UiBridge.routeCategory(NavFormat.routeType(event.routeId())),
                     colLine, ry + 23, lineMax, 0xFF000000 | theme.secondary);
 
             // Consist visualization (wide)

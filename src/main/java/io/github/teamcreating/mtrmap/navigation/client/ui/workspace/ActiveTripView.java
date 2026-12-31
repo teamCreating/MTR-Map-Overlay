@@ -127,16 +127,16 @@ public final class ActiveTripView implements UiView {
             var walk = tracking.walk();
             headline = tr("mtrnav.walk_to", NavFormat.station(walk.toStationId()));
             subline = tr("mtrnav.walk_estimated", walk.seconds())
-                    + (walk.toPlatformId().isEmpty() ? "" : " · " + NavFormat.platformLabel(walk.toPlatformId()));
+                    + (walk.toPlatformId().isEmpty() ? "" : "  " + NavFormat.platformLabel(walk.toPlatformId()));
         } else if (leg != null) {
             boolean untimed = ConnectionPlan.isGuidedJourney(journey);
             headline = tr(riding ? "mtrnav.next_alight" : "mtrnav.next_board",
                     NavFormat.station(riding ? leg.toStationId() : leg.fromStationId()));
-            subline = NavFormat.route(leg.routeId()) + " · "
+            subline = NavFormat.route(leg.routeId()) + "  "
                     + NavFormat.platformLabel(riding ? leg.toPlatformId() : leg.fromPlatformId())
                     + (untimed
                     ? ""
-                    : " · " + tr(riding ? "mtrnav.arrival" : "mtrnav.departure") + " "
+                    : "  " + tr(riding ? "mtrnav.arrival" : "mtrnav.departure") + " "
                     + NavFormat.remaining(riding ? leg.arrival() : leg.departure()));
         } else {
             headline = tr("mtrnav.complete");
@@ -145,7 +145,7 @@ public final class ActiveTripView implements UiView {
 
         UiDraw.scaledText(g, headline, hx, heroRect.y() + 26, hw, UiTokens.TEXT_PRIMARY, 1.25f);
         String guide = NavFormat.guidance();
-        UiDraw.text(g, guide.isEmpty() ? subline : subline + " · " + guide,
+        UiDraw.text(g, guide.isEmpty() ? subline : subline + "  " + guide,
                 hx, heroRect.y() + 48, hw, guide.isEmpty() ? UiTokens.TEXT_SECONDARY : UiTokens.STATUS_WARN);
 
         // Timeline

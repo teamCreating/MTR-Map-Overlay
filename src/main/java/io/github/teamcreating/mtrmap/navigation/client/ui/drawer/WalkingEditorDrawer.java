@@ -211,7 +211,7 @@ public final class WalkingEditorDrawer extends SlideDrawer {
         host.openDrawer(new ConfirmDrawer(
                 tr("mtrnav.walk_submit"),
                 NavFormat.station(val.fromStation()) + " → " + NavFormat.station(val.toStation())
-                        + " · " + tr("mtrnav.walk_seconds", val.seconds())
+                        + "  " + tr("mtrnav.walk_seconds", val.seconds())
                         + (val.description().isEmpty() ? "" : "\n" + val.description()),
                 tr("mtrnav.walk_confirm"),
                 tr("mtrnav.back"),

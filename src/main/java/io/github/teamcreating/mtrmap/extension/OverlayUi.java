@@ -600,7 +600,7 @@ public final class OverlayUi {
         for (var target : List.copyOf(choices).subList(0, rowCount)) {
             String title = clean(target.marker.name());
             if (!target.marker.description().isEmpty()) {
-                title = title + " · " + clean(target.marker.description().split(", ", 2)[0]);
+                title = title + "  " + clean(target.marker.description().split(", ", 2)[0]);
             }
             action(g, x + 4, rowY, w - 8, 20, Component.literal(title), true, () -> select(target));
             rowY += 20;

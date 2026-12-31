@@ -58,11 +58,11 @@ public final class TimelineDetailPane {
         if (untimed) {
             int stops = journey.legs().stream().mapToInt(l -> l.viaStations().size() + 1).sum();
             UiDraw.scaledText(g, tr("mtrnav.ui.ref_nav_tag"), x, y, contentW, UiTokens.STATUS_WARN, 1.35f);
-            String meta = tr("mtrnav.transfers", journey.transfers()) + " · " + tr("mtrnav.ui.ref_stops", stops);
+            String meta = tr("mtrnav.transfers", journey.transfers()) + "  " + tr("mtrnav.ui.ref_stops", stops);
             UiDraw.text(g, meta, x, y + 16, contentW, UiTokens.TEXT_SECONDARY);
         } else {
             UiDraw.scaledText(g, NavFormat.duration(journey.arrival() - journey.queryTime()), x, y, contentW, UiTokens.TEXT_PRIMARY, 1.35f);
-            String meta = tr("mtrnav.transfers", journey.transfers()) + " · " + NavFormat.clockTime(journey.arrival()) + " " + tr("mtrnav.arrival");
+            String meta = tr("mtrnav.transfers", journey.transfers()) + "  " + NavFormat.clockTime(journey.arrival()) + " " + tr("mtrnav.arrival");
             UiDraw.text(g, meta, x, y + 16, contentW, UiTokens.TEXT_SECONDARY);
         }
         y += 30;
@@ -128,7 +128,7 @@ public final class TimelineDetailPane {
             UiRect head = new UiRect(x, y, contentW, 20);
             UiDraw.roundedRect(g, head, UiTokens.RADIUS_SM, UiTokens.SURFACE);
             int bw = UiDraw.lineBadge(g, NavFormat.routeCode(leg.routeId()), x + 6, y + 3, 92, tint);
-            UiDraw.text(g, UiBridge.routeCategory(NavFormat.routeType(leg.routeId())) + " · " + tr("mtrnav.direction", NavFormat.primary(leg.direction())),
+            UiDraw.text(g, UiBridge.routeCategory(NavFormat.routeType(leg.routeId())) + "  " + tr("mtrnav.direction", NavFormat.primary(leg.direction())),
                     x + bw + 12, y + 6, contentW - bw - 18, UiTokens.TEXT_SECONDARY);
             y += 24;
 
@@ -192,7 +192,7 @@ public final class TimelineDetailPane {
         if (!untimed) {
             // Departure countdown & live/plan status
             String depLine = tr("mtrnav.departure") + " " + NavFormat.remaining(leg.departure())
-                    + " · " + tr(leg.realtime() ? "mtrnav.realtime" : "mtrnav.scheduled");
+                    + "  " + tr(leg.realtime() ? "mtrnav.realtime" : "mtrnav.scheduled");
             UiDraw.text(g, depLine, x + 20, y, w - 26, leg.realtime() ? UiTokens.STATUS_LIVE : UiTokens.TEXT_SECONDARY);
             y += 14;
         }

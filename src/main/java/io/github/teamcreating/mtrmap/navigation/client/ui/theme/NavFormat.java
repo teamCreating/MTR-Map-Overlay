@@ -32,7 +32,7 @@ public final class NavFormat {
     public static String secondary(String name) {
         if (name == null) return "";
         return Arrays.stream(name.split("\\|+")).skip(1).map(String::strip)
-                .filter(s -> !s.isEmpty()).reduce((a, b) -> a + " · " + b).orElse("");
+                .filter(s -> !s.isEmpty()).reduce((a, b) -> a + "  " + b).orElse("");
     }
 
     public static String station(String id) {

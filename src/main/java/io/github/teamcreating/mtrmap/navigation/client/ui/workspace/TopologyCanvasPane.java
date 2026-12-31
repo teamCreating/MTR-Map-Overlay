@@ -822,7 +822,7 @@ public final class TopologyCanvasPane {
                                       Model.Journey journey, ConnectionPlan refPlan, double totalBlocks) {
         if ((journey == null && refPlan == null) || activeLegs.isEmpty()) {
             String title = tr(mapLayer.terrainLabel())
-                    + " · " + snapshot.nodes().size();
+                    + "  " + snapshot.nodes().size();
             int bw = Math.min(card.width(), UiDraw.font().width(title) + 20);
             UiDraw.roundedRect(g, card.x(), card.y(), bw, 16, 4.5f, 0xDE0E1521);
             UiDraw.roundedOutline(g, card.x(), card.y(), bw, 16, 4.5f, 1f, 0x7736475E);
@@ -845,7 +845,7 @@ public final class TopologyCanvasPane {
 
             long dep = journey.legs().get(0).departure();
             String span = NavFormat.clockTime(dep) + " → " + NavFormat.clockTime(journey.arrival());
-            String meta = journey.transfers() > 0 ? span + " · " + tr("mtrnav.transfers", journey.transfers()) : span;
+            String meta = journey.transfers() > 0 ? span + "  " + tr("mtrnav.transfers", journey.transfers()) : span;
             UiDraw.text(g, meta, rx, ry, card.right() - rx - 8, UiTokens.TEXT_SECONDARY);
         } else {
             String refTitle = tr("mtrnav.reference_route");

@@ -563,7 +563,7 @@ public final class JourneyPlanView implements UiView {
             if (maxB >= UiDraw.font().width(badge)) UiDraw.text(g, badge, tx, r.y()+6, maxB, UiTokens.PRIMARY);
         }
 
-        String subtitle = tr("mtrnav.transfers", plan.transfers()) + " · " + tr("mtrnav.ui.ref_stops", plan.stopCount());
+        String subtitle = tr("mtrnav.transfers", plan.transfers()) + "  " + tr("mtrnav.ui.ref_stops", plan.stopCount());
         UiDraw.text(g, subtitle, titleX, r.y() + 20, r.width() - 18, sel ? UiTokens.TEXT_SECONDARY : UiTokens.TEXT_MUTED);
         renderChain(g, JourneyChain.of(plan), titleX, r.bottom() - 17, r.width() - 18);
     }
@@ -594,7 +594,7 @@ public final class JourneyPlanView implements UiView {
 
         String timeRange = (journey.legs().isEmpty() ? "—" : NavFormat.clockTime(journey.legs().getFirst().departure()))
                 + " → " + NavFormat.clockTime(journey.arrival())
-                + " · " + tr("mtrnav.transfers", journey.transfers());
+                + "  " + tr("mtrnav.transfers", journey.transfers());
         UiDraw.text(g, timeRange, titleX, r.y() + 20, r.width() - 18, sel ? UiTokens.TEXT_SECONDARY : UiTokens.TEXT_MUTED);
 
         renderChain(g, JourneyChain.of(journey), titleX, r.bottom() - 17, r.width() - 18);

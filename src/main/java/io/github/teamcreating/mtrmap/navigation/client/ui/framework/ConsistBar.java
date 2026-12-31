@@ -49,7 +49,7 @@ public final class ConsistBar {
         };
         if (!src.isEmpty() && cursor + 24 < x + maxWidth) {
             int color = consist.source() == Model.StockSource.ACTUAL ? UiTokens.STATUS_LIVE : UiTokens.TEXT_MUTED;
-            UiDraw.text(g, "· " + src, cursor, y, x + maxWidth - cursor, color);
+            UiDraw.text(g, src, cursor, y, x + maxWidth - cursor, color);
         }
     }
 }

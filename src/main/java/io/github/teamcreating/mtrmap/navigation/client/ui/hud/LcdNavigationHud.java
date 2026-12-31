@@ -157,7 +157,7 @@ public final class LcdNavigationHud {
             // Direction + platform + consist
             String sub = example ? tr("mtrnav.hud_reminder_direction")
                     : walking ? (tracking.walk().toPlatformId().isEmpty() ? tr("mtrnav.walk_source." + tracking.walk().source()) : NavFormat.platformLabel(tracking.walk().toPlatformId()))
-                    : leg == null ? "" : tr("mtrnav.direction", NavFormat.primary(leg.direction())) + " · " + NavFormat.platform(riding ? leg.toPlatformId() : leg.fromPlatformId());
+                    : leg == null ? "" : tr("mtrnav.direction", NavFormat.primary(leg.direction())) + "  " + NavFormat.platform(riding ? leg.toPlatformId() : leg.fromPlatformId());
             UiDraw.text(g, sub, 10, 62, w - 18, UiTokens.TEXT_SECONDARY);
 
             // Guidance footer line

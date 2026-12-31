@@ -143,7 +143,7 @@ public final class NewUiFixtures {
         long now = System.currentTimeMillis();
         var list = new ArrayList<StopEvent>();
         String[] routes = {"star-tide", "cloud-bay", "star-tide", "firefly", "cloud-bay", "sea-green"};
-        String[] dests = {"风铃渡 · 潮音角", "风铃渡", "潮音角", "星沼湾", "雾松丘", "银桦南 · 星沼湾"};
+        String[] dests = {"风铃渡  潮音角", "风铃渡", "潮音角", "星沼湾", "雾松丘", "银桦南  星沼湾"};
         String[] plats = {"a1", "a2", "a1", "b4", "a2", "a2"};
         for (int i = 0; i < routes.length; i++) {
             list.add(new StopEvent(

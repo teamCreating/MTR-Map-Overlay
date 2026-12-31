@@ -17,7 +17,7 @@ final class VehicleNames {
         CustomResourceLoader.iterateVehicles(TransportMode.TRAIN, resource -> {
             var labels = new TreeSet<String>();
             tags.forEach((group, values) -> values.forEach((tag, ids) -> { if (ids.contains(resource.getId())) labels.add(group + ": " + tag); }));
-            found.put(resource.getId(), new Info(resource.getName().getString(), resource.getDescription().getString(), String.join(" · ", labels)));
+            found.put(resource.getId(), new Info(resource.getName().getString(), resource.getDescription().getString(), String.join("  ", labels)));
         });
         resources = Map.copyOf(found); refreshed = System.nanoTime();
     }
@@ -30,11 +30,11 @@ final class VehicleNames {
         if (consist.cars().isEmpty()) return tr("mtrnav.vehicle_unknown_short");
         var counts = new LinkedHashMap<String, Integer>(); consist.cars().forEach(id -> counts.merge(id, 1, Integer::sum));
         return String.join(" + ", counts.entrySet().stream().map(e -> info(e.getKey()).name() + (e.getValue() > 1 ? " ×" + e.getValue() : "")).toList())
-                + " · " + tr("mtrnav.vehicle_cars", consist.count()) + " · " + tr("mtrnav.stock_source." + consist.source().name().toLowerCase(Locale.ROOT));
+                + "  " + tr("mtrnav.vehicle_cars", consist.count()) + "  " + tr("mtrnav.stock_source." + consist.source().name().toLowerCase(Locale.ROOT));
     }
     static String compact(Consist consist, int width) {
         if (consist.cars().isEmpty()) return tr("mtrnav.vehicle_unknown_short");
-        String suffix = " · " + tr("mtrnav.vehicle_cars", consist.count()) + " · " + tr("mtrnav.stock_source." + consist.source().name().toLowerCase(Locale.ROOT));
+        String suffix = "  " + tr("mtrnav.vehicle_cars", consist.count()) + "  " + tr("mtrnav.stock_source." + consist.source().name().toLowerCase(Locale.ROOT));
         String names = String.join(" + ", consist.cars().stream().map(id -> info(id).name()).distinct().toList());
         var font = net.minecraft.client.Minecraft.getInstance().font;
         int available = Math.max(0, width - font.width(suffix));

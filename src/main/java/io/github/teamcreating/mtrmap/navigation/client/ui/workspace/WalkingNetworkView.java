@@ -289,8 +289,8 @@ public final class WalkingNetworkView implements UiView {
 
             int textW = Math.max(40, r.width() - 165);
             String statusTxt = tr("mtrnav.walk_status." + p.status().name().toLowerCase(Locale.ROOT));
-            UiDraw.bold(g, statusTxt + " · " + linkTitle(p.value()), r.x() + 10, r.y() + 6, textW, UiTokens.TEXT_PRIMARY);
-            UiDraw.text(g, rowDetail(p.value()) + (p.reason().isEmpty() ? "" : " · " + p.reason()), r.x() + 10, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
+            UiDraw.bold(g, statusTxt + "  " + linkTitle(p.value()), r.x() + 10, r.y() + 6, textW, UiTokens.TEXT_PRIMARY);
+            UiDraw.text(g, rowDetail(p.value()) + (p.reason().isEmpty() ? "" : "  " + p.reason()), r.x() + 10, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
 
             if (p.status() == WalkingLibrary.Status.PENDING) {
                 int ax = r.right() - 6;
@@ -343,7 +343,7 @@ public final class WalkingNetworkView implements UiView {
         String from = c.fromPlatform().isEmpty() ? "" : NavFormat.platformLabel(c.fromPlatform());
         String to = c.toPlatform().isEmpty() ? "" : NavFormat.platformLabel(c.toPlatform());
         String platforms = from.isEmpty() || to.isEmpty() ? from + to : from + " \u2192 " + to;
-        return tr("mtrnav.walk_seconds", c.seconds()) + (platforms.isEmpty() ? "" : " \u00b7 " + platforms);
+        return tr("mtrnav.walk_seconds", c.seconds()) + (platforms.isEmpty() ? "" : "  " + platforms);
     }
 
     private static String linkDetail(WalkingConnection c) {
@@ -351,8 +351,8 @@ public final class WalkingNetworkView implements UiView {
                 + (c.fromPlatform().isEmpty() ? "" : " / " + NavFormat.platform(c.fromPlatform()))
                 + " → " + NavFormat.station(c.toStation())
                 + (c.toPlatform().isEmpty() ? "" : " / " + NavFormat.platform(c.toPlatform()))
-                + " · " + tr("mtrnav.walk_seconds", c.seconds())
-                + (c.enabled() ? "" : " · " + tr("mtrnav.walk_disabled"));
+                + "  " + tr("mtrnav.walk_seconds", c.seconds())
+                + (c.enabled() ? "" : "  " + tr("mtrnav.walk_disabled"));
     }
 
     @Override

@@ -87,7 +87,7 @@ public final class CapsuleReminderHud {
             if (h < 56) {
                 // Compact Dynamic Capsule Pill
                 UiDraw.circle(g, 11, h / 2f, 3.2f, tint);
-                UiDraw.text(g, NavFormat.routeCode(event.routeId()) + " · " + NavFormat.station(reminder.stationId()),
+                UiDraw.text(g, NavFormat.routeCode(event.routeId()) + "  " + NavFormat.station(reminder.stationId()),
                         20, (h - 8) / 2, w - 76, UiTokens.TEXT_PRIMARY);
                 int tw = UiDraw.boldWidth(time);
                 UiDraw.bold(g, time, w - tw - 10, (h - 8) / 2, tw + 2, alertColor ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);
@@ -101,7 +101,7 @@ public final class CapsuleReminderHud {
                 int tw = UiDraw.boldWidth(time);
                 UiDraw.bold(g, time, w - tw - 10, 6, tw + 2, UiTokens.TEXT_PRIMARY);
 
-                UiDraw.bold(g, NavFormat.routeCode(event.routeId()) + " · " + NavFormat.station(reminder.stationId()),
+                UiDraw.bold(g, NavFormat.routeCode(event.routeId()) + "  " + NavFormat.station(reminder.stationId()),
                         10, 24, w - 20, UiTokens.TEXT_PRIMARY);
                 String plat = NavFormat.platformLabel(event.platformId());
                 int pw = Math.min((w - 24) / 2, UiDraw.font().width(plat) + 8);
@@ -112,7 +112,7 @@ public final class CapsuleReminderHud {
                 }
                 if (h >= 76) {
                     UiDraw.text(g, tr(event.realtime() ? "mtrnav.realtime" : "mtrnav.scheduled")
-                            + " · " + tr("mtrnav.reminder_manage_key", openKey.get()),
+                            + "  " + tr("mtrnav.reminder_manage_key", openKey.get()),
                             10, 64, w - 20, UiTokens.TEXT_MUTED);
                 }
             }
@@ -136,8 +136,8 @@ public final class CapsuleReminderHud {
                 int w = 236, h = 22;
                 UiDraw.card(g, new UiRect(0, 0, w, h), 11f, UiTokens.HUD_BG, UiTokens.HUD_BORDER);
                 UiDraw.circle(g, 11, h / 2f, 3.2f, tint);
-                String title = reminder == null ? "星汐快线 · 苔灯港"
-                        : NavFormat.routeCode(reminder.event().routeId()) + " · " + NavFormat.station(reminder.stationId());
+                String title = reminder == null ? "星汐快线  苔灯港"
+                        : NavFormat.routeCode(reminder.event().routeId()) + "  " + NavFormat.station(reminder.stationId());
                 UiDraw.text(g, title, 20, (h - 8) / 2, w - 76, UiTokens.TEXT_PRIMARY);
                 int tw = UiDraw.boldWidth("03:20");
                 UiDraw.bold(g, "03:20", w - tw - 10, (h - 8) / 2, tw + 2, UiTokens.STATUS_LIVE);
@@ -152,7 +152,7 @@ public final class CapsuleReminderHud {
             int timeWidth = UiDraw.boldWidth("03:20");
             UiDraw.bold(g, "03:20", w - timeWidth - 10, 6, timeWidth + 2, UiTokens.TEXT_PRIMARY);
             UiDraw.bold(g, reminder == null ? tr("mtrnav.hud_preview_line")
-                    : NavFormat.routeCode(reminder.event().routeId()) + " · " + NavFormat.station(reminder.stationId()),
+                    : NavFormat.routeCode(reminder.event().routeId()) + "  " + NavFormat.station(reminder.stationId()),
                     10, 24, w - 20, UiTokens.TEXT_PRIMARY);
             UiDraw.text(g, reminder == null ? tr("mtrnav.hud_reminder_direction")
                     : "→ " + NavFormat.primary(reminder.event().destination()),

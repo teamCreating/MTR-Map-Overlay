@@ -4,6 +4,7 @@ import java.util.regex.Pattern;
 
 /** Normalizes MTR multi-language/branch pipe delimiters for clean map UI presentation. */
 public final class MtrNameFormat {
+    static final String BRANCH_GAP = "  ";
     private static final Pattern DOUBLE_PIPE = Pattern.compile("\\s*\\|\\|\\s*");
     private static final Pattern MULTI_SPACE = Pattern.compile("\\s{2,}");
 
@@ -16,7 +17,7 @@ public final class MtrNameFormat {
         for (String part : parts) {
             String cleaned = MULTI_SPACE.matcher(part.replace('|', ' ')).replaceAll(" ").trim();
             if (!cleaned.isEmpty()) {
-                if (!joined.isEmpty()) joined.append(" · ");
+                if (!joined.isEmpty()) joined.append(BRANCH_GAP);
                 joined.append(cleaned);
             }
         }
