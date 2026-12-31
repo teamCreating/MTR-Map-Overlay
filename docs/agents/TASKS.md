@@ -6,6 +6,9 @@
 
 ## 进行中
 
+### [完成] Draggable navigation title bar
+- Codex, 2027-01-01 01:47 +08:00. PR #43 at 1e15a62. Verified window dragging, edge constraints and route framing.
+
 ### [完成] Stable navigation panel and readable controls
 - Codex, 2026-12-31 21:10 +08:00. PR #43 at 145b5da. Verified stable bounds across tabs, details and results in game.
 
