@@ -34,7 +34,7 @@ class NavigationPanelLayoutTest {
     @Test void preserveNativeTextSizeAndDockAcrossCollapse() {
         Rect safe = new Rect(26, 44, 668, 382);
         var expanded = NavigationPanelLayout.fit(safe, false);
-        assertEquals(new Rect(26, 44, 320, 382), expanded);
+        assertEquals(new Rect(26, 44, 320, 354), expanded);
         assertEquals(1f, NavigationPanelLayout.contentScale(expanded));
         var collapsed = NavigationPanelLayout.fit(safe, true);
         assertEquals(expanded.x(), collapsed.x());
@@ -52,5 +52,42 @@ class NavigationPanelLayoutTest {
         assertTrue(scale > 0 && scale <= 1);
         assertTrue(panel.w() / scale >= 240);
         assertTrue((panel.h() - NavigationPanelLayout.HEADER - NavigationPanelLayout.FOOTER) / scale >= 176);
+    }
+
+    @Test void dragKeepsGrabPointAndClampsAtEveryEdge() {
+        Rect safe = new Rect(26, 44, 668, 382);
+        var position = new NavigationPanelLayout.Position();
+        position.grab(position.bounds(safe, false), 90.5, 54.5);
+        position.move(safe, false, 210.5, 74.5);
+        assertEquals(new Rect(146, 64, 320, 354), position.bounds(safe, false));
+        position.move(safe, false, 900, 900);
+        var right = position.bounds(safe, false);
+        assertEquals(safe.right(), right.right());
+        assertEquals(safe.bottom(), right.bottom());
+        assertEquals(-346, NavigationPanelLayout.mapInset(right, 720));
+        position.move(safe, false, -200, -200);
+        position.release();
+        position.move(safe, false, 310, 98);
+        assertEquals(NavigationPanelLayout.fit(safe, false), position.bounds(safe, false));
+        assertEquals(346, NavigationPanelLayout.mapInset(position.bounds(safe, false), 720));
+    }
+
+    @Test void foldedDragAndResizeKeepButtonsReachable() {
+        Rect safe = new Rect(8, 8, 678, 434);
+        var position = new NavigationPanelLayout.Position();
+        position.grab(position.bounds(safe, true), 28, 20);
+        position.move(safe, true, 700, 450);
+        position.release();
+        assertEquals(safe.bottom(), position.bounds(safe, true).bottom());
+        for (Rect host : new Rect[] {safe, new Rect(26, 44, 268, 172), new Rect(3, 4, 178, 182)}) {
+            var expanded = position.bounds(host, false);
+            assertTrue(expanded.right() <= host.right() && expanded.bottom() <= host.bottom());
+            assertTrue(expanded.x() >= host.x() && expanded.y() >= host.y());
+        }
+    }
+    @Test void narrowXaeroKeepsVerticalMapControlsOutOfDragArea() {
+        var host = compute(Host.XAERO, Dock.TOP_RIGHT, 450, 300, 92, 110, 180, 63, 60);
+        assertFalse(host.dockHorizontal());
+        assertFalse(NavigationPanelLayout.viewport(host).intersects(host.dockArea()));
     }
 }

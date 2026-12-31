@@ -24,6 +24,9 @@ final class MapNavigation implements WorkspaceHost {
     private SlideDrawer drawer;
     private HudDragPreview preview;
     private UiRect panel = UiRect.EMPTY;
+    private final NavigationPanelLayout.Position position = new NavigationPanelLayout.Position();
+    private OverlayHostLayout.Rect viewport;
+    private boolean headerPress;
     private boolean collapsed, captured, keyboard;
     private String pendingOrigin = "", pendingDestination = "";
     private int pendingTicks;
@@ -52,14 +55,14 @@ final class MapNavigation implements WorkspaceHost {
         }
     }
 
+    boolean collapsed() { return collapsed; }
     boolean captured() { return captured; }
     Model.Journey selectedJourney() { return plan.selection(); }
     ConnectionPlan selectedReference() { return plan.referenceSelection(); }
 
-    private OverlayHostLayout.Rect layout(OverlayHostLayout.Rect safe) {
-        return NavigationPanelLayout.fit(safe, collapsed);
+    OverlayHostLayout.Rect layout(OverlayHostLayout.Rect safe) {
+        return position.bounds(safe, collapsed);
     }
-    int mapInset(OverlayHostLayout.Rect safe) { return collapsed ? 0 : layout(safe).right(); }
 
     private double localX(double x) { return panel.x() + (x - panel.x()) / scale; }
     private double localY(double y) { return panel.y() + HEADER + (y - panel.y() - HEADER) / scale; }
@@ -89,7 +92,7 @@ final class MapNavigation implements WorkspaceHost {
     }
 
     boolean boardVisible() { return view == board; }
-    boolean contains(double x, double y) { return preview != null || drawer != null || panel.contains(x, y); }
+    boolean contains(double x, double y) { return position.dragging() || preview != null || drawer != null || panel.contains(x, y); }
     boolean typing() { return drawer != null ? drawer.isTyping() : keyboard && !collapsed && view.isTyping(); }
 
     void navigate(String dimension, String station) {
@@ -151,11 +154,12 @@ final class MapNavigation implements WorkspaceHost {
         var located = UiBridge.locatedStations();
         if (located != null && !located.containsAll(ids)) return;
         var stations = ids.stream().map(catalog::station).filter(java.util.Objects::nonNull).toList();
-        if (stations.size() == ids.size() && stations.size() > 1) NavigationMaps.frame(stations, mapInset(safe));
+        if (stations.size() == ids.size() && stations.size() > 1) NavigationMaps.frame(stations, layout(safe));
     }
 
     void render(GuiGraphics g, OverlayHostLayout.Rect safe, int mx, int my, boolean paper) {
         if (preview != null) { preview.render(g, mx, my); return; }
+        viewport = safe;
         var area = layout(safe);
         panel = new UiRect(area.x(), area.y(), area.w(), area.h());
         if (paper) Manuscript.sheet(g, area.x(), area.y(), area.w(), area.h());
@@ -164,7 +168,12 @@ final class MapNavigation implements WorkspaceHost {
         boolean detail = !collapsed && view == plan && plan.showingDetails();
         if (detail) headerAction(g, backButton(), Component.literal("← ").append(Component.translatable("mtrnav.ui.list")), paper, mx, my);
         else OverlayTheme.labelEllipsis(g, Component.translatable(LABELS[tab.ordinal()]),
-                panel.x() + 8, panel.y() + 8, panel.width() - 58, color);
+                panel.x() + 8, panel.y() + 8, collapsed ? panel.width() - 58 : panel.width() / 2 - 22, color);
+        int gripX = detail ? Math.max(panel.centerX(), backButton().right() + 15) : panel.centerX();
+        if (!collapsed && gripX + 12 < foldButton().x()) {
+            int ink = position.dragging() ? color : paper ? Manuscript.RULE : OverlayTheme.EDGE;
+            for (int dy = 10; dy <= 13; dy += 3) g.fill(gripX - 10, panel.y() + dy, gripX + 10, panel.y() + dy + 1, ink);
+        }
         headerAction(g, foldButton(), Component.literal(collapsed ? "+" : "−"), paper, mx, my);
         headerAction(g, closeButton(), Component.literal("×"), paper, mx, my);
         if (collapsed) return;
@@ -212,25 +221,33 @@ final class MapNavigation implements WorkspaceHost {
     }
 
     boolean down(double x, double y, int button) {
+        if (position.dragging()) return true;
         keyboard = contains(x, y);
         if (!keyboard) return false;
         lastX = x;
         lastY = y;
         captured = true;
+        headerPress = false;
         if (preview != null) preview.mouseClicked(x, y, button);
         else if (drawer != null) drawer.mouseClicked(x, y, button);
         else if (button == 0 && (pressedTab = tabAt(x, y)) != null) return true;
         else if (y < panel.y() + HEADER) {
+            headerPress = true;
             if (button == 0) {
                 if (closeButton().contains(x, y)) closeWorkspace();
                 else if (foldButton().contains(x, y)) collapsed = !collapsed;
                 else if (!collapsed && view == plan && plan.showingDetails() && backButton().contains(x, y)) plan.backToList();
+                else position.grab(layout(viewport), x, y);
             }
         } else if (!collapsed && y < tabY) view.mouseClicked(localX(x), localY(y), button);
         return true;
     }
 
     void pointer(double x, double y) {
+        if (headerPress) {
+            position.move(viewport, collapsed, x, y);
+            return;
+        }
         if (!captured || collapsed || pressedTab != null) return;
         if (preview != null) preview.mouseDragged(x, y, 0);
         else if (drawer != null) drawer.mouseDragged(x, y, 0, x-lastX, y-lastY);
@@ -241,7 +258,14 @@ final class MapNavigation implements WorkspaceHost {
 
     boolean up(double x, double y, int button) {
         if (!captured) return false;
+        if (position.dragging() && button != 0) return true;
         captured = false;
+        if (headerPress) {
+            position.move(viewport, collapsed, x, y);
+            position.release();
+            headerPress = false;
+            return true;
+        }
         if (pressedTab != null) {
             Tab clicked = pressedTab;
             pressedTab = null;
@@ -255,6 +279,7 @@ final class MapNavigation implements WorkspaceHost {
     }
 
     boolean wheel(double x, double y, double amount) {
+        if (position.dragging()) return true;
         if (!contains(x, y)) return false;
         if (preview != null) preview.mouseScrolled(x, y, amount);
         else if (drawer != null) drawer.mouseScrolled(x, y, 0, amount);
@@ -328,6 +353,7 @@ final class MapNavigation implements WorkspaceHost {
     @Override public void closeWorkspace() { close.run(); }
 
     void dispose() {
+        position.release();
         if (preview != null) finishPreview();
         closeDrawer();
         view.onDeactivate();

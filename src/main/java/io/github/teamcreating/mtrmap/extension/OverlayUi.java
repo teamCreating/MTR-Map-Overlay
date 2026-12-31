@@ -318,8 +318,8 @@ public final class OverlayUi {
 
             if (navigation != null) {
                 if (paper) io.github.teamcreating.mtrmap.navigation.client.ui.theme.UiDraw.withPaper(
-                        () -> navigation.render(g, hostLayout.safePanelBounds(), mouseX, mouseY, true));
-                else navigation.render(g, hostLayout.safePanelBounds(), mouseX, mouseY, false);
+                        () -> navigation.render(g, NavigationPanelLayout.viewport(hostLayout), mouseX, mouseY, true));
+                else navigation.render(g, NavigationPanelLayout.viewport(hostLayout), mouseX, mouseY, false);
                 g.flush();
                 g.pose().translate(0, 0, 20);
             }
@@ -971,7 +971,7 @@ public final class OverlayUi {
     public static void tick() {
         if (hasNavigation()) {
             navigation.tick();
-            if (navigation != null && hostLayout != null) navigation.frameSelection(dimension, hostLayout.safePanelBounds());
+            if (navigation != null && hostLayout != null) navigation.frameSelection(dimension, NavigationPanelLayout.viewport(hostLayout));
         }
         if (!valid() || !MTRMapConfig.INSTANCE.enabled.get()) {
             if (subscription != null) stop();

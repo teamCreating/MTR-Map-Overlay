@@ -82,14 +82,15 @@ public final class NavigationMaps {
         Minecraft.getInstance().setScreen(new NavigationMapScreen());
     }
 
-    static void frame(java.util.List<io.github.teamcreating.mtrmap.navigation.core.Model.Station> stops, int inset) {
+    static void frame(java.util.List<io.github.teamcreating.mtrmap.navigation.core.Model.Station> stops, OverlayHostLayout.Rect panel) {
         if (lastHost != Host.XAERO) return;
         var mc = Minecraft.getInstance();
         if (!(mc.screen instanceof io.github.teamcreating.mtrmap.mixin.client.xaero.XaeroWorldMapAccessor camera)) return;
         var xs = stops.stream().mapToLong(s -> s.x()).summaryStatistics();
         var zs = stops.stream().mapToLong(s -> s.z()).summaryStatistics();
         var window = mc.getWindow();
-        double scale = Math.min((window.getGuiScaledWidth() - inset - 80.0) / Math.max(1, xs.getMax() - xs.getMin()),
+        int inset = NavigationPanelLayout.mapInset(panel, window.getGuiScaledWidth());
+        double scale = Math.min((window.getGuiScaledWidth() - Math.abs(inset) - 80.0) / Math.max(1, xs.getMax() - xs.getMin()),
                 (window.getGuiScaledHeight() - 110.0) / Math.max(1, zs.getMax() - zs.getMin()));
         if (scale <= 0) return;
         scale = Math.clamp(scale, 0.02, 2.0);

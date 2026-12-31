@@ -95,8 +95,13 @@ public final class TopologyCanvasPane {
         this.popCloseBtn = new UiButton("", UiButton.Style.GHOST, () -> popoverStationId = null).icon(UiIcons.CLOSE);
     }
 
-    private int panelWidth;
-    public void setPanelWidth(int value) { panelWidth = Math.min(value, Math.max(0, bounds.width() - 32)); }
+    private UiRect panel = UiRect.EMPTY;
+    private int panelInset;
+
+    public void setPanel(UiRect panel, int inset) {
+        this.panel = panel;
+        panelInset = inset;
+    }
 
     public void layout(UiRect rect) {
         this.bounds = rect;
@@ -132,9 +137,9 @@ public final class TopologyCanvasPane {
         } else {
             projection.fitCoreCluster(catalog, bounds);
         }
-        if (panelWidth > 0) {
-            projection.zoomAt((bounds.width() - panelWidth) / (double) bounds.width(), bounds.centerX(), bounds.centerY(), bounds);
-            projection.pan(panelWidth * 0.5, 0);
+        if (panelInset != 0) {
+            projection.zoomAt((bounds.width() - Math.abs(panelInset)) / (double) bounds.width(), bounds.centerX(), bounds.centerY(), bounds);
+            projection.pan(panelInset * 0.5, 0);
         }
     }
 
@@ -324,12 +329,14 @@ public final class TopologyCanvasPane {
                 : new UiRect(bounds.x() + 8, bounds.y() + 8, Math.min(180, bounds.width() - 48), 20);
         UiRect bottomChrome = new UiRect(bounds.x() + 6, bounds.bottom() - 24, bounds.width() - 12, 20);
         UiRect rightDockZone = new UiRect(compassRect.x() - 4, compassRect.y() - 2, compassRect.width() + 8, 108);
-        int labelTop = panelWidth > 0 ? 6 : hasHighlight ? 46 : 26;
-        UiRect safeArea = new UiRect(bounds.x() + panelWidth + 6, bounds.y() + labelTop,
-                Math.max(20, bounds.width() - panelWidth - 12), Math.max(20, bounds.height() - labelTop - 26));
+        int labelTop = !panel.isEmpty() ? 6 : hasHighlight ? 46 : 26;
+        UiRect safeArea = new UiRect(bounds.x() + 6, bounds.y() + labelTop,
+                Math.max(20, bounds.width() - 12), Math.max(20, bounds.height() - labelTop - 26));
 
         List<UiRect> occupied = new ArrayList<>(48);
-        if (panelWidth == 0) occupied.add(topRouteCard);
+        boolean showCard = panelInset == 0 && overlapArea(topRouteCard, panel) == 0;
+        if (showCard) occupied.add(topRouteCard);
+        occupied.add(panel);
         occupied.add(rightDockZone);
         occupied.add(bottomChrome);
         // Only add exclusion zones for visible important markers (pins, transfers, route stops, hovered)
@@ -356,7 +363,7 @@ public final class TopologyCanvasPane {
         int nonRouteLabelsDrawn = 0;
         for (var node : labelOrder) {
             // Strictly skip stations whose anchor dot is outside the visible map area (never clamp onto edges!)
-            if (node.screenX() < bounds.x() + panelWidth || !pointInBounds(node.screenX(), node.screenY(), -2f)) continue;
+            if (panel.contains(node.screenX(), node.screenY()) || !pointInBounds(node.screenX(), node.screenY(), -2f)) continue;
 
             boolean isOrigin = node.stationId().equals(effectiveOrigin);
             boolean isDest = node.stationId().equals(effectiveDest);
@@ -387,7 +394,7 @@ public final class TopologyCanvasPane {
         }
 
         // 8. Floating smartphone navigation chrome
-        if (panelWidth == 0) renderTopLeftNavCard(g, topRouteCard, activeLegs, highlightedJourney, highlightedReference, totalRouteBlocks);
+        if (showCard) renderTopLeftNavCard(g, topRouteCard, activeLegs, highlightedJourney, highlightedReference, totalRouteBlocks);
         renderBottomScaleAndStatus(g);
 
         // 9. Contextual station popover
@@ -622,6 +629,7 @@ public final class TopologyCanvasPane {
                 ly = Math.clamp(ly, safeArea.y(), Math.max(safeArea.y(), safeArea.bottom() - boxH));
             }
             UiRect rect = new UiRect(lx, ly, boxW, boxH);
+            if (overlapArea(rect, panel) > 0) continue;
             int overlap = 0;
             for (var occ : occupied) {
                 overlap += overlapArea(rect, occ);
@@ -899,7 +907,8 @@ public final class TopologyCanvasPane {
         String scaleLabel = chosenMeters >= 1000 ? (chosenMeters / 1000) + " km" : chosenMeters + " m";
         int labelW = UiDraw.font().width(scaleLabel);
         int pillW = barPx + labelW + 18;
-        int sx = bounds.x() + panelWidth + 8;
+        int sx = bounds.x() + 8;
+        if (panel.bottom() > bounds.bottom() - 24 && panel.x() < sx + pillW) sx = panel.right() + 8;
         if (sx + pillW > bounds.right() - 8) return;
         int sy = bounds.bottom() - 22;
 
@@ -913,9 +922,10 @@ public final class TopologyCanvasPane {
         UiDraw.text(g, scaleLabel, bx + barPx + 5, sy + 4, labelW + 2, UiTokens.TEXT_SECONDARY);
 
         String layerTag = tr(mapLayer.terrainLabel());
-        int rw = Math.min(bounds.width() - panelWidth - pillW - 24, UiDraw.font().width(layerTag) + 14);
+        int rw = Math.min(bounds.right() - sx - pillW - 16, UiDraw.font().width(layerTag) + 14);
         if (rw >= 60) {
             int rx = bounds.right() - rw - 8;
+            if (overlapArea(new UiRect(rx, sy, rw, 15), panel) > 0) return;
             UiDraw.roundedRect(g, rx, sy, rw, 15, 4f, 0xCE0D141F);
             UiDraw.roundedOutline(g, rx, sy, rw, 15, 4f, 1f, 0x50334155);
             UiDraw.text(g, layerTag, rx + 7, sy + 4, rw - 12, UiTokens.TEXT_MUTED);
@@ -966,9 +976,15 @@ public final class TopologyCanvasPane {
         }
         int pw = Math.min(168, Math.max(130, bounds.width() - 20));
         int ph = 78;
-        int px = Math.clamp((int) target.screenX() - pw / 2, Math.min(bounds.x() + panelWidth + 8, bounds.right() - pw - 8), bounds.right() - pw - 8);
+        int px = Math.clamp((int) target.screenX() - pw / 2, bounds.x() + 8, bounds.right() - pw - 8);
         int py = (int) target.screenY() + 12;
         if (py + ph > bounds.bottom() - 28) py = Math.max(bounds.y() + 48, (int) target.screenY() - ph - 16);
+        if (overlapArea(new UiRect(px, py, pw, ph), panel) > 0) {
+            boolean left = target.screenX() < panel.centerX();
+            if (panel.x() < pw + 16) left = false;
+            else if (bounds.right() - panel.right() < pw + 16) left = true;
+            px = Math.clamp(left ? panel.x() - pw - 8 : panel.right() + 8, bounds.x() + 8, bounds.right() - pw - 8);
+        }
         popoverRect = new UiRect(px, py, pw, ph);
 
         UiDraw.roundedRect(g, px, py + 2f, pw, ph, UiTokens.RADIUS_MD, 0x66000000);

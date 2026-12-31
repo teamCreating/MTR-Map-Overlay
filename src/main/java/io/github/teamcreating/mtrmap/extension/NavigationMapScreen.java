@@ -24,11 +24,13 @@ public final class NavigationMapScreen extends Screen {
     @Override public void removed() { panel.dispose(); }
 
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
-        var safe = new OverlayHostLayout.Rect(8, 8, width - 16, height - 16);
+        var safe = new OverlayHostLayout.Rect(8, 8, width - 42, height - 16);
         var ctx = panel.contains(mx, my) ? new UiContext(-1000, -1000, delta, System.nanoTime())
                 : new UiContext(mx, my, delta, System.nanoTime());
         map.layout(new UiRect(0, 0, width, height));
-        map.setPanelWidth(panel.mapInset(safe));
+        var window = panel.layout(safe);
+        map.setPanel(new UiRect(window.x(), window.y(), window.w(), window.h()),
+                panel.collapsed() ? 0 : NavigationPanelLayout.mapInset(window, width));
         var trip = NavigationClient.tracking;
         map.render(g, ctx, trip == null ? panel.selectedJourney() : trip.journey(), trip == null ? panel.selectedReference() : null);
         ctx.flushTooltip(g, width);
