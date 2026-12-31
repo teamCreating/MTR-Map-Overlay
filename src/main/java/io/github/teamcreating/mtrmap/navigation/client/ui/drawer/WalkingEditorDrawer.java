@@ -83,9 +83,9 @@ public final class WalkingEditorDrawer extends SlideDrawer {
         this.toPlatBtn = new UiButton("", UiButton.Style.SECONDARY, () -> openPicker(PickerMode.TO_PLATFORM));
 
         this.minInput = new UiTextInput(tr("mtrnav.walk_form.minutes")).maxLength(2).placeholder("0")
-                .filter(s -> s.matches("[0-9]*")).showClear(false).responder(ignored -> error = "");
+                .filter(s -> s.isEmpty() || s.matches("[0-9]{1,2}") && Integer.parseInt(s) <= 60).showClear(false).responder(ignored -> error = "");
         this.secInput = new UiTextInput(tr("mtrnav.walk_form.seconds")).maxLength(2).placeholder("0")
-                .filter(s -> s.matches("[0-9]*")).showClear(false).responder(ignored -> error = "");
+                .filter(s -> s.isEmpty() || s.matches("[0-9]{1,2}") && Integer.parseInt(s) < 60).showClear(false).responder(ignored -> error = "");
         if (value != null) {
             minInput.setValue(Integer.toString(value.seconds() / 60));
             secInput.setValue(Integer.toString(value.seconds() % 60));
@@ -94,9 +94,9 @@ public final class WalkingEditorDrawer extends SlideDrawer {
         this.twoWayToggle = new UiToggle(tr("mtrnav.walk_form.both"), () -> twoWay = !twoWay);
         this.enabledToggle = new UiToggle(tr("mtrnav.walk_form.enabled"), () -> enabled = !enabled);
 
-        this.nameInput = new UiTextInput(tr("mtrnav.walk_form.name")).maxLength(48).placeholder(tr("mtrnav.walk_form.name"))
+        this.nameInput = new UiTextInput(tr("mtrnav.walk_form.name")).maxLength(48)
                 .responder(ignored -> error = "");
-        this.descInput = new UiTextInput(tr("mtrnav.walk_form.description")).maxLength(256).placeholder(tr("mtrnav.walk_form.description"))
+        this.descInput = new UiTextInput(tr("mtrnav.walk_form.description")).maxLength(256)
                 .responder(ignored -> error = "");
         if (value != null) {
             nameInput.setValue(value.name());
@@ -271,9 +271,9 @@ public final class WalkingEditorDrawer extends SlideDrawer {
         layoutContent(body, footer);
 
         boolean validCatalog = catalog != null && dimension.equals(catalog.dimension());
-        fromBtn.label(from.isEmpty() ? tr("mtrnav.walk_form.choose_from") : NavFormat.station(from) + " · " + tr("mtrnav.walk_form.change"))
+        fromBtn.label(from.isEmpty() ? tr("mtrnav.walk_form.choose_from") : NavFormat.station(from))
                 .enabled(validCatalog);
-        toBtn.label(to.isEmpty() ? tr("mtrnav.walk_form.choose_to") : NavFormat.station(to) + " · " + tr("mtrnav.walk_form.change"))
+        toBtn.label(to.isEmpty() ? tr("mtrnav.walk_form.choose_to") : NavFormat.station(to))
                 .enabled(validCatalog);
         fromPlatBtn.label(tr("mtrnav.walk_form.platform", fromPlatform.isEmpty() ? tr("mtrnav.walk_form.any_platform") : NavFormat.platform(fromPlatform)))
                 .enabled(validCatalog && !from.isEmpty());
@@ -297,7 +297,10 @@ public final class WalkingEditorDrawer extends SlideDrawer {
         UiDraw.text(g, tr("mtrnav.walk_form.minutes"), x + 56, y + 144, 24, UiTokens.TEXT_SECONDARY);
         secInput.render(g, ctx);
         UiDraw.text(g, tr("mtrnav.walk_form.seconds"), x + 138, y + 144, 24, UiTokens.TEXT_SECONDARY);
-        UiDraw.text(g, tr("mtrnav.walk_layout.time_hint"), x, y + 162, w, UiTokens.TEXT_MUTED);
+        String issue = error.isEmpty() ? problem() : error;
+        if ("time".equals(issue) && !(minInput.value().isEmpty() && secInput.value().isEmpty())) {
+            UiDraw.text(g, tr("mtrnav.walk_form.error.time"), x, y + 162, w, UiTokens.STATUS_WARN);
+        }
 
         twoWayToggle.render(g, ctx);
         enabledToggle.render(g, ctx);
@@ -310,14 +313,16 @@ public final class WalkingEditorDrawer extends SlideDrawer {
 
         UiDraw.scrollbar(g, formScroll, body.right() - 7, 4);
 
-        // Footer validation message + buttons
-        String issue = error.isEmpty() ? problem() : error;
-        String hint = tr(issue.isEmpty() ? (proposal == null ? "mtrnav.walk_form.save_hint" : "mtrnav.walk_form.review_direction") : "mtrnav.walk_form.error." + issue);
-        UiDraw.text(g, hint, footer.x() + 10, footer.y() + 5, footer.width() - 20, error.isEmpty() ? UiTokens.TEXT_MUTED : UiTokens.STATUS_WARN);
+        if (!issue.isEmpty() && !issue.equals("from") && !issue.equals("to") && !issue.equals("time")) {
+            UiDraw.text(g, tr("mtrnav.walk_form.error." + issue), footer.x() + 10, footer.y() + 5,
+                    footer.width() - 20, UiTokens.STATUS_WARN);
+        }
 
         cancelBtn.render(g, ctx);
-        if (proposal == null) {
-            shareBtn.enabled(issue.isEmpty() && WalkingClient.supportsShared()).render(g, ctx);
+        if (proposal == null && WalkingClient.supportsShared()) {
+            shareBtn.enabled(issue.isEmpty()).render(g, ctx);
+        } else {
+            shareBtn.enabled(false);
         }
         saveBtn.enabled(issue.isEmpty() && (proposal == null || WalkingClient.supportsShared())).render(g, ctx);
     }

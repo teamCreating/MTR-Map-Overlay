@@ -642,8 +642,8 @@ public final class OverlayUi {
     private static void action(GuiGraphics g, int x, int y, int w, int h, Component value, boolean enabled, Runnable action) {
         var button = new Button(x, y, w, h, value, enabled, action); buttons.add(button);
         var mc = Minecraft.getInstance(); double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
-        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, paper ? 0x409B4C1B : enabled ? HOVER : 0x20202020);
-        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, paper ? (enabled ? Manuscript.INK : 0xFF876E50) : enabled ? 0xDDDDDD : 0x777777);
+        int ink = OverlayTheme.action(g, x, y, w, h, paper, enabled, button.contains(mx, my) || focus == buttons.size() - 1, false);
+        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, ink);
     }
 
     private static void renderPanel(GuiGraphics g, int mouseX, int mouseY) {

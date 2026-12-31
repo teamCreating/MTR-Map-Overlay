@@ -42,8 +42,6 @@ public final class JourneyPlanView implements UiView {
     private final UiButton searchBtn;
     private final UiButton sortBtn;
     private final UiButton vehicleBtn;
-    private final UiButton compactListBtn;
-    private final UiButton compactDetailBtn;
     private final UiButton startBtn;
 
     private UiRect bounds = UiRect.EMPTY;
@@ -52,7 +50,6 @@ public final class JourneyPlanView implements UiView {
     private UiRect cardsArea = UiRect.EMPTY;
     private UiRect rightBody = UiRect.EMPTY;
     private UiRect footerRect = UiRect.EMPTY;
-    private boolean wide = true;
     private boolean compactShowRight;
 
     private int selectedJourney;
@@ -75,7 +72,7 @@ public final class JourneyPlanView implements UiView {
         this.timeline = new TimelineDetailPane(host);
 
         this.originInput = new UiTextInput(tr("mtrnav.origin"))
-                .placeholder(tr("mtrnav.origin") + " · " + tr("mtrnav.station_hint"))
+                .placeholder(tr("mtrnav.origin"))
                 .selectAllOnFocus(true)
                 .responder(v -> {
                     UiBridge.originLocation().edited();
@@ -83,7 +80,7 @@ public final class JourneyPlanView implements UiView {
                     applyTypedStation(true, v);
                 });
         this.destInput = new UiTextInput(tr("mtrnav.destination"))
-                .placeholder(tr("mtrnav.destination") + " · " + tr("mtrnav.station_hint"))
+                .placeholder(tr("mtrnav.destination"))
                 .selectAllOnFocus(true)
                 .responder(v -> applyTypedStation(false, v));
 
@@ -106,8 +103,6 @@ public final class JourneyPlanView implements UiView {
                 () -> host.openDrawer(new VehicleFilterDrawer()))
                 .icon(UiIcons.FILTER).tooltip(tr("mtrnav.vehicle_filter"));
 
-        this.compactListBtn = new UiButton(tr("mtrnav.ui.list"), UiButton.Style.CHIP, () -> compactShowRight = false);
-        this.compactDetailBtn = new UiButton(tr("mtrnav.ui.details"), UiButton.Style.CHIP, () -> compactShowRight = true);
 
         this.startBtn = new UiButton(tr("mtrnav.start"), UiButton.Style.PRIMARY, this::startSelectedJourney)
                 .icon(UiIcons.CHECK);
@@ -120,6 +115,17 @@ public final class JourneyPlanView implements UiView {
     public ConnectionPlan referenceSelection() {
         var refs = activeReferencePlans();
         return !journeys.isEmpty() || refs.isEmpty() ? null : refs.get(Math.clamp(selectedJourney, 0, refs.size() - 1));
+    }
+
+    public boolean showSearchStatus() {
+        return !locationMessage.isEmpty() || switch (status) {
+            case "mtrnav.choose_stations", "mtrnav.ready", "mtrnav.searching" -> false;
+            default -> true;
+        };
+    }
+
+    public boolean showingDetails() {
+        return compactShowRight && (selection() != null || referenceSelection() != null);
     }
 
     public boolean backToList() {
@@ -381,23 +387,11 @@ public final class JourneyPlanView implements UiView {
     @Override
     public void layout(UiRect bounds) {
         this.bounds = bounds;
-        UiRect inner = bounds.inset(10, 8, 10, 8);
-        this.wide = inner.width() >= 450;
-
-        int leftW = wide ? Math.clamp(inner.width() * 41 / 100, 196, 244) : inner.width();
-        this.leftCol = wide ? inner.sliceLeft(leftW) : inner;
-        this.rightCol = wide ? inner.trimLeft(leftW + 10) : inner;
-
-        int topOffset = wide ? 0 : 24;
-        if (!wide) {
-            int hw = (inner.width() - 6) / 2;
-            compactListBtn.bounds(new UiRect(inner.x(), inner.y(), hw, 18));
-            compactDetailBtn.bounds(new UiRect(inner.x() + hw + 6, inner.y(), inner.width() - hw - 6, 18));
-        }
+        this.leftCol = this.rightCol = bounds.inset(6, 2, 6, 4);
 
         // Left search card (origin + destination + action/filter bar)
         int sx = leftCol.x();
-        int sy = leftCol.y() + topOffset;
+        int sy = leftCol.y();
         int sw = leftCol.width();
         int inputW = Math.max(60, sw - 54);
         originInput.bounds(new UiRect(sx + 14, sy + 6, inputW, 20));
@@ -421,7 +415,7 @@ public final class JourneyPlanView implements UiView {
 
         // Journey details and start button
         int rx = rightCol.x();
-        int ry = rightCol.y() + topOffset;
+        int ry = rightCol.y();
         int rw = rightCol.width();
         this.footerRect = new UiRect(rx, rightCol.bottom() - 28, rw, 28);
         int bodyTop = ry;
@@ -434,30 +428,15 @@ public final class JourneyPlanView implements UiView {
 
     @Override
     public void render(GuiGraphics g, UiContext ctx) {
-        if (!wide) {
-            compactListBtn.selected(!compactShowRight);
-            compactDetailBtn.selected(compactShowRight);
-            compactListBtn.render(g, ctx);
-            compactDetailBtn.render(g, ctx);
-        }
-
-        if (wide || !compactShowRight) {
-            renderLeftColumn(g, ctx);
-        }
-        if (wide || compactShowRight) {
-            renderRightColumn(g, ctx);
-        }
+        if (showingDetails()) renderRightColumn(g, ctx);
+        else renderLeftColumn(g, ctx);
     }
 
     private void renderLeftColumn(GuiGraphics g, UiContext ctx) {
         int sx = leftCol.x();
-        int sy = leftCol.y() + (wide ? 0 : 24);
+        int sy = leftCol.y();
         int sw = leftCol.width();
 
-        // Connected origin-destination surface card
-        UiRect formCard = new UiRect(sx, sy, sw, 54);
-        UiDraw.card(g, formCard, UiTokens.RADIUS_MD, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
-        // Connected origin (green) -> destination (sky) guide line
         UiDraw.circle(g, sx + 7, sy + 16, 2.7f, UiTokens.PRIMARY);
         UiDraw.line(g, sx + 7, sy + 20, sx + 7, sy + 36, 1.4f, UiTokens.BORDER_DEFAULT);
         UiDraw.circle(g, sx + 7, sy + 40, 2.7f, UiTokens.ACCENT_SKY);
@@ -488,28 +467,30 @@ public final class JourneyPlanView implements UiView {
 
         // Journey / Reference Cards list
         cardHitRects.clear();
-        UiDraw.card(g, cardsArea, UiTokens.RADIUS_MD, UiTokens.INSET, UiTokens.BORDER_SUBTLE);
+        if (showSearchStatus() || !journeys.isEmpty() || !activeReferencePlans().isEmpty())
+            UiDraw.rect(g, sx, cardsArea.y(), sw, 1, UiTokens.BORDER_SUBTLE);
 
         List<ConnectionPlan> refs = journeys.isEmpty() ? activeReferencePlans() : List.of();
         int count = journeys.isEmpty() ? refs.size() : journeys.size();
         if (count == 0) {
-            String msg = !locationMessage.isEmpty() ? locationMessage : tr(status);
-            UiDraw.wrapped(g, msg, cardsArea.x() + 10, cardsArea.y() + 12, cardsArea.width() - 20, 12, UiTokens.TEXT_SECONDARY);
-            UiDraw.wrapped(g, tr("mtrnav.empty_help"), cardsArea.x() + 10, cardsArea.y() + 36, cardsArea.width() - 20, 12, UiTokens.TEXT_MUTED);
+            if (showSearchStatus()) {
+                String msg = !locationMessage.isEmpty() ? locationMessage : tr(status);
+                UiDraw.wrapped(g, msg, cardsArea.x() + 4, cardsArea.y() + 9, cardsArea.width() - 8, 12, UiTokens.TEXT_SECONDARY);
+            }
             return;
         }
 
         // Fit 5 cards smoothly on standard 1080p/2x without scroll; scroll gracefully on small screens
         int availH = Math.max(0, cardsArea.height() - 10);
-        int cardH = availH >= 285 ? 54 : Math.max(48, (availH - 16) / 5);
-        int step = cardH + 4;
-        cardScroll.update(cardsArea.y() + 5, availH, count * step - 4, 14);
+        int cardH = 49;
+        int step = cardH + 1;
+        cardScroll.update(cardsArea.y() + 5, availH, count * step - 1, 14);
 
         UiDraw.enableScissor(g, cardsArea.inset(1));
-        int cw = cardsArea.width() - (cardScroll.scrollable() ? 16 : 10);
+        int cw = cardsArea.width() - (cardScroll.scrollable() ? 10 : 2);
         for (int i = 0; i < count; i++) {
             int cy = cardsArea.y() + 5 + i * step - cardScroll.offset();
-            UiRect rect = new UiRect(cardsArea.x() + 5, cy, cw, cardH);
+            UiRect rect = new UiRect(cardsArea.x() + 1, cy, cw, cardH);
             cardHitRects.add(rect.intersect(cardsArea));
             if (cy + cardH < cardsArea.y() || cy > cardsArea.bottom()) continue;
 
@@ -548,12 +529,16 @@ public final class JourneyPlanView implements UiView {
         }
     }
 
+    private void drawOptionRow(GuiGraphics g, UiRect row, boolean selected, boolean hovered) {
+        if (selected || hovered) UiDraw.rect(g, row.x(), row.y(), row.width(), row.height(),
+                hovered ? UiTokens.SURFACE_HOVER : UiTokens.SURFACE_SELECTED);
+        UiDraw.rect(g, row.x(), row.bottom()-1, row.width(), 1, UiTokens.BORDER_SUBTLE);
+    }
+
     private void renderReferenceCard(GuiGraphics g, UiContext ctx, int index, ConnectionPlan plan, List<ConnectionPlan> allRefs, UiRect r) {
         boolean sel = index == selectedJourney;
         boolean hov = r.contains(ctx.mouseX, ctx.mouseY) && cardsArea.contains(ctx.mouseX, ctx.mouseY);
-        int bg = sel ? UiTokens.SURFACE_SELECTED : hov ? UiTokens.SURFACE_HOVER : UiTokens.SURFACE;
-        int border = sel ? UiTokens.STATUS_WARN : UiTokens.BORDER_SUBTLE;
-        UiDraw.card(g, r, UiTokens.RADIUS_SM, bg, border);
+        drawOptionRow(g, r, sel, hov);
         var legColors = plan.legs().stream().map(l -> NavFormat.routeColor(l.routeId())).toList();
         renderLegAccentBar(g, r, legColors, sel, UiTokens.STATUS_WARN);
 
@@ -568,18 +553,14 @@ public final class JourneyPlanView implements UiView {
                 sel ? UiTokens.TEXT_PRIMARY : UiTokens.TEXT_SECONDARY, 1.12f);
 
         String title = allRefs.size() > 1 ? tr("mtrnav.ui.ref_option", index + 1) : tr("mtrnav.reference_route");
-        int titleX = r.x() + 11;
+        int titleX = r.x() + 10;
         UiDraw.bold(g, title, titleX, r.y() + 6, Math.max(20, r.width() - metricW - 22), UiTokens.TEXT_PRIMARY);
 
         if (allRefs.size() > 1 && index == 0) {
             String badge = tr(sort == Sort.FEWEST_TRANSFERS ? "mtrnav.fewest" : "mtrnav.ui.ref_shortest");
             int tx = titleX + UiDraw.font().width(title) + 8;
             int maxB = r.right() - metricW - 8 - tx;
-            if (maxB >= 24) {
-                UiDraw.pill(g, badge, tx, r.y() + 4, maxB,
-                        sel ? UiTokens.STATUS_WARN : UiTokens.withAlpha(UiTokens.STATUS_WARN, 48),
-                        sel ? UiTokens.PRIMARY_INK : UiTokens.STATUS_WARN);
-            }
+            if (maxB >= UiDraw.font().width(badge)) UiDraw.text(g, badge, tx, r.y()+6, maxB, UiTokens.PRIMARY);
         }
 
         String subtitle = tr("mtrnav.transfers", plan.transfers()) + " · " + tr("mtrnav.ui.ref_stops", plan.stopCount());
@@ -590,9 +571,7 @@ public final class JourneyPlanView implements UiView {
     private void renderJourneyCard(GuiGraphics g, UiContext ctx, int index, Journey journey, UiRect r) {
         boolean sel = index == selectedJourney;
         boolean hov = r.contains(ctx.mouseX, ctx.mouseY) && cardsArea.contains(ctx.mouseX, ctx.mouseY);
-        int bg = sel ? UiTokens.SURFACE_SELECTED : hov ? UiTokens.SURFACE_HOVER : UiTokens.SURFACE;
-        int border = sel ? UiTokens.BORDER_SELECTED : UiTokens.BORDER_SUBTLE;
-        UiDraw.card(g, r, UiTokens.RADIUS_SM, bg, border);
+        drawOptionRow(g, r, sel, hov);
 
         var legColors = journey.legs().stream().map(l -> NavFormat.routeColor(l.routeId())).toList();
         renderLegAccentBar(g, r, legColors, sel, UiTokens.ACCENT_SKY);
@@ -602,7 +581,7 @@ public final class JourneyPlanView implements UiView {
         UiDraw.scaledText(g, dur, r.right() - durW - 4, r.y() + 6, durW + 4, UiTokens.TEXT_PRIMARY, 1.25f);
 
         String title = tr("mtrnav.option", index + 1);
-        int titleX = r.x() + 11;
+        int titleX = r.x() + 10;
         UiDraw.bold(g, title, titleX, r.y() + 6, Math.max(20, r.width() - durW - 22), UiTokens.TEXT_PRIMARY);
 
         String badge = fastestArrival > 0 && journey.arrival() == fastestArrival ? tr("mtrnav.walk_fastest")
@@ -610,11 +589,7 @@ public final class JourneyPlanView implements UiView {
         if (badge != null) {
             int tx = titleX + UiDraw.font().width(title) + 8;
             int maxB = r.right() - durW - 8 - tx;
-            if (maxB >= 24) {
-                UiDraw.pill(g, badge, tx, r.y() + 4, maxB,
-                        sel ? UiTokens.PRIMARY : UiTokens.withAlpha(UiTokens.PRIMARY, 45),
-                        sel ? UiTokens.PRIMARY_INK : UiTokens.STATUS_LIVE);
-            }
+            if (maxB >= UiDraw.font().width(badge)) UiDraw.text(g, badge, tx, r.y()+6, maxB, UiTokens.PRIMARY);
         }
 
         String timeRange = (journey.legs().isEmpty() ? "—" : NavFormat.clockTime(journey.legs().getFirst().departure()))
@@ -678,20 +653,9 @@ public final class JourneyPlanView implements UiView {
         } else if (currentRef != null) {
             timeline.renderReference(g, ctx, currentRef, referenceReason);
             timeline.updateTooltips(ctx);
-        } else {
-            UiDraw.card(g, rightBody, UiTokens.RADIUS_MD, UiTokens.INSET, UiTokens.BORDER_SUBTLE);
-            String title = tr("mtrnav.ui.empty_title");
-            UiDraw.bold(g, title, rightBody.centerX() - UiDraw.font().width(title) / 2, rightBody.centerY() - 14, rightBody.width() - 24, UiTokens.TEXT_PRIMARY);
-            String hint = tr("mtrnav.ui.empty_hint");
-            UiDraw.text(g, hint, rightBody.centerX() - UiDraw.font().width(hint) / 2, rightBody.centerY() + 2, rightBody.width() - 24, UiTokens.TEXT_MUTED);
         }
 
-        // Bottom footer
-        String summary = !journeys.isEmpty()
-                ? tr("mtrnav.option_summary", selectedJourney + 1, journeys.size())
-                : currentRef != null
-                ? tr("mtrnav.ui.ref_summary_guided", selectedJourney + 1, Math.max(1, refs.size()))
-                : tr("mtrnav.search_help");
+        String summary = tr("mtrnav.option_summary", selectedJourney + 1, optionCount);
         UiDraw.text(g, summary, footerRect.x() + 2, footerRect.y() + 11, Math.max(0, footerRect.width() - startBtn.bounds().width() - 10), UiTokens.TEXT_SECONDARY);
         boolean canStartTimed = !journeys.isEmpty() && !CLOCK.stale(ctx.nowNanos);
         boolean canStartGuided = journeys.isEmpty() && currentRef != null;
@@ -702,10 +666,7 @@ public final class JourneyPlanView implements UiView {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
-        if (!wide) {
-            if (compactListBtn.mouseClicked(x, y, button) || compactDetailBtn.mouseClicked(x, y, button)) return true;
-        }
-        if (wide || !compactShowRight) {
+        if (!showingDetails()) {
             if (originInput.mouseClicked(x, y, button)) { destInput.setFocused(false); return true; }
             if (destInput.mouseClicked(x, y, button)) { originInput.setFocused(false); return true; }
             if (locateBtn.mouseClicked(x, y, button) || pickOriginBtn.mouseClicked(x, y, button)
@@ -719,14 +680,16 @@ public final class JourneyPlanView implements UiView {
                     if (cardHitRects.get(i).contains(x, y) && i < optionCount) {
                         selectedJourney = i;
                         timeline.resetScroll();
-                        if (!wide) compactShowRight = true;
+                        originInput.setFocused(false);
+                        destInput.setFocused(false);
+                        compactShowRight = true;
                         updateOverlayPlan();
                         return true;
                     }
                 }
             }
         }
-        if (wide || compactShowRight) {
+        if (showingDetails()) {
             if (startBtn.mouseClicked(x, y, button)) return true;
             if (timeline.mouseClicked(x, y, button)) return true;
         }
@@ -741,9 +704,7 @@ public final class JourneyPlanView implements UiView {
 
     @Override
     public boolean mouseReleased(double x, double y, int button) {
-        boolean handled = compactListBtn.mouseReleased(x, y, button)
-                | compactDetailBtn.mouseReleased(x, y, button)
-                | locateBtn.mouseReleased(x, y, button)
+        boolean handled = locateBtn.mouseReleased(x, y, button)
                 | pickOriginBtn.mouseReleased(x, y, button)
                 | swapBtn.mouseReleased(x, y, button)
                 | pickDestBtn.mouseReleased(x, y, button)
@@ -758,8 +719,8 @@ public final class JourneyPlanView implements UiView {
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if ((wide || !compactShowRight) && cardsArea.contains(x, y)) return cardScroll.scrollBy(vertical, 32);
-        if ((wide || compactShowRight) && rightBody.contains(x, y)) {
+        if (!showingDetails() && cardsArea.contains(x, y)) return cardScroll.scrollBy(vertical, 32);
+        if (showingDetails() && rightBody.contains(x, y)) {
             return timeline.mouseScrolled(x, y, vertical);
         }
         return false;
@@ -771,7 +732,7 @@ public final class JourneyPlanView implements UiView {
             if (originInput.focused()) { originInput.setFocused(false); destInput.setFocused(true); return true; }
             if (destInput.focused()) { destInput.setFocused(false); originInput.setFocused(true); return true; }
         }
-        if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && searchBtn.enabled()) {
+        if (!showingDetails() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && searchBtn.enabled()) {
             triggerSearch();
             return true;
         }

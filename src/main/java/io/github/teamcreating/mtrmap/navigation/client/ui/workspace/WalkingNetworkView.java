@@ -112,7 +112,7 @@ public final class WalkingNetworkView implements UiView {
         int tx = inner.x();
         int ty = inner.y();
         for (int i = 0; i < subTabButtons.size(); i++) {
-            if (i == 3 && !WalkingClient.admin) {
+            if ((i == 3 && !WalkingClient.admin) || (i != 1 && i != 4 && !WalkingClient.supportsShared())) {
                 subTabButtons.get(i).bounds(UiRect.EMPTY);
                 continue;
             }
@@ -145,10 +145,11 @@ public final class WalkingNetworkView implements UiView {
     @Override
     public void render(GuiGraphics g, UiContext ctx) {
         if (subTab == 3 && !WalkingClient.admin) subTab = 2;
+        if (!WalkingClient.supportsShared() && subTab != 4) subTab = 1;
         layout(bounds);
 
         for (int i = 0; i < subTabButtons.size(); i++) {
-            if (i == 3 && !WalkingClient.admin) continue;
+            if ((i == 3 && !WalkingClient.admin) || (i != 1 && i != 4 && !WalkingClient.supportsShared())) continue;
             subTabButtons.get(i).selected(subTab == i).render(g, ctx);
         }
 
@@ -159,8 +160,11 @@ public final class WalkingNetworkView implements UiView {
         }
 
         // Bottom status strip
-        String statusKey = "mtrnav.walk_message." + (WalkingClient.message.isEmpty() ? "ready" : WalkingClient.message);
-        UiDraw.text(g, tr(statusKey), bounds.x() + 12, bounds.bottom() - 22, bounds.width() - 120, UiTokens.TEXT_MUTED);
+        String message = WalkingClient.message;
+        if (!message.isEmpty() && !message.equals("ready") && !message.equals("server_unavailable")) {
+            UiDraw.text(g, tr("mtrnav.walk_message." + message), bounds.x() + 12, bounds.bottom() - 22,
+                    bounds.width() - 120, UiTokens.TEXT_SECONDARY);
+        }
         if ((subTab == 2 || subTab == 3) && WalkingClient.supportsShared()) {
             prevPageBtn.render(g, ctx);
             nextPageBtn.label((WalkingClient.page + 1) + "/" + WalkingClient.proposalPages()).render(g, ctx);
@@ -172,29 +176,18 @@ public final class WalkingNetworkView implements UiView {
         UiRect inner = settingsRect.inset(12, 10, 12, 10);
         int x = inner.x(), w = inner.width(), y = inner.y();
 
-        // Privacy card
-        UiRect card1 = new UiRect(x, y, w, 92);
-        UiDraw.card(g, card1, UiTokens.RADIUS_MD, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
-        UiDraw.bold(g, tr("mtrnav.walk_layout.privacy_title"), x + 10, y + 8, w - 20, UiTokens.ACCENT_SKY);
-        int py = UiDraw.wrapped(g, tr("mtrnav.walk_layout.privacy"), x + 10, y + 22, w - 20, 11, UiTokens.TEXT_SECONDARY);
-        consentToggle.bounds(new UiRect(x + 8, Math.min(card1.bottom() - 28, py + 6), w - 16, 22))
-                .checked(WalkingClient.consent())
-                .label(tr("mtrnav.walk_consent", tr(WalkingClient.consent() ? "mtrnav.on" : "mtrnav.off")))
-                .render(g, ctx);
-
-        // Late-arrival window card
-        int y2 = card1.bottom() + 10;
-        UiRect card2 = new UiRect(x, y2, w, Math.min(116, Math.max(82, inner.bottom() - y2)));
-        UiDraw.card(g, card2, UiTokens.RADIUS_MD, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
-        UiDraw.bold(g, tr("mtrnav.walk_layout.window_title"), x + 10, y2 + 8, w - 20, UiTokens.ACCENT_SKY);
-        int wy = UiDraw.wrapped(g, tr("mtrnav.walk_layout.window_hint"), x + 10, y2 + 22, w - 20, 11, UiTokens.TEXT_SECONDARY) + 6;
+        if (WalkingClient.supportsQuery()) {
+            consentToggle.bounds(new UiRect(x, y, w, 22)).checked(WalkingClient.consent()).render(g, ctx);
+            y += 30;
+        } else consentToggle.bounds(UiRect.EMPTY);
+        UiDraw.text(g, tr("mtrnav.walk_layout.window_title"), x + 6, y + 6, w - 12, UiTokens.TEXT_PRIMARY);
+        int wy = y + 20;
         int bw = (w - 32) / 4;
         int curExtra = WalkingClient.options().extraMinutes();
         for (int i = 0; i < windowButtons.size(); i++) {
             windowButtons.get(i).bounds(new UiRect(x + 10 + i * (bw + 4), wy, bw, 20))
                     .selected(curExtra == WINDOWS[i]).render(g, ctx);
         }
-        UiDraw.wrapped(g, tr("mtrnav.walk_layout.window_changed"), x + 10, wy + 26, w - 20, 11, UiTokens.TEXT_MUTED);
     }
 
     private void renderList(GuiGraphics g, UiContext ctx) {
@@ -214,9 +207,6 @@ public final class WalkingNetworkView implements UiView {
             var rows = WalkingClient.local().stream()
                     .filter(c -> matchesSearch(c, needle)).toList();
             renderConnections(g, ctx, rows, null);
-        } else if (!WalkingClient.supportsShared()) {
-            UiDraw.wrapped(g, tr("mtrnav.walk_message.server_unavailable") + "\n" + tr("mtrnav.walk_personal_available"),
-                    listRect.x() + 12, listRect.y() + 14, listRect.width() - 24, 13, UiTokens.TEXT_MUTED);
         } else if (subTab == 0) {
             var rows = WalkingClient.shared.stream()
                     .filter(e -> matchesSearch(e.connection(), needle)).toList();
@@ -253,15 +243,15 @@ public final class WalkingNetworkView implements UiView {
             int actionsWidth = pub == null ? 156 : (WalkingClient.admin ? 104 : 52);
             int textW = Math.max(40, r.width() - actionsWidth - 18);
             UiDraw.bold(g, linkTitle(c), r.x() + 12, r.y() + 6, textW, UiTokens.TEXT_PRIMARY);
-            UiDraw.text(g, linkDetail(c) + (pub == null ? "" : " · r" + pub.revision()), r.x() + 12, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
+            UiDraw.text(g, rowDetail(c), r.x() + 12, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
 
             int ax = r.right() - 6;
             int ay = r.centerY() - 9;
             if (pub == null) {
-                ax = addInlineAction(g, ctx, ax, ay, 42, tr("mtrnav.close"), 2, () -> host.openDrawer(new ConfirmDrawer(
+                ax = addInlineAction(g, ctx, ax, ay, 42, tr("mtrnav.walk_delete_action"), 2, () -> host.openDrawer(new ConfirmDrawer(
                         tr("mtrnav.walk_delete_local"), linkDetail(c), tr("mtrnav.walk_confirm"), tr("mtrnav.back"),
                         () -> WalkingClient.deleteLocal(c.id()), null)));
-                ax = addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_edit").substring(0, Math.min(2, tr("mtrnav.walk_edit").length())), 0,
+                ax = addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_edit"), 0,
                         () -> host.openDrawer(new WalkingEditorDrawer(host, c, null)));
                 addInlineAction(g, ctx, ax, ay, 52, tr(c.enabled() ? "mtrnav.on" : "mtrnav.off"), c.enabled() ? 1 : 0, () -> {
                     try { if (!c.enabled()) c.validate(catalog); WalkingClient.putLocal(List.of(c.enabled(!c.enabled()))); }
@@ -269,11 +259,11 @@ public final class WalkingNetworkView implements UiView {
                 });
             } else {
                 if (WalkingClient.admin) {
-                    ax = addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.close"), 2, () -> host.openDrawer(new ConfirmDrawer(
+                    ax = addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_delete_action"), 2, () -> host.openDrawer(new ConfirmDrawer(
                             tr("mtrnav.walk_remove_shared"), linkDetail(c), tr("mtrnav.walk_confirm"), tr("mtrnav.back"),
                             () -> WalkingClient.change(new WalkingLibrary.Command("remove", c.id(), pub.revision(), null, "")), null)));
                 }
-                addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_edit").substring(0, Math.min(2, tr("mtrnav.walk_edit").length())), 0,
+                addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_edit"), 0,
                         () -> host.openDrawer(new WalkingEditorDrawer(host, c, null)));
             }
         }
@@ -300,22 +290,22 @@ public final class WalkingNetworkView implements UiView {
             int textW = Math.max(40, r.width() - 165);
             String statusTxt = tr("mtrnav.walk_status." + p.status().name().toLowerCase(Locale.ROOT));
             UiDraw.bold(g, statusTxt + " · " + linkTitle(p.value()), r.x() + 10, r.y() + 6, textW, UiTokens.TEXT_PRIMARY);
-            UiDraw.text(g, linkDetail(p.value()) + (p.reason().isEmpty() ? "" : " · " + p.reason()), r.x() + 10, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
+            UiDraw.text(g, rowDetail(p.value()) + (p.reason().isEmpty() ? "" : " · " + p.reason()), r.x() + 10, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
 
             if (p.status() == WalkingLibrary.Status.PENDING) {
                 int ax = r.right() - 6;
                 int ay = r.centerY() - 9;
                 if (WalkingClient.admin) {
-                    ax = addInlineAction(g, ctx, ax, ay, 46, tr("mtrnav.walk_reject").substring(0, Math.min(2, tr("mtrnav.walk_reject").length())), 2,
+                    ax = addInlineAction(g, ctx, ax, ay, 46, tr("mtrnav.walk_reject"), 2,
                             () -> host.openDrawer(new TextPromptDrawer(tr("mtrnav.walk_reject"), tr("mtrnav.walk_reason"), 256,
                                     reason -> WalkingClient.change(new WalkingLibrary.Command("reject", p.id(), p.revision(), null, reason)))));
-                    ax = addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_approve").substring(0, Math.min(2, tr("mtrnav.walk_approve").length())), 1,
+                    ax = addInlineAction(g, ctx, ax, ay, 48, tr("mtrnav.walk_approve"), 1,
                             () -> host.openDrawer(new ConfirmDrawer(tr("mtrnav.walk_approve"), linkDetail(p.value()), tr("mtrnav.walk_confirm"), tr("mtrnav.back"),
                                     () -> WalkingClient.change(new WalkingLibrary.Command("approve", p.id(), p.revision(), null, "")), null)));
-                    addInlineAction(g, ctx, ax, ay, 44, tr("mtrnav.walk_edit").substring(0, Math.min(2, tr("mtrnav.walk_edit").length())), 0,
+                    addInlineAction(g, ctx, ax, ay, 44, tr("mtrnav.walk_edit"), 0,
                             () -> host.openDrawer(new WalkingEditorDrawer(host, p.value(), p)));
                 } else if (Minecraft.getInstance().player != null && p.author().equals(Minecraft.getInstance().player.getUUID())) {
-                    addInlineAction(g, ctx, ax, ay, 56, tr("mtrnav.walk_withdraw").substring(0, Math.min(2, tr("mtrnav.walk_withdraw").length())), 2,
+                    addInlineAction(g, ctx, ax, ay, 56, tr("mtrnav.walk_withdraw"), 2,
                             () -> host.openDrawer(new ConfirmDrawer(tr("mtrnav.walk_withdraw"), linkTitle(p.value()), tr("mtrnav.walk_confirm"), tr("mtrnav.back"),
                                     () -> WalkingClient.change(new WalkingLibrary.Command("withdraw", p.id(), p.revision(), null, "")), null)));
                 }
@@ -328,11 +318,10 @@ public final class WalkingNetworkView implements UiView {
     private int addInlineAction(GuiGraphics g, UiContext ctx, int rightX, int y, int width, String label, int style, Runnable action) {
         UiRect r = new UiRect(rightX - width, y, width, 18);
         boolean hov = r.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
-        int bg = style == 1 ? (hov ? UiTokens.PRIMARY_HOVER : UiTokens.PRIMARY)
-                : style == 2 ? (hov ? 0xFFEF4444 : UiTokens.withAlpha(0xFFDC2626, 170))
-                : (hov ? UiTokens.SURFACE_ELEVATED : UiTokens.INSET);
-        int ink = style == 1 ? UiTokens.PRIMARY_INK : UiTokens.TEXT_PRIMARY;
-        UiDraw.card(g, r, 4f, bg, style == 0 ? UiTokens.BORDER_DEFAULT : 0);
+        int ink = io.github.teamcreating.mtrmap.extension.OverlayTheme.action(g, r.x(), r.y(), r.width(),
+                r.height(), UiDraw.paper(), true, hov, false);
+        if (style == 1) ink = UiTokens.PRIMARY;
+        if (style == 2) ink = UiTokens.STATUS_DANGER;
         int tw = Math.min(r.width() - 6, UiDraw.font().width(label));
         UiDraw.text(g, label, r.centerX() - tw / 2, r.y() + 5, r.width() - 4, ink);
         UiRect clipped = r.intersect(listRect);
@@ -349,6 +338,14 @@ public final class WalkingNetworkView implements UiView {
         return c.name().isBlank() ? NavFormat.station(c.fromStation()) + " → " + NavFormat.station(c.toStation()) : c.name();
     }
 
+    private static String rowDetail(WalkingConnection c) {
+        if (!c.name().isBlank()) return linkDetail(c);
+        String from = c.fromPlatform().isEmpty() ? "" : NavFormat.platformLabel(c.fromPlatform());
+        String to = c.toPlatform().isEmpty() ? "" : NavFormat.platformLabel(c.toPlatform());
+        String platforms = from.isEmpty() || to.isEmpty() ? from + to : from + " \u2192 " + to;
+        return tr("mtrnav.walk_seconds", c.seconds()) + (platforms.isEmpty() ? "" : " \u00b7 " + platforms);
+    }
+
     private static String linkDetail(WalkingConnection c) {
         return NavFormat.station(c.fromStation())
                 + (c.fromPlatform().isEmpty() ? "" : " / " + NavFormat.platform(c.fromPlatform()))
@@ -361,7 +358,7 @@ public final class WalkingNetworkView implements UiView {
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         for (int i = 0; i < subTabButtons.size(); i++) {
-            if (i == 3 && !WalkingClient.admin) continue;
+            if ((i == 3 && !WalkingClient.admin) || (i != 1 && i != 4 && !WalkingClient.supportsShared())) continue;
             if (subTabButtons.get(i).mouseClicked(x, y, button)) return true;
         }
         if (subTab == 4) {

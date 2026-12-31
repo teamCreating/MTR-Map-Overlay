@@ -911,8 +911,7 @@ public final class TopologyCanvasPane {
         g.fill(bx + barPx - 1, by - 3, bx + barPx, by + 1, UiTokens.TEXT_SECONDARY);
         UiDraw.text(g, scaleLabel, bx + barPx + 5, sy + 4, labelW + 2, UiTokens.TEXT_SECONDARY);
 
-        String layerTag = tr(mapLayer.terrainLabel())
-                + " · " + tr("mtrnav.ui.topology_hint_short");
+        String layerTag = tr(mapLayer.terrainLabel());
         int rw = Math.min(bounds.width() - panelWidth - pillW - 24, UiDraw.font().width(layerTag) + 14);
         if (rw >= 60) {
             int rx = bounds.right() - rw - 8;

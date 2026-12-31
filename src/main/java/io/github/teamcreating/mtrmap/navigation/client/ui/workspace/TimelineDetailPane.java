@@ -57,18 +57,13 @@ public final class TimelineDetailPane {
         boolean untimed = ConnectionPlan.isGuidedJourney(journey);
         if (untimed) {
             int stops = journey.legs().stream().mapToInt(l -> l.viaStations().size() + 1).sum();
-            UiDraw.scaledText(g, tr("mtrnav.ui.ref_nav_tag"), x, y, Math.max(40, contentW - 110), UiTokens.STATUS_WARN, 1.35f);
+            UiDraw.scaledText(g, tr("mtrnav.ui.ref_nav_tag"), x, y, contentW, UiTokens.STATUS_WARN, 1.35f);
             String meta = tr("mtrnav.transfers", journey.transfers()) + " · " + tr("mtrnav.ui.ref_stops", stops);
             UiDraw.text(g, meta, x, y + 16, contentW, UiTokens.TEXT_SECONDARY);
         } else {
-            UiDraw.scaledText(g, NavFormat.duration(journey.arrival() - journey.queryTime()), x, y, Math.max(40, contentW - 110), UiTokens.TEXT_PRIMARY, 1.35f);
+            UiDraw.scaledText(g, NavFormat.duration(journey.arrival() - journey.queryTime()), x, y, contentW, UiTokens.TEXT_PRIMARY, 1.35f);
             String meta = tr("mtrnav.transfers", journey.transfers()) + " · " + NavFormat.clockTime(journey.arrival()) + " " + tr("mtrnav.arrival");
             UiDraw.text(g, meta, x, y + 16, contentW, UiTokens.TEXT_SECONDARY);
-        }
-        if (UiBridge.overlayWorldReady(journey.dimension())) {
-            String sync = tr("mtrnav.ui.overlay_sync_hint");
-            int sw = Math.min(contentW, UiDraw.font().width(sync) + 10);
-            UiDraw.pill(g, sync, x + contentW - sw, y + 1, sw, UiTokens.withAlpha(UiTokens.PRIMARY, 42), UiTokens.STATUS_LIVE);
         }
         y += 30;
         if (partialResults && !untimed) {
@@ -124,7 +119,6 @@ public final class TimelineDetailPane {
         UiDraw.text(g, tr("mtrnav.transfers", plan.transfers()), x + 94, y + 3, contentW - 94, UiTokens.TEXT_SECONDARY);
         y += 18;
         y = UiDraw.wrapped(g, tr(reasonKey), x, y, contentW, 12, UiTokens.STATUS_WARN) + 4;
-        y = UiDraw.wrapped(g, tr("mtrnav.reference_only"), x, y, contentW, 12, UiTokens.TEXT_MUTED) + 8;
 
         for (int i = 0; i <= plan.legs().size(); i++) {
             for (var walk : plan.walks()) if (walk.beforeRideIndex() == i) y = renderWalkCard(g, walk, x, y, contentW);
@@ -230,7 +224,7 @@ public final class TimelineDetailPane {
         boolean open = expandedKeys.contains(key);
         UiRect row = new UiRect(x + 18, y, w - 22, 18);
         boolean hov = row.contains(ctx.mouseX, ctx.mouseY) && bounds.contains(ctx.mouseX, ctx.mouseY);
-        UiDraw.roundedRect(g, row, 4f, hov ? UiTokens.SURFACE_ELEVATED : UiTokens.SURFACE);
+        if (hov) UiDraw.roundedRect(g, row, 0, UiTokens.SURFACE_HOVER);
         (open ? UiIcons.CHEVRON_DOWN : UiIcons.CHEVRON_RIGHT).draw(g, x + 22, y + 4, 10, UiTokens.TEXT_SECONDARY);
         UiDraw.text(g, tr(open ? "mtrnav.stops_collapse" : "mtrnav.stops_count", viaStations.size()),
                 x + 35, y + 5, w - 44, UiTokens.TEXT_SECONDARY);
@@ -284,13 +278,19 @@ public final class TimelineDetailPane {
         UiDraw.roundedOutline(g, card, UiTokens.RADIUS_SM, 1f, UiTokens.withAlpha(UiTokens.STATUS_WARN, 110));
         UiDraw.dashedLine(g, x + 9, y + 2, x + 9, y + 34, 2f, 3f, 3f, UiTokens.STATUS_WARN);
         UiIcons.WALK.draw(g, x + 20, y + 6, 11, UiTokens.STATUS_WARN);
-        UiDraw.text(g, tr("mtrnav.walk_to", NavFormat.station(walk.toStationId())) + " · " + tr("mtrnav.walk_estimated", walk.seconds()),
+        UiDraw.text(g, tr("mtrnav.walk_estimated", walk.seconds()),
                 x + 35, y + 7, w - 46, UiTokens.TEXT_PRIMARY);
-        String detail = NavFormat.station(walk.fromStationId())
-                + (walk.fromPlatformId().isEmpty() ? "" : " / " + NavFormat.platform(walk.fromPlatformId()))
-                + " → " + NavFormat.station(walk.toStationId())
-                + (walk.toPlatformId().isEmpty() ? "" : " / " + NavFormat.platform(walk.toPlatformId()))
-                + " · " + tr("mtrnav.walk_source." + walk.source());
+        boolean internal = walk.fromStationId().equals(walk.toStationId());
+        String from = NavFormat.station(walk.fromStationId()), to = NavFormat.station(walk.toStationId());
+        if (!walk.fromPlatformId().isEmpty()) {
+            String platform = NavFormat.platformLabel(walk.fromPlatformId());
+            from = internal ? platform : from + " / " + platform;
+        }
+        if (!walk.toPlatformId().isEmpty()) {
+            String platform = NavFormat.platformLabel(walk.toPlatformId());
+            to = internal ? platform : to + " / " + platform;
+        }
+        String detail = from.equals(to) ? from : from + " \u2192 " + to;
         UiDraw.text(g, detail, x + 20, y + 21, w - 30, UiTokens.TEXT_SECONDARY);
         return y + 42;
     }

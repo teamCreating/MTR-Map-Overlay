@@ -248,8 +248,8 @@ public final class PidsBoardView implements UiView {
             boolean rowHover = rowRect.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
 
             int bg = armed ? UiTokens.withAlpha(UiTokens.PRIMARY, 28) : rowHover ? UiTokens.SURFACE_HOVER : theme.stripes && i % 2 == 0 ? 0xFF171B22 : 0xFF090909;
-            int border = armed ? UiTokens.PRIMARY : UiTokens.BORDER_SUBTLE;
-            UiDraw.card(g, rowRect, UiTokens.RADIUS_SM, bg, border);
+            UiDraw.rect(g, rowRect.x(), rowRect.y(), rowRect.width(), rowRect.height(), bg);
+            UiDraw.rect(g, rowRect.x(), rowRect.bottom()-1, rowRect.width(), 1, UiTokens.BORDER_SUBTLE);
 
             int routeColor = NavFormat.routeColor(event.routeId());
             // Left vertical route strip
@@ -279,15 +279,14 @@ public final class PidsBoardView implements UiView {
             // Platform badge
             String plat = NavFormat.platform(event.platformId());
             int pw = Math.min(compact ? 33 : 38, Math.max(22, UiDraw.font().width(plat) + 10));
-            UiDraw.card(g, new UiRect(colPlat, ry + 11, pw, 18), 4f, UiTokens.SURFACE_ELEVATED, UiTokens.BORDER_DEFAULT);
+            UiDraw.card(g, new UiRect(colPlat, ry + 11, pw, 18), 0, UiTokens.SURFACE_ELEVATED, 0);
             UiDraw.bold(g, plat, colPlat + (pw - Math.min(pw - 6, UiDraw.font().width(plat))) / 2, ry + 16, pw - 4, UiTokens.TEXT_PRIMARY);
 
             // Bell reminder button
             UiRect bellRect = new UiRect(colBell, ry + 10, compact ? 20 : 66, 20);
             boolean bellHover = bellRect.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
-            int bellBg = armed ? UiTokens.PRIMARY : bellHover ? UiTokens.SURFACE_ELEVATED : UiTokens.INSET;
-            int bellInk = armed ? UiTokens.PRIMARY_INK : UiTokens.TEXT_PRIMARY;
-            UiDraw.card(g, bellRect, 4f, bellBg, armed ? UiTokens.PRIMARY_HOVER : UiTokens.BORDER_DEFAULT);
+            int bellInk = io.github.teamcreating.mtrmap.extension.OverlayTheme.action(g, bellRect.x(), bellRect.y(),
+                    bellRect.width(), bellRect.height(), UiDraw.paper(), true, bellHover, armed);
             UiIcons.BELL.draw(g, bellRect.x() + 5, bellRect.y() + 5, 10, bellInk);
             String bellText = armed ? tr("mtrnav.ui.rem_armed_short", reminder.minutes()) : tr("mtrnav.reminder_short");
             UiDraw.text(g, bellText, bellRect.x() + 18, bellRect.y() + 6, bellRect.width() - 22, bellInk);

@@ -36,9 +36,6 @@ public final class HudDragPreview {
         var sel = hudView.editingReminder() ? pair.reminder() : pair.navigation();
         UiDraw.roundedOutline(g, (float) sel.x() - 2, (float) sel.y() - 2,
                 (float) sel.width() + 4, (float) sel.height() + 4, 6f, 1.5f, UiTokens.ACCENT_SKY);
-        String hint = tr("mtrnav.ui.hud_drag_short");
-        UiDraw.pill(g, hint, (width - UiDraw.font().width(hint) - 16) / 2, height - 54,
-                width - 20, UiTokens.HUD_BG, UiTokens.TEXT_PRIMARY);
         if (!draggingHud) exitHudPreviewBtn.render(g, ctx);
         ctx.flushTooltip(g, width);
     }

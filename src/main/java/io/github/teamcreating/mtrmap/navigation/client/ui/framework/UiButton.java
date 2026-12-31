@@ -10,9 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
-/**
- * Clean, single-purpose rounded button supporting primary/secondary/ghost/chip/danger variants and release-inside activation.
- */
+/** Overlay text action with release-inside activation. */
 public final class UiButton {
     public enum Style { PRIMARY, SECONDARY, GHOST, CHIP, DANGER }
 
@@ -50,48 +48,10 @@ public final class UiButton {
         double depth = press.depth(ctx.nowNanos);
         boolean pressed = enabled && depth > 0.35;
 
-        int bg;
-        int border = 0;
-        int ink;
-        float radius = style == Style.CHIP ? Math.min(8f, bounds.height() * 0.5f) : UiTokens.RADIUS_SM;
-
-        switch (style) {
-            case PRIMARY -> {
-                bg = !enabled ? UiTokens.SURFACE_ELEVATED
-                        : pressed ? UiTokens.PRIMARY_PRESSED
-                        : hovered ? UiTokens.PRIMARY_HOVER : UiTokens.PRIMARY;
-                ink = enabled ? UiTokens.PRIMARY_INK : UiTokens.TEXT_DISABLED;
-            }
-            case DANGER -> {
-                bg = !enabled ? UiTokens.SURFACE_ELEVATED
-                        : pressed ? 0xFFB91C1C : hovered ? 0xFFEF4444 : 0xFFDC2626;
-                ink = enabled ? 0xFFFFFFFF : UiTokens.TEXT_DISABLED;
-            }
-            case CHIP -> {
-                bg = selected ? UiTokens.withAlpha(UiTokens.ACCENT_SKY, 48)
-                        : hovered ? UiTokens.SURFACE_ELEVATED : UiTokens.SURFACE;
-                border = selected ? UiTokens.ACCENT_SKY : UiTokens.BORDER_SUBTLE;
-                ink = !enabled ? UiTokens.TEXT_DISABLED : selected ? UiTokens.TEXT_PRIMARY : UiTokens.TEXT_SECONDARY;
-            }
-            case GHOST -> {
-                bg = selected ? UiTokens.SURFACE_SELECTED
-                        : hovered ? UiTokens.SURFACE_ELEVATED : 0;
-                border = selected ? UiTokens.BORDER_SELECTED : 0;
-                ink = !enabled ? UiTokens.TEXT_DISABLED : (selected || hovered) ? UiTokens.TEXT_PRIMARY : UiTokens.TEXT_SECONDARY;
-            }
-            default -> {
-                bg = !enabled ? UiTokens.INSET
-                        : selected ? UiTokens.SURFACE_SELECTED
-                        : pressed ? UiTokens.INSET
-                        : hovered ? UiTokens.SURFACE_ELEVATED : UiTokens.SURFACE;
-                border = selected ? UiTokens.BORDER_SELECTED
-                        : hovered ? UiTokens.BORDER_DEFAULT : UiTokens.BORDER_SUBTLE;
-                ink = !enabled ? UiTokens.TEXT_DISABLED : UiTokens.TEXT_PRIMARY;
-            }
-        }
-
-        if ((bg >>> 24) != 0) UiDraw.roundedRect(g, bounds, radius, bg);
-        if ((border >>> 24) != 0) UiDraw.roundedOutline(g, bounds, radius, 1f, border);
+        int ink = io.github.teamcreating.mtrmap.extension.OverlayTheme.action(g, bounds.x(), bounds.y(),
+                bounds.width(), bounds.height(), UiDraw.paper(), enabled, hovered || pressed, selected);
+        if (enabled && style == Style.PRIMARY) ink = UiTokens.PRIMARY;
+        if (enabled && style == Style.DANGER) ink = UiTokens.STATUS_DANGER;
 
         int iconSize = bounds.height() >= 20 ? 11 : 10;
         boolean hasIcon = icon != null;

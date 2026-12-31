@@ -20,6 +20,7 @@ public final class UiDraw {
 
     // Only the embedded Antique Atlas page opts in. Route and transport colours pass through.
     private static boolean paper;
+    public static boolean paper() { return paper; }
     public static void withPaper(Runnable render) {
         boolean previous = paper;
         paper = true;
@@ -231,7 +232,7 @@ public final class UiDraw {
     public static int pill(GuiGraphics g, String label, int x, int y, int maxWidth, int bgColor, int inkColor) {
         if (label == null || label.isEmpty() || maxWidth < 12) return 0;
         int w = Math.min(maxWidth, font().width(label) + 10);
-        roundedRect(g, x, y, w, 13, 3.5f, bgColor);
+        roundedRect(g, x, y, w, 13, 0, bgColor);
         text(g, label, x + 5, y + 3, w - 10, inkColor);
         return w;
     }

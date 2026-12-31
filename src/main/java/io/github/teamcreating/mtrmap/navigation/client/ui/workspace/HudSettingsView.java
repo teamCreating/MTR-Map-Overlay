@@ -57,10 +57,8 @@ public final class HudSettingsView implements UiView {
             if (editingReminder) UiBridge.setReminderPercent(value);
             else UiBridge.setHudPercent(value);
         });
-        this.autoFitToggle = new UiToggle(tr("mtrnav.ore.auto_fit"), UiBridge::toggleAutoFit)
-                .tooltip(tr("mtrnav.hud_both_fit_hint"));
-        this.keepExpandedToggle = new UiToggle(tr("mtrnav.ore.keep_expanded"), UiBridge::toggleReminderExpanded)
-                .tooltip(tr("mtrnav.reminder_display_hint"));
+        this.autoFitToggle = new UiToggle(tr("mtrnav.ore.auto_fit"), UiBridge::toggleAutoFit);
+        this.keepExpandedToggle = new UiToggle(tr("mtrnav.ore.keep_expanded"), UiBridge::toggleReminderExpanded);
 
         String[] keys = {"top_left", "top_right", "bottom_left", "bottom_right"};
         for (int i = 0; i < 4; i++) {
@@ -174,11 +172,6 @@ public final class HudSettingsView implements UiView {
         if (editingReminder) {
             keepExpandedToggle.checked(UiBridge.reminderExpanded()).render(g, ctx);
         }
-        String hint = tr(editingReminder ? "mtrnav.ore.reminder_hint" : "mtrnav.ore.navigation_hint");
-        int hintY = editingReminder ? cIn.y() + 166 : cIn.y() + 138;
-        if (hintY + 24 < cIn.bottom() - 24) {
-            UiDraw.wrapped(g, hint, cIn.x(), hintY, cIn.width(), 11, UiTokens.TEXT_MUTED);
-        }
 
         resetBtn.render(g, ctx);
         liveDragBtn.render(g, ctx);
@@ -188,9 +181,6 @@ public final class HudSettingsView implements UiView {
         computeMonitorStage();
         UiDraw.card(g, monitorCard, UiTokens.RADIUS_MD, UiTokens.INSET, UiTokens.BORDER_SUBTLE);
         UiDraw.bold(g, tr("mtrnav.ore.preview"), monitorCard.x() + 12, monitorCard.y() + 8, 90, UiTokens.TEXT_PRIMARY);
-        String dragTip = tr("mtrnav.ui.hud_drag_short");
-        int tipW = Math.min(monitorCard.width() - 110, UiDraw.font().width(dragTip));
-        UiDraw.text(g, dragTip, monitorCard.right() - tipW - 12, monitorCard.y() + 9, tipW, UiTokens.TEXT_MUTED);
 
         if (monitorStage.isEmpty()) return;
 
@@ -267,14 +257,7 @@ public final class HudSettingsView implements UiView {
 
     private void renderCloseupCard(GuiGraphics g) {
         UiDraw.card(g, closeupCard, UiTokens.RADIUS_MD, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
-        String title = editingReminder ? tr("mtrnav.hud_edit_reminder") : tr("mtrnav.hud_edit_navigation");
-        int pct = editingReminder ? UiBridge.reminderPercent() : UiBridge.hudPercent();
-        UiDraw.bold(g, title + " · 1:1", closeupCard.x() + 12, closeupCard.y() + 8, closeupCard.width() - 90, UiTokens.TEXT_PRIMARY);
-        String badge = pct + "% · " + (UiBridge.autoFit() ? tr("mtrnav.on") : tr("mtrnav.off"));
-        int bw = UiDraw.font().width(badge) + 12;
-        UiDraw.pill(g, badge, closeupCard.right() - bw - 10, closeupCard.y() + 6, bw,
-                UiTokens.withAlpha(UiTokens.ACCENT_SKY, 38), UiTokens.ACCENT_SKY);
-
+        UiDraw.text(g, "1:1", closeupCard.x()+12, closeupCard.y()+8, 48, UiTokens.TEXT_SECONDARY);
         UiRect stage = closeupCard.inset(12, 24, 12, 8);
         if (stage.isEmpty()) return;
         UiDraw.enableScissor(g, stage);

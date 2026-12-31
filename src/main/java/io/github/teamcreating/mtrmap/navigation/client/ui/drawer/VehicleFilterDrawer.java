@@ -21,7 +21,7 @@ import static io.github.teamcreating.mtrmap.navigation.client.NavigationClient.*
  * Right-side slide-over vehicle condition drawer replacing VehicleSelectionScreen.
  */
 public final class VehicleFilterDrawer extends SlideDrawer {
-    private static final int ROW_H = 32;
+    private static final int ROW_H = 23;
 
     private final Set<String> selected = new LinkedHashSet<>();
     private VehicleMode mode;
@@ -108,20 +108,21 @@ public final class VehicleFilterDrawer extends SlideDrawer {
             String id = filteredIds.get(i);
             boolean checked = selected.contains(id);
             UiRect row = new UiRect(listRect.x() + 4, ry, rw, ROW_H - 3);
-            boolean hov = supported && row.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
+            boolean selectable = supported && (checked || selected.size() < 16);
+            boolean hov = selectable && row.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
             UiDraw.card(g, row, UiTokens.RADIUS_SM,
                     checked ? UiTokens.SURFACE_SELECTED : hov ? UiTokens.SURFACE_HOVER : UiTokens.SURFACE,
                     checked ? UiTokens.BORDER_SELECTED : UiTokens.BORDER_SUBTLE);
 
-            UiRect box = new UiRect(row.x() + 8, row.centerY() - 6, 12, 12);
-            UiDraw.card(g, box, 3f, checked ? UiTokens.PRIMARY : UiTokens.INSET,
+            UiRect box = new UiRect(row.x() + 8, row.centerY() - 5, 10, 10);
+            UiDraw.card(g, box, 0, checked ? UiTokens.PRIMARY : UiTokens.INSET,
                     checked ? UiTokens.PRIMARY_HOVER : UiTokens.BORDER_DEFAULT);
-            if (checked) UiIcons.CHECK.draw(g, box.x() + 2, box.y() + 2, 8, UiTokens.PRIMARY_INK);
+            if (checked) UiIcons.CHECK.draw(g, box.x() + 1, box.y() + 1, 8, UiTokens.PRIMARY_INK);
 
             var info = UiBridge.vehicleInfo(id);
-            UiDraw.bold(g, info.name(), row.x() + 26, row.y() + 5, row.width() - 32, UiTokens.TEXT_PRIMARY);
-            UiDraw.text(g, id, row.x() + 26, row.y() + 17, row.width() - 32, UiTokens.TEXT_MUTED);
-            if (hov) ctx.tooltip(info.name() + "\n" + id + (info.description().isEmpty() ? "" : "\n" + info.description()));
+            UiDraw.text(g, info.name(), row.x()+24, row.y()+6, row.width()-30,
+                    selectable ? UiTokens.TEXT_PRIMARY : UiTokens.TEXT_DISABLED);
+            if (hov && !info.description().isBlank()) ctx.tooltip(info.description());
         }
         if (filteredIds.isEmpty()) {
             UiDraw.text(g, tr("mtrnav.vehicle_empty"), listRect.x() + 10, listRect.y() + 12, listRect.width() - 20, UiTokens.TEXT_MUTED);
@@ -133,8 +134,8 @@ public final class VehicleFilterDrawer extends SlideDrawer {
                 listRect.x() + 2, listRect.bottom() + 4, listRect.width() - 4,
                 supported ? UiTokens.TEXT_MUTED : UiTokens.STATUS_WARN);
 
-        clearBtn.render(g, ctx);
-        applyBtn.enabled(supported || mode == VehicleMode.NONE).render(g, ctx);
+        clearBtn.enabled(!selected.isEmpty()).render(g, ctx);
+        applyBtn.enabled(mode == VehicleMode.NONE || supported && !selected.isEmpty()).render(g, ctx);
     }
 
     @Override

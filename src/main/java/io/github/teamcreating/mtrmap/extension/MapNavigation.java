@@ -57,7 +57,11 @@ final class MapNavigation implements WorkspaceHost {
         if (!collapsed && (tab == Tab.WALKING || tab == Tab.HUD || tab == Tab.ACTIVE)) {
             return new OverlayHostLayout.Rect(safe.x(), safe.y(), Math.min(safe.w(), tab == Tab.ACTIVE ? 342 : 520), Math.min(safe.h(), 420));
         }
-        return NavigationPanelLayout.fit(safe, collapsed, boardVisible());
+        var rect = NavigationPanelLayout.fit(safe, collapsed, boardVisible());
+        if (collapsed || view != plan || plan.showingDetails()) return rect;
+        int rows = Math.max(NavigationClient.journeys.size(), NavigationClient.referencePlans.size());
+        int height = rows == 0 ? (plan.showSearchStatus() ? 172 : 132) : 145 + 50 * Math.min(rows, 5);
+        return new OverlayHostLayout.Rect(rect.x(), rect.y(), rect.w(), Math.min(rect.h(), height));
     }
     int mapInset(OverlayHostLayout.Rect safe) { return collapsed ? 0 : layout(safe).right(); }
 
@@ -103,7 +107,7 @@ final class MapNavigation implements WorkspaceHost {
 
     // Only frame a new result once. Panning or zooming afterwards belongs to the player.
     void frameSelection(String dimension, OverlayHostLayout.Rect safe) {
-        if (view != plan || collapsed || NavigationClient.tracking != null) return;
+        if (view != plan || collapsed || NavigationClient.tracking != null || dimension == null) return;
         var catalog = NavigationClient.catalog;
         if (catalog == null || !catalog.dimension().equals(dimension.replaceFirst(":", "/"))) return;
         var journey = selectedJourney();
@@ -142,11 +146,15 @@ final class MapNavigation implements WorkspaceHost {
         if (paper) Manuscript.sheet(g, area.x(), area.y(), area.w(), area.h());
         else OverlayTheme.frame(g, area.x(), area.y(), area.w(), area.h());
         int color = paper ? Manuscript.INK : OverlayTheme.TITLE;
-        OverlayTheme.labelEllipsis(g, Component.translatable(LABELS[tab.ordinal()]),
+        boolean detail = !collapsed && view == plan && plan.showingDetails();
+        var heading = detail ? Component.literal("\u2190 ").append(Component.translatable("mtrnav.ui.list"))
+                : Component.translatable(LABELS[tab.ordinal()]);
+        OverlayTheme.labelEllipsis(g, heading,
                 area.x()+7, area.y()+6, area.w()-48, color);
         OverlayTheme.labelEllipsis(g, Component.literal(collapsed ? "+" : "−"), area.right()-35, area.y()+6, 14, color);
         OverlayTheme.labelEllipsis(g, Component.literal("×"), area.right()-16, area.y()+6, 14, color);
         if (collapsed) return;
+        g.fill(panel.x()+5, panel.y()+17, panel.right()-5, panel.y()+18, paper ? Manuscript.RULE : OverlayTheme.RULE);
         int minWidth = switch (tab) {
             case WALKING, HUD -> 500;
             case ACTIVE -> 320;
@@ -155,7 +163,7 @@ final class MapNavigation implements WorkspaceHost {
         tabY = area.bottom() - 23;
         var content = panel.trimTop(18).trimBottom(23);
         if (content.isEmpty()) return;
-        scale = Math.min(1f, Math.min(content.width() / (float)minWidth, content.height() / 245f));
+        scale = Math.min(1f, Math.min(content.width() / (float)minWidth, content.height() / (view == plan && !plan.showingDetails() ? 90f : 245f)));
         var ctx = new UiContext(mx, my, 0, System.nanoTime());
         var inner = new UiContext((int)localX(mx), (int)localY(my), 0, ctx.nowNanos);
         view.layout(new UiRect(panel.x(), panel.y() + 18, (int)(content.width()/scale), (int)(content.height()/scale)));
@@ -171,15 +179,16 @@ final class MapNavigation implements WorkspaceHost {
             g.disableScissor();
         }
         if (drawer == null) ctx.inheritTooltip(inner);
+        g.fill(panel.x()+5, tabY, panel.right()-5, tabY+1, paper ? Manuscript.RULE : OverlayTheme.RULE);
         var hovered = drawer == null ? tabAt(mx, my) : null;
         if (hovered != null) ctx.tooltip(Component.translatable(LABELS[hovered.ordinal()]).getString());
         for (Tab item : Tab.values()) {
             int x = panel.x() + panel.width() * item.ordinal() / views.length;
             int right = panel.x() + panel.width() * (item.ordinal()+1) / views.length;
             if (tab == item || hovered == item) {
-                g.fill(x+2, tabY, right-2, panel.bottom()-2, paper ? Manuscript.SHADE : 0xFF302440);
+                g.fill(x+2, tabY, right-2, panel.bottom()-2, paper ? Manuscript.SHADE : OverlayTheme.HOVER);
             }
-            int ink = tab == item ? color : paper ? Manuscript.MUTED : 0xFFCEC4DB;
+            int ink = tab == item ? color : paper ? Manuscript.MUTED : OverlayTheme.TEXT;
             if (tab == item) g.fill(x+3, tabY, right-3, tabY+1, ink);
             ICONS[item.ordinal()].draw(g, (x+right)/2-6, tabY+5, 12, ink);
         }
@@ -202,6 +211,7 @@ final class MapNavigation implements WorkspaceHost {
         else if (y < panel.y()+18) {
             if (button == 0) {
                 if (x >= panel.right()-20) closeWorkspace();
+                else if (!collapsed && x < panel.right()-42 && view == plan && plan.showingDetails()) plan.backToList();
                 else collapsed = !collapsed;
             }
         } else if (!collapsed) view.mouseClicked(localX(x), localY(y), button);

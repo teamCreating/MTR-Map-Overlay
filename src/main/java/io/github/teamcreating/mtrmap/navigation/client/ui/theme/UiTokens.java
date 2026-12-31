@@ -11,10 +11,10 @@ public final class UiTokens {
     public static final int SCRIM             = 0x86090410;
     public static final int SHELL_BG          = io.github.teamcreating.mtrmap.extension.OverlayTheme.PANEL;
     public static final int RAIL_BG           = 0xFF160F21;
-    public static final int SURFACE           = 0xFF20192B;
-    public static final int SURFACE_HOVER     = 0xFF3A304C;
-    public static final int SURFACE_ELEVATED  = 0xFF302440;
-    public static final int SURFACE_SELECTED  = 0xFF432D60;
+    public static final int SURFACE           = 0xFF120E1C;
+    public static final int SURFACE_HOVER     = io.github.teamcreating.mtrmap.extension.OverlayTheme.HOVER;
+    public static final int SURFACE_ELEVATED  = 0xFF221A2F;
+    public static final int SURFACE_SELECTED  = 0xFF22192F;
     public static final int INSET             = 0xFF0D0913;
     public static final int DRAWER_BG         = 0xFF160F21;
     public static final int HUD_BG            = 0xC4100C18;
@@ -22,16 +22,16 @@ public final class UiTokens {
     public static final int HUD_BORDER        = 0xC47B57B8;
 
     // Borders
-    public static final int BORDER_SUBTLE     = 0xFF39304B;
+    public static final int BORDER_SUBTLE     = 0xFF29252F;
     public static final int BORDER_DEFAULT    = io.github.teamcreating.mtrmap.extension.OverlayTheme.EDGE;
     public static final int BORDER_FOCUS      = 0xFFBE9BF9;
     public static final int BORDER_SELECTED   = 0xFFB48DEB;
 
     // Typography
-    public static final int TEXT_PRIMARY      = 0xFFF2EEF8;
-    public static final int TEXT_SECONDARY    = 0xFFCEC4DB;
-    public static final int TEXT_MUTED        = 0xFFABA1B9;
-    public static final int TEXT_DISABLED     = 0xFF877A94;
+    public static final int TEXT_PRIMARY      = 0xFFF0F0F0;
+    public static final int TEXT_SECONDARY    = io.github.teamcreating.mtrmap.extension.OverlayTheme.TEXT;
+    public static final int TEXT_MUTED        = 0xFFAAAAAA;
+    public static final int TEXT_DISABLED     = io.github.teamcreating.mtrmap.extension.OverlayTheme.DISABLED;
 
     // Accents & Status
     public static final int PRIMARY           = 0xFFFFFF55;
@@ -45,9 +45,9 @@ public final class UiTokens {
     public static final int STATUS_DANGER     = 0xFFF87171;
 
     // Geometry constants (Minecraft GUI units)
-    public static final int RADIUS_SM         = 1;
-    public static final int RADIUS_MD         = 1;
-    public static final int RADIUS_LG         = 1;
+    public static final int RADIUS_SM         = 0;
+    public static final int RADIUS_MD         = 0;
+    public static final int RADIUS_LG         = 0;
     public static final int GAP_XS            = 4;
     public static final int GAP_SM            = 6;
     public static final int GAP_MD            = 10;

@@ -57,7 +57,6 @@ public final class LcdNavigationHud {
             UiDraw.text(g, end, w - 10 - endW, 35, endW, UiTokens.TEXT_SECONDARY);
             UiDraw.scaledText(g, tr("mtrnav.hud_preview_line"), 10, 47, w - 18, UiTokens.TEXT_PRIMARY, 1.15f);
             UiDraw.text(g, tr("mtrnav.hud_reminder_direction"), 10, 62, w - 18, UiTokens.TEXT_SECONDARY);
-            UiDraw.text(g, tr("mtrnav.hud_preview_hint"), 10, 76, w - 18, UiTokens.STATUS_LIVE);
         } finally {
             g.pose().popPose();
         }
@@ -162,7 +161,7 @@ public final class LcdNavigationHud {
             UiDraw.text(g, sub, 10, 62, w - 18, UiTokens.TEXT_SECONDARY);
 
             // Guidance footer line
-            String hint = example ? tr("mtrnav.hud_preview_hint")
+            String hint = example ? ""
                     : NavFormat.guidance().isEmpty() ? tr("mtrnav.hud_short_key", openKey.get()) : NavFormat.guidance();
             if (!example && !untimed && CLOCK.stale(System.nanoTime())) hint = tr("mtrnav.stale");
             UiDraw.text(g, hint, 10, 76, w - 18, untimed ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);

@@ -160,7 +160,6 @@ public final class CapsuleReminderHud {
             UiDraw.text(g, reminder == null ? tr("mtrnav.vehicle_preview")
                     : UiBridge.stockCompact(reminder.event().consist(), w - 20),
                     10, 52, w - 20, UiTokens.TEXT_MUTED);
-            UiDraw.text(g, tr("mtrnav.hud_reminder_reserve"), 10, 64, w - 20, UiTokens.TEXT_MUTED);
         } finally {
             g.pose().popPose();
         }

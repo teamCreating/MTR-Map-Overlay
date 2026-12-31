@@ -95,8 +95,6 @@ public final class ActiveTripView implements UiView {
             UiDraw.card(g, bounds.inset(12, 10, 12, 10), UiTokens.RADIUS_MD, UiTokens.INSET, UiTokens.BORDER_SUBTLE);
             String title = tr("mtrnav.ui.no_active_trip");
             UiDraw.bold(g, title, bounds.centerX() - UiDraw.font().width(title) / 2, bounds.centerY() - 18, bounds.width() - 40, UiTokens.TEXT_PRIMARY);
-            String sub = tr("mtrnav.ui.empty_hint");
-            UiDraw.text(g, sub, bounds.centerX() - UiDraw.font().width(sub) / 2, bounds.centerY() - 3, bounds.width() - 40, UiTokens.TEXT_MUTED);
             goPlanBtn.render(g, ctx);
             return;
         }

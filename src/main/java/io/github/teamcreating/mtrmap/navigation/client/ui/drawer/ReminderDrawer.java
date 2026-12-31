@@ -45,8 +45,7 @@ public final class ReminderDrawer extends SlideDrawer {
 
         this.minusBtn = new UiButton("−", UiButton.Style.SECONDARY, () -> minutes = Math.max(1, minutes - 1));
         this.plusBtn = new UiButton("+", UiButton.Style.SECONDARY, () -> minutes = Math.min(60, minutes + 1));
-        this.keepExpandedToggle = new UiToggle(tr("mtrnav.ore.keep_expanded"), UiBridge::toggleReminderExpanded)
-                .tooltip(tr("mtrnav.reminder_display_hint"));
+        this.keepExpandedToggle = new UiToggle(tr("mtrnav.ore.keep_expanded"), UiBridge::toggleReminderExpanded);
         this.cancelOrBackBtn = new UiButton(tr("mtrnav.back"), UiButton.Style.SECONDARY, () -> {
             if (isCurrent()) {
                 cancelReminder();
@@ -123,10 +122,9 @@ public final class ReminderDrawer extends SlideDrawer {
         }
 
         // Stepper
-        UiDraw.text(g, tr("mtrnav.reminder_short"), stepperRect.x(), stepperRect.y() - 11, stepperRect.width(), UiTokens.TEXT_MUTED);
         UiDraw.card(g, stepperRect, UiTokens.RADIUS_SM, UiTokens.INSET, UiTokens.BORDER_SUBTLE);
-        minusBtn.render(g, ctx);
-        plusBtn.render(g, ctx);
+        minusBtn.enabled(minutes > 1).render(g, ctx);
+        plusBtn.enabled(minutes < 60).render(g, ctx);
         String lead = tr("mtrnav.reminder_lead", minutes);
         UiDraw.bold(g, lead, stepperRect.centerX() - Math.min(stepperRect.width() - 66, UiDraw.font().width(lead)) / 2,
                 stepperRect.y() + 9, stepperRect.width() - 66, UiTokens.TEXT_PRIMARY);
@@ -140,10 +138,9 @@ public final class ReminderDrawer extends SlideDrawer {
         String state = live == null ? tr("mtrnav.reminder_unconfirmed")
                 : ev.departure() < now ? tr("mtrnav.reminder_stage.passed")
                 : ev.arrival() - now <= minutes * 60_000L ? tr("mtrnav.reminder_immediate")
-                : tr("mtrnav.reminder_keeps_running");
-        noteY = UiDraw.wrapped(g, state, stepperRect.x(), noteY, stepperRect.width(), 12,
-                live == null || ev.departure() < now ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE) + 4;
-        UiDraw.wrapped(g, tr("mtrnav.reminder_policy"), stepperRect.x(), noteY, stepperRect.width(), 11, UiTokens.TEXT_MUTED);
+                : "";
+        if (!state.isEmpty()) UiDraw.wrapped(g, state, stepperRect.x(), noteY, stepperRect.width(), 12,
+                live == null || ev.departure() < now ? UiTokens.STATUS_WARN : UiTokens.STATUS_LIVE);
         g.disableScissor();
 
         // Footer buttons
