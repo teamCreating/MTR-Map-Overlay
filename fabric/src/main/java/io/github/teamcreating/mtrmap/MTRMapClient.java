@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 public final class MTRMapClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        new io.github.teamcreating.mtrmap.navigation.platform.fabric.FabricNavigationClient().onInitializeClient();
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (io.github.teamcreating.mtrmap.integration.atlas.AtlasLayers.isAtlas(screen))
                 net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterRender(screen).register((s,g,x,y,delta) ->

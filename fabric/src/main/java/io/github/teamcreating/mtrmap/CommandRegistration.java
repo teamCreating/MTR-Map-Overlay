@@ -68,6 +68,7 @@ public final class CommandRegistration {
         }));
         config.then(dock);
         dispatcher.register(literal("mtrmap")
+                .then(literal("navigation").executes(context -> { io.github.teamcreating.mtrmap.navigation.client.NavigationClient.open(); return 1; }))
                 .then(mode)
                 .then(config)
                 .then(literal("syncRoutes").executes(ctx -> {

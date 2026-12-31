@@ -19,6 +19,7 @@ public final class MTRMapClient {
 
     public MTRMapClient(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(this);
+        new io.github.teamcreating.mtrmap.navigation.platform.neoforge.NeoNavigationClient(modEventBus);
         MTRMap.LOGGER.info("[{}] JourneyMap {} - landmark integration {}",
                 MTRMap.MOD_NAME,
                 JourneyMapIntegration.isJourneyMapLoaded() ? "detected" : "not found",
