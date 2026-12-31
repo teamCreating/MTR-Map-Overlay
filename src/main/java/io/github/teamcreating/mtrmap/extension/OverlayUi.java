@@ -9,6 +9,7 @@ import io.github.teamcreating.mtrmap.integration.journeymap.JourneyMapIntegratio
 import io.github.teamcreating.mtrmap.mapdata.*;
 import io.github.teamcreating.mtrmap.train.ClientTrainStream;
 import net.minecraft.ChatFormatting;
+import static io.github.teamcreating.mtrmap.extension.OverlayTheme.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -585,37 +586,10 @@ public final class OverlayUi {
         return result;
     }
 
-    private static void frame(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFF100C18);
-        g.fill(x, y, x + w, y + 1, 0xFF503080); g.fill(x, y + h - 1, x + w, y + h, 0xFF302040);
-        g.fill(x, y, x + 1, y + h, 0xFF503080); g.fill(x + w - 1, y, x + w, y + h, 0xFF302040);
-    }
-
-    private static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
-        g.fill(x, y, x + w, y + 1, color);
-        g.fill(x, y + h - 1, x + w, y + h, color);
-        g.fill(x, y, x + 1, y + h, color);
-        g.fill(x + w - 1, y, x + w, y + h, color);
-    }
-
-    static void labelEllipsis(GuiGraphics g, Component value, int x, int y, int maxWidth, int color) {
-        if (maxWidth <= 0) return;
-        var font = Minecraft.getInstance().font;
-        if (font.width(value) <= maxWidth) {
-            g.drawString(font, Language.getInstance().getVisualOrder(value), x, y, color, false);
-            return;
-        }
-        int ellW = font.width("…");
-        if (maxWidth <= ellW) return;
-        var clipped = font.substrByWidth(value, maxWidth - ellW);
-        var rendered = net.minecraft.network.chat.FormattedText.composite(clipped, Component.literal("…"));
-        g.drawString(font, Language.getInstance().getVisualOrder(rendered), x, y, color, false);
-    }
-
     private static void action(GuiGraphics g, int x, int y, int w, int h, Component value, boolean enabled, Runnable action) {
         var button = new Button(x, y, w, h, value, enabled, action); buttons.add(button);
         var mc = Minecraft.getInstance(); double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
-        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, paper ? 0x409B4C1B : enabled ? 0x503A304C : 0x20202020);
+        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, paper ? 0x409B4C1B : enabled ? HOVER : 0x20202020);
         labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, paper ? (enabled ? Manuscript.INK : 0xFF876E50) : enabled ? 0xDDDDDD : 0x777777);
     }
 
