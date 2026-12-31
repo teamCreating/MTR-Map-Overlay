@@ -1,7 +1,7 @@
 {
-  "mtrnav.title": "MTR: Between Stations",
+  "mtrnav.title": "MTR Map Navigation",
   "key.mtrnav.open": "Open Between Stations",
-  "category.mtrnav": "MTR: Between Stations",
+  "category.mtrnav": "MTR Map Overlay",
   "mtrnav.origin": "Origin",
   "mtrnav.destination": "Destination",
   "mtrnav.search": "Search",
@@ -410,7 +410,7 @@
   "mtrnav.ui.list": "Journeys",
   "mtrnav.ui.details": "Itinerary",
   "mtrnav.ui.test_data": "Test data · Not live",
-  "mtrnav.ui.brand": "MTR Navigation",
+  "mtrnav.ui.brand": "Navigation",
   "mtrnav.ui.minute_unit": "m",
   "mtrnav.skin.ore": "Ore UI",
   "mtrnav.ore_appearance": "Appearance: Ore UI · Font: Minecraft",

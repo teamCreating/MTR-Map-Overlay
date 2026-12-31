@@ -29,7 +29,7 @@ import static io.github.teamcreating.mtrmap.navigation.client.NavigationClient.*
  * + right-side slide-over drawer overlay + live full-screen HUD drag preview mode.
  */
 public final class WorkspaceScreen extends Screen implements WorkspaceHost {
-    private static final ResourceLocation BRAND_ICON = ResourceLocation.fromNamespaceAndPath("mtrnav", "icon.png");
+    private static final ResourceLocation BRAND_ICON = ResourceLocation.fromNamespaceAndPath("mtrmap", "icon.png");
     private final Map<Tab, UiView> views = new EnumMap<>(Tab.class);
     private final Map<Tab, UiButton> railButtons = new EnumMap<>(Tab.class);
     private final UiButton closeBtn;
@@ -118,7 +118,7 @@ public final class WorkspaceScreen extends Screen implements WorkspaceHost {
         int sw = Math.min(width - 16, 740);
         int sh = Math.min(height - 16, 470);
         this.shellRect = new UiRect((width - sw) / 2, (height - sh) / 2, sw, sh);
-        this.innerShellRect = shellRect.inset(4);
+        this.innerShellRect = shellRect.inset(1);
         this.railExpanded = sw >= 560;
         int railW = railExpanded ? UiTokens.RAIL_WIDE : UiTokens.RAIL_COMPACT;
 
@@ -249,20 +249,12 @@ public final class WorkspaceScreen extends Screen implements WorkspaceHost {
         // Subtle modern dark scrim
         g.fill(0, 0, width, height, UiTokens.SCRIM);
 
-        // Direction C: Crafted Minecraft pixel-stepped deepslate outer frame + 100% pure modern interior
-        renderMcOuterFrame(g, shellRect);
+        io.github.teamcreating.mtrmap.extension.OverlayTheme.frame(g, shellRect.x(), shellRect.y(), shellRect.width(), shellRect.height());
 
         // Modern interior backdrop + Left NavRail surface
         UiDraw.rect(g, innerShellRect.x(), innerShellRect.y(), innerShellRect.width(), innerShellRect.height(), UiTokens.SHELL_BG);
         UiDraw.rect(g, railRect.x(), railRect.y(), railRect.width(), railRect.height(), UiTokens.RAIL_BG);
         UiDraw.rect(g, railRect.right() - 1, railRect.y(), 1, railRect.height(), UiTokens.BORDER_SUBTLE);
-        // Subtle 1px transit accent hairline along the top of the workspace header
-        MinecraftGui.quadGradient(g,
-                topBarRect.x(), topBarRect.y(), 0x7010B981,
-                topBarRect.x(), topBarRect.y() + 1.5f, 0x7010B981,
-                topBarRect.right(), topBarRect.y() + 1.5f, 0x7038BDF8,
-                topBarRect.right(), topBarRect.y(), 0x7038BDF8);
-
         // Brand mark in rail top (official mod icon)
         if (railExpanded) {
             int ix = railRect.x() + 9;
@@ -355,70 +347,6 @@ public final class WorkspaceScreen extends Screen implements WorkspaceHost {
         }
 
         ctx.flushTooltip(g, width);
-    }
-
-    /**
-     * Direction C outer chassis: pixel-stepped Minecraft deepslate bezel matching assets/mtrnav/icon.png,
-     * keeping the entire interior 100% clean modern flat UI with zero clashing bevels on small controls.
-     */
-    private static void renderMcOuterFrame(GuiGraphics g, UiRect r) {
-        int x1 = r.x(), y1 = r.y(), x2 = r.right(), y2 = r.bottom();
-        // Soft ambient drop shadow
-        g.fill(x1 + 2, y2 + 1, x2 - 2, y2 + 3, 0x50000000);
-        g.fill(x2 + 1, y1 + 2, x2 + 3, y2 - 2, 0x40000000);
-
-        // Pixel-stepped dark outer contour (1px chamfered Minecraft corners)
-        int dark = 0xF0080B10;
-        g.fill(x1 + 2, y1 - 1, x2 - 2, y1, dark);
-        g.fill(x1 + 2, y2, x2 - 2, y2 + 1, dark);
-        g.fill(x1 - 1, y1 + 2, x1, y2 - 2, dark);
-        g.fill(x2, y1 + 2, x2 + 1, y2 - 2, dark);
-        // Step pixels on 4 corners
-        g.fill(x1, y1, x1 + 2, y1 + 2, dark);
-        g.fill(x2 - 2, y1, x2, y1 + 2, dark);
-        g.fill(x1, y2 - 2, x1 + 2, y2, dark);
-        g.fill(x2 - 2, y2 - 2, x2, y2, dark);
-
-        // 3px machined deepslate bezel body
-        int slate = 0xFF232B38;
-        g.fill(x1 + 1, y1, x2 - 1, y1 + 3, slate);
-        g.fill(x1 + 1, y2 - 3, x2 - 1, y2, slate);
-        g.fill(x1, y1 + 1, x1 + 3, y2 - 1, slate);
-        g.fill(x2 - 3, y1 + 1, x2, y2 - 1, slate);
-
-        // Crisp 1px stone bevel edges (top/left catch-light, bottom/right shadow)
-        int hi = 0xFF3E4C62;
-        int lo = 0xFF131820;
-        g.fill(x1 + 2, y1, x2 - 2, y1 + 1, hi);
-        g.fill(x1, y1 + 2, x1 + 1, y2 - 2, hi);
-        g.fill(x1 + 2, y2 - 1, x2 - 2, y2, lo);
-        g.fill(x2 - 1, y1 + 2, x2, y2 - 2, lo);
-
-        // Understated brushed steel-slate L-corner brackets (7px arms, matching icon.png DNA)
-        int clasp = 0xFF5A6D88;
-        int claspHi = 0xFF7B90AE;
-        int arm = 8;
-        // Top-left
-        g.fill(x1 + 1, y1, x1 + arm, y1 + 2, clasp);
-        g.fill(x1, y1 + 1, x1 + 2, y1 + arm, clasp);
-        g.fill(x1 + 1, y1 + 1, x1 + 3, y1 + 2, claspHi);
-        // Top-right
-        g.fill(x2 - arm, y1, x2 - 1, y1 + 2, clasp);
-        g.fill(x2 - 2, y1 + 1, x2, y1 + arm, clasp);
-        g.fill(x2 - 3, y1 + 1, x2 - 1, y1 + 2, claspHi);
-        // Bottom-left
-        g.fill(x1 + 1, y2 - 2, x1 + arm, y2, clasp);
-        g.fill(x1, y2 - arm, x1 + 2, y2 - 1, clasp);
-        // Bottom-right
-        g.fill(x2 - arm, y2 - 2, x2 - 1, y2, clasp);
-        g.fill(x2 - 2, y2 - arm, x2, y2 - 1, clasp);
-
-        // Inner 1px recessed groove cleanly separating bezel from modern interior
-        int groove = 0xFF0A0D13;
-        g.fill(x1 + 3, y1 + 3, x2 - 3, y1 + 4, groove);
-        g.fill(x1 + 3, y2 - 4, x2 - 3, y2 - 3, groove);
-        g.fill(x1 + 3, y1 + 3, x1 + 4, y2 - 3, groove);
-        g.fill(x2 - 4, y1 + 3, x2 - 3, y2 - 3, groove);
     }
 
     @Override

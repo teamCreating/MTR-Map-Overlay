@@ -90,7 +90,8 @@ public final class NativeMtrClient {
         boolean departuresDue = needsTimetable && (lastDepartures == 0 || now - lastDepartures >= 3_000_000_000L);
         var reminder = NavigationClient.reminder;
         boolean boardDue = wantsBoard && !NavigationClient.boardStation.isEmpty() && (lastBoard == 0 || now - lastBoard >= 1_000_000_000L);
-        boolean reminderDue = reminder != null && (lastReminder == 0 || now - lastReminder >= 1_000_000_000L);
+        boolean reminderDue = reminder != null && !(wantsBoard && reminder.stationId().equals(NavigationClient.boardStation))
+                && (lastReminder == 0 || now - lastReminder >= 1_000_000_000L);
         switch (PollingOrder.next(departuresDue, lastDepartures, boardDue, lastBoard, reminderDue, lastReminder, waitingQuery)) {
             case DEPARTURES -> departures();
             case BOARD -> arrivals(NavigationClient.boardStation);

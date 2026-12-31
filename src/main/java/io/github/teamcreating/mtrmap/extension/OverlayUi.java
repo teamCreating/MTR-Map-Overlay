@@ -304,7 +304,9 @@ public final class OverlayUi {
             g.pose().translate(0, 0, 50);
 
             if (navigation != null) {
-                navigation.render(g, hostLayout.safePanelBounds(), mouseX, mouseY, paper);
+                if (paper) io.github.teamcreating.mtrmap.navigation.client.ui.theme.UiDraw.withPaper(
+                        () -> navigation.render(g, hostLayout.safePanelBounds(), mouseX, mouseY, true));
+                else navigation.render(g, hostLayout.safePanelBounds(), mouseX, mouseY, false);
                 g.flush();
                 g.pose().translate(0, 0, 20);
             }

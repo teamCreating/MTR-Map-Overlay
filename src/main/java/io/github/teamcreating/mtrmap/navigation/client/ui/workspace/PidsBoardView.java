@@ -17,6 +17,8 @@ import io.github.teamcreating.mtrmap.navigation.core.Model;
 import io.github.teamcreating.mtrmap.navigation.core.ui.ScrollState;
 import io.github.teamcreating.mtrmap.navigation.core.ui.UiRect;
 import net.minecraft.client.gui.GuiGraphics;
+import io.github.teamcreating.mtrmap.config.MTRMapConfig;
+import io.github.teamcreating.mtrmap.config.PidsStyle;
 import java.util.*;
 
 import static io.github.teamcreating.mtrmap.navigation.client.NavigationClient.*;
@@ -107,8 +109,9 @@ public final class PidsBoardView implements UiView {
         this.tableHeaderRect = body.sliceTop(18);
         this.listRect = body.trimTop(20);
 
-        refreshBtn.bounds(new UiRect(headerRect.right() - 72, headerRect.y() + 2, 72, 20));
-        pickStationBtn.bounds(new UiRect(headerRect.right() - 156, headerRect.y() + 2, 80, 20));
+        int buttonW = headerRect.width() < 310 ? 48 : 72;
+        refreshBtn.bounds(new UiRect(headerRect.right() - buttonW - 2, headerRect.y() + 2, buttonW, 20));
+        pickStationBtn.bounds(new UiRect(headerRect.right() - buttonW * 2 - 5, headerRect.y() + 2, buttonW, 20));
     }
 
     private void rebuildGroupsIfNeeded() {
@@ -152,6 +155,8 @@ public final class PidsBoardView implements UiView {
         rebuildGroupsIfNeeded();
         bellHits.clear();
 
+        var theme = PidsStyle.parse(MTRMapConfig.INSTANCE.pidsStyle.get());
+        boolean compact = headerRect.width() < 310;
         // Header card
         UiDraw.card(g, headerRect, UiTokens.RADIUS_MD, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
         String stPrimary = selectedStationId.isEmpty() ? tr("mtrnav.board_station") : NavFormat.station(selectedStationId);
@@ -159,18 +164,19 @@ public final class PidsBoardView implements UiView {
         String stEn = stObj == null ? "" : NavFormat.secondary(stObj.name());
 
         int titleX = headerRect.x() + 10;
-        UiDraw.scaledText(g, stPrimary, titleX, headerRect.y() + 6, Math.max(40, headerRect.width() - 245), UiTokens.TEXT_PRIMARY, 1.25f);
-        if (!stEn.isEmpty()) {
+        UiDraw.scaledText(g, stPrimary, titleX, headerRect.y() + 6, Math.max(20, headerRect.width() - (compact ? 120 : 245)), UiTokens.TEXT_PRIMARY, 1.25f);
+        if (!compact && !stEn.isEmpty()) {
             int pw = (int) (UiDraw.font().width(stPrimary) * 1.25f);
             UiDraw.text(g, stEn, titleX + pw + 8, headerRect.y() + 9, Math.max(0, headerRect.width() - pw - 260), UiTokens.TEXT_MUTED);
         }
 
-        // Live clock
-        String clock = NavFormat.liveClock();
-        int clockW = UiDraw.font().width(clock);
-        UiDraw.circle(g, headerRect.right() - 168 - clockW - 8, headerRect.y() + 12, 3f,
-                boardFresh() ? UiTokens.STATUS_LIVE : UiTokens.STATUS_WARN);
-        UiDraw.bold(g, clock, headerRect.right() - 168 - clockW, headerRect.y() + 8, clockW + 4, UiTokens.TEXT_PRIMARY);
+        if (!compact) {
+            String clock = NavFormat.liveClock();
+            int clockW = UiDraw.font().width(clock);
+            UiDraw.circle(g, headerRect.right() - 168 - clockW - 8, headerRect.y() + 12, 3f,
+                    boardFresh() ? UiTokens.STATUS_LIVE : UiTokens.STATUS_WARN);
+            UiDraw.bold(g, clock, headerRect.right() - 168 - clockW, headerRect.y() + 8, clockW + 4, UiTokens.TEXT_PRIMARY);
+        }
 
         pickStationBtn.render(g, ctx);
         refreshBtn.enabled(!selectedStationId.isEmpty() && !boardLoading);
@@ -185,28 +191,31 @@ public final class PidsBoardView implements UiView {
             btn.selected(selectedRouteFilter.equals(key));
             String lbl = i == 0 ? tr("mtrnav.ui.all_lines") : NavFormat.primary(groups.get(i - 1).name());
             int bw = Math.min(92, UiDraw.font().width(lbl) + 14);
-            if (fx + bw > headerRect.right() - 8) break;
+            if (fx + bw > headerRect.right() - 8) {
+                for (int j = i; j < filterButtons.size(); j++) filterButtons.get(j).bounds(UiRect.EMPTY);
+                break;
+            }
             btn.bounds(new UiRect(fx, fy, bw, 17));
             btn.render(g, ctx);
             fx += bw + 4;
         }
 
         // Table Header
-        UiDraw.roundedRect(g, tableHeaderRect, UiTokens.RADIUS_SM, UiTokens.INSET);
+        UiDraw.roundedRect(g, tableHeaderRect, UiTokens.RADIUS_SM, 0xFF000000 | theme.header);
         int x = tableHeaderRect.x();
         int w = tableHeaderRect.width();
         boolean wide = w >= 420;
         int colTime = x + 15;
         int colLine = x + 82;
         int colConsist = wide ? x + w / 2 - 10 : -1;
-        int colPlat = x + w - 122;
-        int colBell = x + w - 76;
+        int colPlat = x + w - (compact ? 66 : 122);
+        int colBell = x + w - (compact ? 30 : 76);
 
         UiDraw.text(g, tr("mtrnav.arrival"), colTime, tableHeaderRect.y() + 5, 62, UiTokens.TEXT_MUTED);
-        UiDraw.text(g, tr("mtrnav.line_direction"), colLine, tableHeaderRect.y() + 5, 110, UiTokens.TEXT_MUTED);
+        UiDraw.text(g, tr("mtrnav.line_direction"), colLine, tableHeaderRect.y() + 5, Math.min(110, colPlat - colLine - 3), UiTokens.TEXT_MUTED);
         if (wide) UiDraw.text(g, tr("mtrnav.ui.consist_col"), colConsist, tableHeaderRect.y() + 5, 110, UiTokens.TEXT_MUTED);
-        UiDraw.text(g, tr("mtrnav.platform_label"), colPlat, tableHeaderRect.y() + 5, 42, UiTokens.TEXT_MUTED);
-        UiDraw.text(g, tr("mtrnav.reminder_short"), colBell, tableHeaderRect.y() + 5, 68, UiTokens.TEXT_MUTED);
+        UiDraw.text(g, tr("mtrnav.platform_label"), colPlat, tableHeaderRect.y() + 5, compact ? 32 : 42, UiTokens.TEXT_MUTED);
+        UiDraw.text(g, tr("mtrnav.reminder_short"), colBell, tableHeaderRect.y() + 5, compact ? 20 : 68, UiTokens.TEXT_MUTED);
 
         // Departure list container
         UiDraw.card(g, listRect, UiTokens.RADIUS_MD, UiTokens.INSET, UiTokens.BORDER_SUBTLE);
@@ -238,7 +247,7 @@ public final class PidsBoardView implements UiView {
             UiRect rowRect = new UiRect(listRect.x() + 4, ry, listRect.width() - 14, rowH - 3);
             boolean rowHover = rowRect.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
 
-            int bg = armed ? UiTokens.withAlpha(UiTokens.PRIMARY, 28) : rowHover ? UiTokens.SURFACE_HOVER : UiTokens.SURFACE;
+            int bg = armed ? UiTokens.withAlpha(UiTokens.PRIMARY, 28) : rowHover ? UiTokens.SURFACE_HOVER : theme.stripes && i % 2 == 0 ? 0xFF171B22 : 0xFF090909;
             int border = armed ? UiTokens.PRIMARY : UiTokens.BORDER_SUBTLE;
             UiDraw.card(g, rowRect, UiTokens.RADIUS_SM, bg, border);
 
@@ -249,16 +258,16 @@ public final class PidsBoardView implements UiView {
             // Countdown + clock + live/plan
             long leftMs = event.arrival() - serverNow;
             String cd = stale ? "—" : NavFormat.remaining(event.arrival());
-            int cdColor = !stale && leftMs <= 180_000L ? UiTokens.STATUS_LIVE : UiTokens.TEXT_PRIMARY;
+            int cdColor = stale ? UiTokens.TEXT_MUTED : 0xFFFFD34E;
             UiDraw.scaledText(g, cd, colTime, ry + 7, 60, cdColor, 1.35f);
             UiDraw.text(g, NavFormat.clockTime(event.departure()) + " · " + tr(event.realtime() ? "mtrnav.live_short" : "mtrnav.schedule_short"),
                     colTime, ry + 26, 66, event.realtime() ? UiTokens.STATUS_LIVE : UiTokens.TEXT_MUTED);
 
             // Line + destination
-            int lineMax = Math.max(40, (wide ? colConsist : colPlat) - colLine - 8);
-            UiDraw.bold(g, NavFormat.primary(event.destination()), colLine, ry + 8, lineMax, UiTokens.TEXT_PRIMARY);
+            int lineMax = Math.max(8, (wide ? colConsist : colPlat) - colLine - 8);
+            UiDraw.bold(g, NavFormat.primary(event.destination()), colLine, ry + 8, lineMax, 0xFF000000 | theme.destination);
             UiDraw.text(g, NavFormat.route(event.routeId()) + " · " + UiBridge.routeCategory(NavFormat.routeType(event.routeId())),
-                    colLine, ry + 23, lineMax, UiTokens.TEXT_SECONDARY);
+                    colLine, ry + 23, lineMax, 0xFF000000 | theme.secondary);
 
             // Consist visualization (wide)
             if (wide) {
@@ -269,12 +278,12 @@ public final class PidsBoardView implements UiView {
 
             // Platform badge
             String plat = NavFormat.platform(event.platformId());
-            int pw = Math.min(38, Math.max(22, UiDraw.font().width(plat) + 10));
+            int pw = Math.min(compact ? 33 : 38, Math.max(22, UiDraw.font().width(plat) + 10));
             UiDraw.card(g, new UiRect(colPlat, ry + 11, pw, 18), 4f, UiTokens.SURFACE_ELEVATED, UiTokens.BORDER_DEFAULT);
             UiDraw.bold(g, plat, colPlat + (pw - Math.min(pw - 6, UiDraw.font().width(plat))) / 2, ry + 16, pw - 4, UiTokens.TEXT_PRIMARY);
 
             // Bell reminder button
-            UiRect bellRect = new UiRect(colBell, ry + 10, 66, 20);
+            UiRect bellRect = new UiRect(colBell, ry + 10, compact ? 20 : 66, 20);
             boolean bellHover = bellRect.contains(ctx.mouseX, ctx.mouseY) && listRect.contains(ctx.mouseX, ctx.mouseY);
             int bellBg = armed ? UiTokens.PRIMARY : bellHover ? UiTokens.SURFACE_ELEVATED : UiTokens.INSET;
             int bellInk = armed ? UiTokens.PRIMARY_INK : UiTokens.TEXT_PRIMARY;

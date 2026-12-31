@@ -1,7 +1,7 @@
 {
-  "mtrnav.title": "MTR：站间物语",
+  "mtrnav.title": "MTR 地图导航",
   "key.mtrnav.open": "打开站间物语",
-  "category.mtrnav": "MTR：站间物语",
+  "category.mtrnav": "MTR Map Overlay",
   "mtrnav.origin": "起点",
   "mtrnav.destination": "终点",
   "mtrnav.search": "查询",
@@ -410,7 +410,7 @@
   "mtrnav.ui.list": "行程方案",
   "mtrnav.ui.details": "行程详情",
   "mtrnav.ui.test_data": "测试数据 · 非实时查询",
-  "mtrnav.ui.brand": "站间物语",
+  "mtrnav.ui.brand": "地图导航",
   "mtrnav.ui.minute_unit": "分",
   "mtrnav.skin.ore": "Ore UI",
   "mtrnav.ore_appearance": "外观：Ore UI · 字体：跟随 Minecraft",

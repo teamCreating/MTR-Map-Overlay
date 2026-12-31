@@ -8,46 +8,46 @@ public final class UiTokens {
     private UiTokens() {}
 
     // Surfaces
-    public static final int SCRIM             = 0x76080B10;
-    public static final int SHELL_BG          = 0xE812161E;
-    public static final int RAIL_BG           = 0xED0D1016;
-    public static final int SURFACE           = 0xFF181E28;
-    public static final int SURFACE_HOVER     = 0xFF202836;
-    public static final int SURFACE_ELEVATED  = 0xFF242D3D;
-    public static final int SURFACE_SELECTED  = 0xFF1D2D42;
-    public static final int INSET             = 0xFF0E1218;
-    public static final int DRAWER_BG         = 0xF5141922;
-    public static final int HUD_BG            = 0x940B0F16;
-    public static final int HUD_HEADER        = 0x36324156;
-    public static final int HUD_BORDER        = 0x6E627896;
+    public static final int SCRIM             = 0x86090410;
+    public static final int SHELL_BG          = io.github.teamcreating.mtrmap.extension.OverlayTheme.PANEL;
+    public static final int RAIL_BG           = 0xFF160F21;
+    public static final int SURFACE           = 0xFF20192B;
+    public static final int SURFACE_HOVER     = 0xFF3A304C;
+    public static final int SURFACE_ELEVATED  = 0xFF302440;
+    public static final int SURFACE_SELECTED  = 0xFF432D60;
+    public static final int INSET             = 0xFF0D0913;
+    public static final int DRAWER_BG         = 0xFF160F21;
+    public static final int HUD_BG            = 0xC4100C18;
+    public static final int HUD_HEADER        = 0x883E285B;
+    public static final int HUD_BORDER        = 0xC47B57B8;
 
     // Borders
-    public static final int BORDER_SUBTLE     = 0xFF263040;
-    public static final int BORDER_DEFAULT    = 0xFF334155;
-    public static final int BORDER_FOCUS      = 0xFF38BDF8;
-    public static final int BORDER_SELECTED   = 0xFF58B8FF;
+    public static final int BORDER_SUBTLE     = 0xFF39304B;
+    public static final int BORDER_DEFAULT    = io.github.teamcreating.mtrmap.extension.OverlayTheme.EDGE;
+    public static final int BORDER_FOCUS      = 0xFFBE9BF9;
+    public static final int BORDER_SELECTED   = 0xFFB48DEB;
 
     // Typography
-    public static final int TEXT_PRIMARY      = 0xFFF3F6FA;
-    public static final int TEXT_SECONDARY    = 0xFFA7B4C6;
-    public static final int TEXT_MUTED        = 0xFF708096;
-    public static final int TEXT_DISABLED     = 0xFF525F72;
+    public static final int TEXT_PRIMARY      = 0xFFF2EEF8;
+    public static final int TEXT_SECONDARY    = 0xFFCEC4DB;
+    public static final int TEXT_MUTED        = 0xFFABA1B9;
+    public static final int TEXT_DISABLED     = 0xFF877A94;
 
     // Accents & Status
-    public static final int PRIMARY           = 0xFF10B981;
-    public static final int PRIMARY_HOVER     = 0xFF34D399;
-    public static final int PRIMARY_PRESSED   = 0xFF059669;
-    public static final int PRIMARY_INK       = 0xFF061B14;
+    public static final int PRIMARY           = 0xFFFFFF55;
+    public static final int PRIMARY_HOVER     = 0xFFFFFFAB;
+    public static final int PRIMARY_PRESSED   = 0xFFFFD34E;
+    public static final int PRIMARY_INK       = 0xFF100C18;
 
-    public static final int ACCENT_SKY        = 0xFF38BDF8;
+    public static final int ACCENT_SKY        = 0xFFD6B5FF;
     public static final int STATUS_LIVE       = 0xFF34D399;
     public static final int STATUS_WARN       = 0xFFFBBF24;
     public static final int STATUS_DANGER     = 0xFFF87171;
 
     // Geometry constants (Minecraft GUI units)
-    public static final int RADIUS_SM         = 4;
-    public static final int RADIUS_MD         = 6;
-    public static final int RADIUS_LG         = 9;
+    public static final int RADIUS_SM         = 1;
+    public static final int RADIUS_MD         = 1;
+    public static final int RADIUS_LG         = 1;
     public static final int GAP_XS            = 4;
     public static final int GAP_SM            = 6;
     public static final int GAP_MD            = 10;

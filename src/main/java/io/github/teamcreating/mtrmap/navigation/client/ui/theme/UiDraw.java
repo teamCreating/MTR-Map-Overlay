@@ -18,16 +18,43 @@ public final class UiDraw {
 
     private UiDraw() {}
 
+    // Only the embedded Antique Atlas page opts in. Route and transport colours pass through.
+    private static boolean paper;
+    public static void withPaper(Runnable render) {
+        boolean previous = paper;
+        paper = true;
+        try { render.run(); } finally { paper = previous; }
+    }
+
+    private static int themed(int color) {
+        if (!paper) return color;
+        return switch (color) {
+            case UiTokens.SURFACE, UiTokens.DRAWER_BG, UiTokens.INSET, 0xFF090909,
+                    0xFF171B22, 0xFF181510, 0xFF252E3C -> 0xFFFFEABC;
+            case UiTokens.SURFACE_ELEVATED, UiTokens.SURFACE_HOVER, UiTokens.SURFACE_SELECTED -> 0xFFE0BB7C;
+            case UiTokens.TEXT_PRIMARY, UiTokens.TEXT_SECONDARY, 0xFFF2F3F5, 0xFFD9CFAD,
+                    0xFFBFC6D1 -> 0xFF422116;
+            case UiTokens.TEXT_MUTED, UiTokens.TEXT_DISABLED, UiTokens.BORDER_DEFAULT -> 0xFF74452C;
+            case UiTokens.BORDER_SUBTLE -> 0xFFB18351;
+            case UiTokens.PRIMARY, UiTokens.PRIMARY_HOVER, UiTokens.PRIMARY_PRESSED,
+                    UiTokens.BORDER_SELECTED, UiTokens.BORDER_FOCUS, UiTokens.ACCENT_SKY -> 0xFF8E291D;
+            case UiTokens.PRIMARY_INK -> 0xFFFFEABC;
+            default -> color;
+        };
+    }
+
     public static Font font() {
         return Minecraft.getInstance().font;
     }
 
     public static void rect(GuiGraphics g, int x, int y, int w, int h, int argb) {
+        argb = themed(argb);
         if (w <= 0 || h <= 0 || (argb >>> 24) == 0) return;
         g.fill(x, y, x + w, y + h, argb);
     }
 
     public static void roundedRect(GuiGraphics g, float x, float y, float w, float h, float radius, int argb) {
+        argb = themed(argb);
         if (w <= 0f || h <= 0f || (argb >>> 24) == 0) return;
         float r = Math.min(radius, Math.min(w * 0.5f, h * 0.5f));
         if (r <= 0.5f) {
@@ -51,6 +78,7 @@ public final class UiDraw {
     }
 
     public static void roundedOutline(GuiGraphics g, float x, float y, float w, float h, float radius, float thickness, int argb) {
+        argb = themed(argb);
         if (w <= 0f || h <= 0f || thickness <= 0f || (argb >>> 24) == 0) return;
         float r = Math.min(radius, Math.min(w * 0.5f, h * 0.5f));
         float t = Math.min(thickness, Math.min(w * 0.5f, h * 0.5f));
@@ -158,7 +186,7 @@ public final class UiDraw {
         String clipped = f.width(value) <= maxWidth
                 ? value
                 : f.plainSubstrByWidth(value, Math.max(0, maxWidth - f.width("…"))) + "…";
-        g.drawString(f, clipped, x, y, color, false);
+        g.drawString(f, clipped, x, y, themed(color), false);
     }
 
     public static void bold(GuiGraphics g, String value, int x, int y, int maxWidth, int color) {
@@ -169,7 +197,7 @@ public final class UiDraw {
             shown = shown.substring(0, shown.offsetByCodePoints(shown.length(), -1));
         }
         if (!shown.equals(value)) shown += "…";
-        g.drawString(f, Component.literal(shown).withStyle(net.minecraft.ChatFormatting.BOLD), x, y, color, false);
+        g.drawString(f, Component.literal(shown).withStyle(net.minecraft.ChatFormatting.BOLD), x, y, themed(color), false);
     }
 
     public static void scaledText(GuiGraphics g, String value, int x, int y, int maxWidth, int color, float scale) {
@@ -185,7 +213,7 @@ public final class UiDraw {
         if (value == null || value.isEmpty() || maxWidth <= 10) return y;
         Font f = font();
         for (var line : f.split(Component.literal(value), maxWidth)) {
-            g.drawString(f, line, x, y, color, false);
+            g.drawString(f, line, x, y, themed(color), false);
             y += lineStep;
         }
         return y;
