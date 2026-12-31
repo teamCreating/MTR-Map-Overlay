@@ -83,26 +83,26 @@ public final class HudSettingsView implements UiView {
     @Override
     public void layout(UiRect bounds) {
         this.bounds = bounds;
-        UiRect inner = bounds.inset(12, 10, 12, 10);
+        UiRect inner = bounds.inset(6, 4, 6, 4);
         boolean wide = inner.width() >= 460;
         int leftW = wide ? Math.min(242, inner.width() * 44 / 100) : inner.width();
-        this.controlsCard = wide ? inner.sliceLeft(leftW) : inner.sliceTop(Math.min(220, inner.height()));
+        this.controlsCard = wide ? inner.sliceLeft(leftW) : inner.sliceTop(Math.min(176, inner.height()));
         this.previewCol = wide ? inner.trimLeft(leftW + 10) : inner.trimTop(controlsCard.height() + 8);
 
-        UiRect cIn = controlsCard.inset(10, 10, 10, 10);
+        UiRect cIn = controlsCard.inset(6);
         int half = (cIn.width() - 6) / 2;
         navTabBtn.bounds(new UiRect(cIn.x(), cIn.y(), half, 20));
         remTabBtn.bounds(new UiRect(cIn.x() + half + 6, cIn.y(), cIn.width() - half - 6, 20));
 
-        scaleSlider.bounds(new UiRect(cIn.x(), cIn.y() + 44, cIn.width(), 18));
-        autoFitToggle.bounds(new UiRect(cIn.x(), cIn.y() + 68, cIn.width(), 22));
+        scaleSlider.bounds(new UiRect(cIn.x(), cIn.y() + 36, cIn.width(), 18));
+        autoFitToggle.bounds(new UiRect(cIn.x(), cIn.y() + 55, cIn.width(), 22));
 
-        int cornerY = cIn.y() + 108;
+        int cornerY = cIn.y() + 92;
         int cw = (cIn.width() - 12) / 4;
         for (int i = 0; i < 4; i++) {
             cornerBtns.get(i).bounds(new UiRect(cIn.x() + i * (cw + 4), cornerY, cw, 20));
         }
-        keepExpandedToggle.bounds(new UiRect(cIn.x(), cornerY + 28, cIn.width(), 22));
+        keepExpandedToggle.bounds(new UiRect(cIn.x(), cornerY + 21, cIn.width(), 19));
 
         int footY = cIn.bottom() - 22;
         int resetW = Math.min(102, cIn.width() / 2 - 3);
@@ -115,7 +115,7 @@ public final class HudSettingsView implements UiView {
             this.monitorCard = previewCol.trimBottom(closeupH + 8);
             this.closeupCard = previewCol.sliceBottom(closeupH);
         } else {
-            this.monitorCard = previewCol;
+            this.monitorCard = previewCol.height() < 64 ? UiRect.EMPTY : previewCol;
             this.closeupCard = UiRect.EMPTY;
         }
         computeMonitorStage();
@@ -150,19 +150,19 @@ public final class HudSettingsView implements UiView {
 
     private void renderLeftControls(GuiGraphics g, UiContext ctx) {
         UiDraw.card(g, controlsCard, UiTokens.RADIUS_MD, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
-        UiRect cIn = controlsCard.inset(10, 10, 10, 10);
+        UiRect cIn = controlsCard.inset(6);
 
         navTabBtn.selected(!editingReminder).render(g, ctx);
         remTabBtn.selected(editingReminder).render(g, ctx);
 
         int pct = editingReminder ? UiBridge.reminderPercent() : UiBridge.hudPercent();
-        UiDraw.text(g, tr("mtrnav.ui.scale"), cIn.x(), cIn.y() + 30, cIn.width() - 42, UiTokens.TEXT_SECONDARY);
-        UiDraw.bold(g, pct + "%", cIn.right() - 36, cIn.y() + 30, 36, UiTokens.TEXT_PRIMARY);
+        UiDraw.text(g, tr("mtrnav.ui.scale"), cIn.x(), cIn.y() + 26, cIn.width() - 42, UiTokens.TEXT_SECONDARY);
+        UiDraw.bold(g, pct + "%", cIn.right() - 36, cIn.y() + 26, 36, UiTokens.TEXT_PRIMARY);
         scaleSlider.percent(pct).render(g, ctx);
 
         autoFitToggle.checked(UiBridge.autoFit()).render(g, ctx);
 
-        UiDraw.text(g, tr("mtrnav.ore.position"), cIn.x(), cIn.y() + 96, cIn.width(), UiTokens.TEXT_SECONDARY);
+        UiDraw.text(g, tr("mtrnav.ore.position"), cIn.x(), cIn.y() + 80, cIn.width(), UiTokens.TEXT_SECONDARY);
         double px = editingReminder ? UiBridge.reminderX() : UiBridge.hudX();
         double py = editingReminder ? UiBridge.reminderY() : UiBridge.hudY();
         for (int i = 0; i < 4; i++) {

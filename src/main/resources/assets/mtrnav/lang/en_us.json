@@ -1,4 +1,9 @@
 {
+  "mtrnav.tab.plan": "Routes",
+  "mtrnav.tab.board": "Board",
+  "mtrnav.tab.active": "Trip",
+  "mtrnav.tab.walking": "Walk",
+  "mtrnav.tab.hud": "HUD",
   "mtrnav.title": "MTR Map Navigation",
   "key.mtrnav.open": "Open MTR map navigation",
   "category.mtrnav": "MTR Map Overlay",

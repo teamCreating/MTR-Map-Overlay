@@ -14,7 +14,7 @@ public final class UiTokens {
     public static final int SURFACE           = 0xFF120E1C;
     public static final int SURFACE_HOVER     = io.github.teamcreating.mtrmap.extension.OverlayTheme.HOVER;
     public static final int SURFACE_ELEVATED  = 0xFF221A2F;
-    public static final int SURFACE_SELECTED  = 0xFF22192F;
+    public static final int SURFACE_SELECTED  = 0xFF322445;
     public static final int INSET             = 0xFF0D0913;
     public static final int DRAWER_BG         = 0xFF160F21;
     public static final int HUD_BG            = 0xC4100C18;
@@ -22,15 +22,15 @@ public final class UiTokens {
     public static final int HUD_BORDER        = 0xC47B57B8;
 
     // Borders
-    public static final int BORDER_SUBTLE     = 0xFF29252F;
+    public static final int BORDER_SUBTLE     = 0xFF564963;
     public static final int BORDER_DEFAULT    = io.github.teamcreating.mtrmap.extension.OverlayTheme.EDGE;
-    public static final int BORDER_FOCUS      = 0xFFBE9BF9;
+    public static final int BORDER_FOCUS      = 0xFFEBCCFF;
     public static final int BORDER_SELECTED   = 0xFFB48DEB;
 
     // Typography
     public static final int TEXT_PRIMARY      = 0xFFF0F0F0;
     public static final int TEXT_SECONDARY    = io.github.teamcreating.mtrmap.extension.OverlayTheme.TEXT;
-    public static final int TEXT_MUTED        = 0xFFAAAAAA;
+    public static final int TEXT_MUTED        = 0xFFC6BDD3;
     public static final int TEXT_DISABLED     = io.github.teamcreating.mtrmap.extension.OverlayTheme.DISABLED;
 
     // Accents & Status

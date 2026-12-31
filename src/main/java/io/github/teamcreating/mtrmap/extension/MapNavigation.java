@@ -13,6 +13,9 @@ import io.github.teamcreating.mtrmap.navigation.core.Model;
 import io.github.teamcreating.mtrmap.navigation.core.ConnectionPlan;
 import io.github.teamcreating.mtrmap.navigation.client.ui.theme.UiIcons;
 
+import static io.github.teamcreating.mtrmap.extension.NavigationPanelLayout.HEADER;
+import static io.github.teamcreating.mtrmap.extension.NavigationPanelLayout.FOOTER;
+
 /** Hosts the same compact planner and board without replacing the underlying map screen. */
 final class MapNavigation implements WorkspaceHost {
     private final JourneyPlanView plan = new JourneyPlanView(this);
@@ -54,23 +57,35 @@ final class MapNavigation implements WorkspaceHost {
     ConnectionPlan selectedReference() { return plan.referenceSelection(); }
 
     private OverlayHostLayout.Rect layout(OverlayHostLayout.Rect safe) {
-        if (!collapsed && (tab == Tab.WALKING || tab == Tab.HUD || tab == Tab.ACTIVE)) {
-            return new OverlayHostLayout.Rect(safe.x(), safe.y(), Math.min(safe.w(), tab == Tab.ACTIVE ? 342 : 520), Math.min(safe.h(), 420));
-        }
-        var rect = NavigationPanelLayout.fit(safe, collapsed, boardVisible());
-        if (collapsed || view != plan || plan.showingDetails()) return rect;
-        int rows = Math.max(NavigationClient.journeys.size(), NavigationClient.referencePlans.size());
-        int height = rows == 0 ? (plan.showSearchStatus() ? 172 : 132) : 145 + 50 * Math.min(rows, 5);
-        return new OverlayHostLayout.Rect(rect.x(), rect.y(), rect.w(), Math.min(rect.h(), height));
+        return NavigationPanelLayout.fit(safe, collapsed);
     }
     int mapInset(OverlayHostLayout.Rect safe) { return collapsed ? 0 : layout(safe).right(); }
 
     private double localX(double x) { return panel.x() + (x - panel.x()) / scale; }
-    private double localY(double y) { return panel.y() + 18 + (y - panel.y() - 18) / scale; }
+    private double localY(double y) { return panel.y() + HEADER + (y - panel.y() - HEADER) / scale; }
+
+    private UiRect tabBounds(Tab item) {
+        int x = panel.x() + (panel.width() - 6) * item.ordinal() / views.length;
+        int right = panel.x() + (panel.width() - 6) * (item.ordinal() + 1) / views.length;
+        return new UiRect(x + 5, tabY + 4, right - x - 4, FOOTER - 9);
+    }
 
     private Tab tabAt(double x, double y) {
-        if (collapsed || y < tabY || y >= panel.bottom() || !panel.contains(x, y)) return null;
-        return Tab.values()[(int)((x - panel.x()) * views.length / panel.width())];
+        if (collapsed || y < tabY || !panel.contains(x, y)) return null;
+        for (Tab item : Tab.values()) if (tabBounds(item).contains(x, y)) return item;
+        return null;
+    }
+
+    private UiRect closeButton() { return new UiRect(panel.right() - 23, panel.y() + 3, 19, 18); }
+    private UiRect foldButton() { return new UiRect(panel.right() - 46, panel.y() + 3, 19, 18); }
+    private UiRect backButton() { return new UiRect(panel.x() + 5, panel.y() + 3, Math.min(100, panel.width() - 58), 18); }
+
+    private void headerAction(GuiGraphics g, UiRect r, Component label, boolean paper, int mx, int my) {
+        int ink = OverlayTheme.action(g, r.x(), r.y(), r.width(), r.height(), paper, true,
+                drawer == null && r.contains(mx, my), false);
+        int w = net.minecraft.client.Minecraft.getInstance().font.width(label);
+        OverlayTheme.labelEllipsis(g, label, Math.max(r.x() + 4, r.centerX() - w / 2), r.centerY() - 4,
+                r.width() - 6, ink);
     }
 
     boolean boardVisible() { return view == board; }
@@ -147,32 +162,26 @@ final class MapNavigation implements WorkspaceHost {
         else OverlayTheme.frame(g, area.x(), area.y(), area.w(), area.h());
         int color = paper ? Manuscript.INK : OverlayTheme.TITLE;
         boolean detail = !collapsed && view == plan && plan.showingDetails();
-        var heading = detail ? Component.literal("\u2190 ").append(Component.translatable("mtrnav.ui.list"))
-                : Component.translatable(LABELS[tab.ordinal()]);
-        OverlayTheme.labelEllipsis(g, heading,
-                area.x()+7, area.y()+6, area.w()-48, color);
-        OverlayTheme.labelEllipsis(g, Component.literal(collapsed ? "+" : "−"), area.right()-35, area.y()+6, 14, color);
-        OverlayTheme.labelEllipsis(g, Component.literal("×"), area.right()-16, area.y()+6, 14, color);
+        if (detail) headerAction(g, backButton(), Component.literal("← ").append(Component.translatable("mtrnav.ui.list")), paper, mx, my);
+        else OverlayTheme.labelEllipsis(g, Component.translatable(LABELS[tab.ordinal()]),
+                panel.x() + 8, panel.y() + 8, panel.width() - 58, color);
+        headerAction(g, foldButton(), Component.literal(collapsed ? "+" : "−"), paper, mx, my);
+        headerAction(g, closeButton(), Component.literal("×"), paper, mx, my);
         if (collapsed) return;
-        g.fill(panel.x()+5, panel.y()+17, panel.right()-5, panel.y()+18, paper ? Manuscript.RULE : OverlayTheme.RULE);
-        int minWidth = switch (tab) {
-            case WALKING, HUD -> 500;
-            case ACTIVE -> 320;
-            default -> 232;
-        };
-        tabY = area.bottom() - 23;
-        var content = panel.trimTop(18).trimBottom(23);
+        g.fill(panel.x()+5, panel.y()+HEADER-1, panel.right()-5, panel.y()+HEADER, paper ? Manuscript.RULE : OverlayTheme.RULE);
+        tabY = area.bottom() - FOOTER;
+        var content = panel.trimTop(HEADER).trimBottom(FOOTER);
         if (content.isEmpty()) return;
-        scale = Math.min(1f, Math.min(content.width() / (float)minWidth, content.height() / (view == plan && !plan.showingDetails() ? 90f : 245f)));
+        scale = NavigationPanelLayout.contentScale(area);
         var ctx = new UiContext(mx, my, 0, System.nanoTime());
         var inner = new UiContext((int)localX(mx), (int)localY(my), 0, ctx.nowNanos);
-        view.layout(new UiRect(panel.x(), panel.y() + 18, (int)(content.width()/scale), (int)(content.height()/scale)));
+        view.layout(new UiRect(panel.x(), content.y(), (int)(content.width()/scale), (int)(content.height()/scale)));
         g.enableScissor(content.x(), content.y(), content.right(), content.bottom());
         g.pose().pushPose();
         try {
-            g.pose().translate(panel.x(), panel.y()+18, 0);
+            g.pose().translate(panel.x(), content.y(), 0);
             g.pose().scale(scale, scale, 1);
-            g.pose().translate(-panel.x(), -panel.y()-18, 0);
+            g.pose().translate(-panel.x(), -content.y(), 0);
             view.render(g, drawer == null ? inner : new UiContext(-1000, -1000, 0, ctx.nowNanos));
         } finally {
             g.pose().popPose();
@@ -181,16 +190,19 @@ final class MapNavigation implements WorkspaceHost {
         if (drawer == null) ctx.inheritTooltip(inner);
         g.fill(panel.x()+5, tabY, panel.right()-5, tabY+1, paper ? Manuscript.RULE : OverlayTheme.RULE);
         var hovered = drawer == null ? tabAt(mx, my) : null;
-        if (hovered != null) ctx.tooltip(Component.translatable(LABELS[hovered.ordinal()]).getString());
         for (Tab item : Tab.values()) {
-            int x = panel.x() + panel.width() * item.ordinal() / views.length;
-            int right = panel.x() + panel.width() * (item.ordinal()+1) / views.length;
-            if (tab == item || hovered == item) {
-                g.fill(x+2, tabY, right-2, panel.bottom()-2, paper ? Manuscript.SHADE : OverlayTheme.HOVER);
-            }
-            int ink = tab == item ? color : paper ? Manuscript.MUTED : OverlayTheme.TEXT;
-            if (tab == item) g.fill(x+3, tabY, right-3, tabY+1, ink);
-            ICONS[item.ordinal()].draw(g, (x+right)/2-6, tabY+5, 12, ink);
+            var r = tabBounds(item);
+            int ink = OverlayTheme.action(g, r.x(), r.y(), r.width(), r.height(), paper, true,
+                    hovered == item, tab == item);
+            var label = Component.translatable("mtrnav.tab." + item.name().toLowerCase(java.util.Locale.ROOT));
+            int w = net.minecraft.client.Minecraft.getInstance().font.width(label);
+            boolean showText = w + 6 <= r.width();
+            if (!showText && hovered == item) ctx.tooltip(Component.translatable(LABELS[item.ordinal()]).getString());
+            boolean showIcon = !showText || w + 22 <= r.width();
+            int x = r.centerX() - ((showText ? w : 0) + (showIcon ? (showText ? 16 : 12) : 0)) / 2;
+            if (showIcon) ICONS[item.ordinal()].draw(g, x, r.centerY() - 6, 12, ink);
+            if (showText) g.drawString(net.minecraft.client.Minecraft.getInstance().font, label,
+                    x + (showIcon ? 16 : 0), r.centerY() - 4, ink, false);
         }
         if (drawer != null) {
             drawer.layout(new UiRect(safe.x(), safe.y(), safe.w(), safe.h()));
@@ -208,13 +220,13 @@ final class MapNavigation implements WorkspaceHost {
         if (preview != null) preview.mouseClicked(x, y, button);
         else if (drawer != null) drawer.mouseClicked(x, y, button);
         else if (button == 0 && (pressedTab = tabAt(x, y)) != null) return true;
-        else if (y < panel.y()+18) {
+        else if (y < panel.y() + HEADER) {
             if (button == 0) {
-                if (x >= panel.right()-20) closeWorkspace();
-                else if (!collapsed && x < panel.right()-42 && view == plan && plan.showingDetails()) plan.backToList();
-                else collapsed = !collapsed;
+                if (closeButton().contains(x, y)) closeWorkspace();
+                else if (foldButton().contains(x, y)) collapsed = !collapsed;
+                else if (!collapsed && view == plan && plan.showingDetails() && backButton().contains(x, y)) plan.backToList();
             }
-        } else if (!collapsed) view.mouseClicked(localX(x), localY(y), button);
+        } else if (!collapsed && y < tabY) view.mouseClicked(localX(x), localY(y), button);
         return true;
     }
 
@@ -246,7 +258,7 @@ final class MapNavigation implements WorkspaceHost {
         if (!contains(x, y)) return false;
         if (preview != null) preview.mouseScrolled(x, y, amount);
         else if (drawer != null) drawer.mouseScrolled(x, y, 0, amount);
-        else if (!collapsed && y >= panel.y()+18 && y < tabY) view.mouseScrolled(localX(x), localY(y), 0, amount);
+        else if (!collapsed && y >= panel.y() + HEADER && y < tabY) view.mouseScrolled(localX(x), localY(y), 0, amount);
         return true;
     }
 

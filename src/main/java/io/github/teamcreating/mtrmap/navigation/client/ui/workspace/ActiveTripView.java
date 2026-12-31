@@ -73,18 +73,18 @@ public final class ActiveTripView implements UiView {
     @Override
     public void layout(UiRect bounds) {
         this.bounds = bounds;
-        UiRect inner = bounds.inset(12, 10, 12, 10);
+        UiRect inner = bounds.inset(6, 6, 6, 6);
         this.heroRect = inner.sliceTop(68);
         this.footerRect = inner.sliceBottom(28);
         UiRect mid = inner.trimTop(74).trimBottom(34);
         timeline.layout(mid);
 
-        int primaryW = Math.min(136, Math.max(96, footerRect.width() / 3));
-        int secW = Math.max(54, (footerRect.width() - primaryW - 18) / 3);
+        int primaryW = footerRect.width() / 3;
+        int secW = (footerRect.width() - primaryW - 12) / 3;
         int y = footerRect.y() + 4;
         backStepBtn.bounds(new UiRect(footerRect.x(), y, secW, 22));
-        requeryBtn.bounds(new UiRect(footerRect.x() + secW + 6, y, secW, 22));
-        endBtn.bounds(new UiRect(footerRect.x() + (secW + 6) * 2, y, secW, 22));
+        requeryBtn.bounds(new UiRect(footerRect.x() + secW + 4, y, secW, 22));
+        endBtn.bounds(new UiRect(footerRect.x() + (secW + 4) * 2, y, secW, 22));
         progressBtn.bounds(new UiRect(footerRect.right() - primaryW, y, primaryW, 22));
         goPlanBtn.bounds(new UiRect(bounds.centerX() - 60, bounds.centerY() + 14, 120, 22));
     }

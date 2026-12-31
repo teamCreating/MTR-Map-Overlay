@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
-/** Overlay text action with release-inside activation. */
+/** Overlay button with release-inside activation. */
 public final class UiButton {
     public enum Style { PRIMARY, SECONDARY, GHOST, CHIP, DANGER }
 
@@ -49,18 +49,19 @@ public final class UiButton {
         boolean pressed = enabled && depth > 0.35;
 
         int ink = io.github.teamcreating.mtrmap.extension.OverlayTheme.action(g, bounds.x(), bounds.y(),
-                bounds.width(), bounds.height(), UiDraw.paper(), enabled, hovered || pressed, selected);
+                bounds.width(), bounds.height(), UiDraw.paper(), enabled, hovered || pressed, selected || style == Style.PRIMARY);
         if (enabled && style == Style.PRIMARY) ink = UiTokens.PRIMARY;
         if (enabled && style == Style.DANGER) ink = UiTokens.STATUS_DANGER;
 
         int iconSize = bounds.height() >= 20 ? 11 : 10;
-        boolean hasIcon = icon != null;
+        boolean hasIcon = icon != null && (label.isEmpty() || UiDraw.font().width(label) + iconSize + 12 <= bounds.width());
         boolean hasText = !label.isEmpty();
         var font = UiDraw.font();
-        int pad = hasText ? 6 : 0;
+        int pad = hasText ? 4 : 0;
         int textW = hasText ? Math.min(font.width(label), Math.max(0, bounds.width() - pad * 2 - (hasIcon ? iconSize + 4 : 0))) : 0;
+        if (hovered && tooltip == null && hasText && textW < font.width(label)) ctx.tooltip(label);
         int contentW = (hasIcon ? iconSize : 0) + (hasIcon && hasText ? 4 : 0) + textW;
-        int cx = bounds.x() + Math.max(4, (bounds.width() - contentW) / 2);
+        int cx = bounds.x() + Math.max(2, (bounds.width() - contentW) / 2);
         int cy = bounds.centerY();
 
         if (hasIcon) {

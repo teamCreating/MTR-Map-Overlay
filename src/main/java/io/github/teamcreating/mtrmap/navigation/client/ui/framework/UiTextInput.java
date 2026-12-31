@@ -79,7 +79,7 @@ public final class UiTextInput {
         boolean hovered = bounds.contains(ctx.mouseX, ctx.mouseY);
         UiDraw.roundedRect(g, bounds, UiTokens.RADIUS_SM, UiTokens.INSET);
         UiDraw.roundedOutline(g, bounds, UiTokens.RADIUS_SM, 1f,
-                focused ? UiTokens.BORDER_FOCUS : hovered ? UiTokens.BORDER_DEFAULT : UiTokens.BORDER_SUBTLE);
+                focused ? UiTokens.BORDER_FOCUS : hovered ? UiTokens.BORDER_SELECTED : UiTokens.BORDER_DEFAULT);
 
         if (leadingIcon != null) {
             leadingIcon.draw(g, bounds.x() + 6, bounds.centerY() - 5, 10,

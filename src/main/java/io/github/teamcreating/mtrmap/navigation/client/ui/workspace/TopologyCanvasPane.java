@@ -96,7 +96,7 @@ public final class TopologyCanvasPane {
     }
 
     private int panelWidth;
-    public void setPanelWidth(int value) { panelWidth = Math.min(value, bounds.width() * 2 / 3); }
+    public void setPanelWidth(int value) { panelWidth = Math.min(value, Math.max(0, bounds.width() - 32)); }
 
     public void layout(UiRect rect) {
         this.bounds = rect;
@@ -324,11 +324,12 @@ public final class TopologyCanvasPane {
                 : new UiRect(bounds.x() + 8, bounds.y() + 8, Math.min(180, bounds.width() - 48), 20);
         UiRect bottomChrome = new UiRect(bounds.x() + 6, bounds.bottom() - 24, bounds.width() - 12, 20);
         UiRect rightDockZone = new UiRect(compassRect.x() - 4, compassRect.y() - 2, compassRect.width() + 8, 108);
-        UiRect safeArea = new UiRect(bounds.x() + 6, bounds.y() + (hasHighlight ? 46 : 26),
-                Math.max(20, bounds.width() - 12), Math.max(20, bounds.height() - (hasHighlight ? 72 : 52)));
+        int labelTop = panelWidth > 0 ? 6 : hasHighlight ? 46 : 26;
+        UiRect safeArea = new UiRect(bounds.x() + panelWidth + 6, bounds.y() + labelTop,
+                Math.max(20, bounds.width() - panelWidth - 12), Math.max(20, bounds.height() - labelTop - 26));
 
         List<UiRect> occupied = new ArrayList<>(48);
-        occupied.add(topRouteCard);
+        if (panelWidth == 0) occupied.add(topRouteCard);
         occupied.add(rightDockZone);
         occupied.add(bottomChrome);
         // Only add exclusion zones for visible important markers (pins, transfers, route stops, hovered)
@@ -355,7 +356,7 @@ public final class TopologyCanvasPane {
         int nonRouteLabelsDrawn = 0;
         for (var node : labelOrder) {
             // Strictly skip stations whose anchor dot is outside the visible map area (never clamp onto edges!)
-            if (!pointInBounds(node.screenX(), node.screenY(), -2f)) continue;
+            if (node.screenX() < bounds.x() + panelWidth || !pointInBounds(node.screenX(), node.screenY(), -2f)) continue;
 
             boolean isOrigin = node.stationId().equals(effectiveOrigin);
             boolean isDest = node.stationId().equals(effectiveDest);

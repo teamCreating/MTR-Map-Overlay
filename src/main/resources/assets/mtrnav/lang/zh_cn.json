@@ -1,4 +1,9 @@
 {
+  "mtrnav.tab.plan": "规划",
+  "mtrnav.tab.board": "到发",
+  "mtrnav.tab.active": "行程",
+  "mtrnav.tab.walking": "步行",
+  "mtrnav.tab.hud": "HUD",
   "mtrnav.title": "MTR 地图导航",
   "key.mtrnav.open": "打开 MTR 地图导航",
   "category.mtrnav": "MTR Map Overlay",

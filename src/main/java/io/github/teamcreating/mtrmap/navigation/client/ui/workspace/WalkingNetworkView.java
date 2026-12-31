@@ -24,7 +24,7 @@ import static io.github.teamcreating.mtrmap.navigation.client.NavigationClient.*
  * WalkingListScreen, WalkingSettingsScreen, and WalkingTextScreen.
  */
 public final class WalkingNetworkView implements UiView {
-    private static final int ROW_H = 42;
+    private static final int ROW_H = 64;
     private record RowAction(UiRect rect, Runnable action, String label, int style) {} // 0=sec, 1=primary, 2=danger
 
     private final WorkspaceHost host;
@@ -107,8 +107,9 @@ public final class WalkingNetworkView implements UiView {
     @Override
     public void layout(UiRect bounds) {
         this.bounds = bounds;
-        UiRect inner = bounds.inset(12, 10, 12, 10);
+        UiRect inner = bounds.inset(6, 6, 6, 6);
 
+        int count = !WalkingClient.supportsShared() ? 2 : WalkingClient.admin ? 5 : 4;
         int tx = inner.x();
         int ty = inner.y();
         for (int i = 0; i < subTabButtons.size(); i++) {
@@ -116,18 +117,18 @@ public final class WalkingNetworkView implements UiView {
                 subTabButtons.get(i).bounds(UiRect.EMPTY);
                 continue;
             }
-            String lbl = i < 4 ? tr("mtrnav.walk_tab." + i) : tr("mtrnav.walk_layout.settings");
-            int bw = Math.min(96, UiDraw.font().width(lbl) + 16);
+            int bw = (inner.width() + 4) / count - 4;
             subTabButtons.get(i).bounds(new UiRect(tx, ty, bw, 19));
             tx += bw + 4;
         }
 
         int toolY = inner.y() + 26;
-        int rightBtnsW = subTab == 1 ? 156 : 76;
+        int actionW = Math.min(74, (inner.width() - 92) / 2);
+        int rightBtnsW = subTab == 1 ? actionW * 2 + 4 : 76;
         searchInput.bounds(new UiRect(inner.x(), toolY, Math.max(80, inner.width() - rightBtnsW - 8), 20));
         if (subTab == 1) {
-            exportBtn.bounds(new UiRect(inner.right() - 156, toolY, 74, 20));
-            newLinkBtn.bounds(new UiRect(inner.right() - 78, toolY, 78, 20));
+            exportBtn.bounds(new UiRect(inner.right() - rightBtnsW, toolY, actionW, 20));
+            newLinkBtn.bounds(new UiRect(inner.right() - actionW, toolY, actionW, 20));
             refreshBtn.bounds(UiRect.EMPTY);
         } else {
             refreshBtn.bounds(new UiRect(inner.right() - 76, toolY, 76, 20));
@@ -240,13 +241,12 @@ public final class WalkingNetworkView implements UiView {
             UiDraw.roundedRect(g, r.x() + 3, r.y() + 5, 3, r.height() - 10, 1.5f,
                     c.enabled() ? UiTokens.PRIMARY : UiTokens.TEXT_MUTED);
 
-            int actionsWidth = pub == null ? 156 : (WalkingClient.admin ? 104 : 52);
-            int textW = Math.max(40, r.width() - actionsWidth - 18);
+            int textW = r.width() - 18;
             UiDraw.bold(g, linkTitle(c), r.x() + 12, r.y() + 6, textW, UiTokens.TEXT_PRIMARY);
             UiDraw.text(g, rowDetail(c), r.x() + 12, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
 
             int ax = r.right() - 6;
-            int ay = r.centerY() - 9;
+            int ay = r.bottom() - 23;
             if (pub == null) {
                 ax = addInlineAction(g, ctx, ax, ay, 42, tr("mtrnav.walk_delete_action"), 2, () -> host.openDrawer(new ConfirmDrawer(
                         tr("mtrnav.walk_delete_local"), linkDetail(c), tr("mtrnav.walk_confirm"), tr("mtrnav.back"),
@@ -287,14 +287,14 @@ public final class WalkingNetworkView implements UiView {
             UiRect r = new UiRect(listRect.x() + 4, ry, rw, ROW_H - 4);
             UiDraw.card(g, r, UiTokens.RADIUS_SM, UiTokens.SURFACE, UiTokens.BORDER_SUBTLE);
 
-            int textW = Math.max(40, r.width() - 165);
+            int textW = r.width() - 16;
             String statusTxt = tr("mtrnav.walk_status." + p.status().name().toLowerCase(Locale.ROOT));
             UiDraw.bold(g, statusTxt + "  " + linkTitle(p.value()), r.x() + 10, r.y() + 6, textW, UiTokens.TEXT_PRIMARY);
             UiDraw.text(g, rowDetail(p.value()) + (p.reason().isEmpty() ? "" : "  " + p.reason()), r.x() + 10, r.y() + 21, textW, UiTokens.TEXT_SECONDARY);
 
             if (p.status() == WalkingLibrary.Status.PENDING) {
                 int ax = r.right() - 6;
-                int ay = r.centerY() - 9;
+                int ay = r.bottom() - 23;
                 if (WalkingClient.admin) {
                     ax = addInlineAction(g, ctx, ax, ay, 46, tr("mtrnav.walk_reject"), 2,
                             () -> host.openDrawer(new TextPromptDrawer(tr("mtrnav.walk_reject"), tr("mtrnav.walk_reason"), 256,

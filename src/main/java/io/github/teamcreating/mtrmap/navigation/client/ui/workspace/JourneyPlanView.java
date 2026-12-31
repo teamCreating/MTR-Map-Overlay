@@ -393,22 +393,22 @@ public final class JourneyPlanView implements UiView {
         int sx = leftCol.x();
         int sy = leftCol.y();
         int sw = leftCol.width();
-        int inputW = Math.max(60, sw - 54);
+        int inputW = Math.max(60, sw - 62);
         originInput.bounds(new UiRect(sx + 14, sy + 6, inputW, 20));
-        locateBtn.bounds(new UiRect(sx + sw - 38, sy + 7, 17, 18));
-        pickOriginBtn.bounds(new UiRect(sx + sw - 19, sy + 7, 17, 18));
+        locateBtn.bounds(new UiRect(sx + sw - 44, sy + 6, 20, 20));
+        pickOriginBtn.bounds(new UiRect(sx + sw - 20, sy + 6, 20, 20));
 
         destInput.bounds(new UiRect(sx + 14, sy + 30, inputW, 20));
-        swapBtn.bounds(new UiRect(sx + sw - 38, sy + 31, 17, 18));
-        pickDestBtn.bounds(new UiRect(sx + sw - 19, sy + 31, 17, 18));
+        swapBtn.bounds(new UiRect(sx + sw - 44, sy + 30, 20, 20));
+        pickDestBtn.bounds(new UiRect(sx + sw - 20, sy + 30, 20, 20));
 
         int barY = sy + 58;
         int searchW = Math.min(64, sw / 3);
         searchBtn.bounds(new UiRect(sx + sw - searchW, barY, searchW, 20));
         int chipAvail = sw - searchW - 8;
         int sortW = Math.min(72, Math.max(48, chipAvail / 2));
-        sortBtn.bounds(new UiRect(sx, barY + 1, sortW, 18));
-        vehicleBtn.bounds(new UiRect(sx + sortW + 4, barY + 1, Math.max(44, chipAvail - sortW - 4), 18));
+        sortBtn.bounds(new UiRect(sx, barY, sortW, 20));
+        vehicleBtn.bounds(new UiRect(sx + sortW + 4, barY, Math.max(44, chipAvail - sortW - 4), 20));
 
         int cardsTop = barY + 26;
         this.cardsArea = new UiRect(sx, cardsTop, sw, Math.max(0, leftCol.bottom() - cardsTop));
@@ -530,9 +530,9 @@ public final class JourneyPlanView implements UiView {
     }
 
     private void drawOptionRow(GuiGraphics g, UiRect row, boolean selected, boolean hovered) {
-        if (selected || hovered) UiDraw.rect(g, row.x(), row.y(), row.width(), row.height(),
-                hovered ? UiTokens.SURFACE_HOVER : UiTokens.SURFACE_SELECTED);
-        UiDraw.rect(g, row.x(), row.bottom()-1, row.width(), 1, UiTokens.BORDER_SUBTLE);
+        UiDraw.card(g, row, 0, hovered ? UiTokens.SURFACE_HOVER
+                        : selected ? UiTokens.SURFACE_SELECTED : UiTokens.SURFACE,
+                hovered ? UiTokens.BORDER_FOCUS : selected ? UiTokens.BORDER_SELECTED : UiTokens.BORDER_SUBTLE);
     }
 
     private void renderReferenceCard(GuiGraphics g, UiContext ctx, int index, ConnectionPlan plan, List<ConnectionPlan> allRefs, UiRect r) {

@@ -7,18 +7,23 @@ import net.minecraft.network.chat.Component;
 
 /** Shared map and journey panel primitives, measured in GUI pixels. */
 public final class OverlayTheme {
-    public static final int PANEL = 0xFF100C18, EDGE = 0xFF503080, SHADOW = 0xFF302040;
-    public static final int HOVER = 0x503A304C, TITLE = 0xFFFFFF55;
-    public static final int RULE = 0xFF49424F, TEXT = 0xFFDDDDDD, DISABLED = 0xFF777777;
+    public static final int PANEL = 0xFF100C18, EDGE = 0xFF9473BF, SHADOW = 0xFF785A9F;
+    public static final int HOVER = 0xFF3E3152, TITLE = 0xFFFFFF55;
+    public static final int RULE = 0xFF645675, TEXT = 0xFFF1EDF9, DISABLED = 0xFFA398B1;
     private OverlayTheme() {}
 
-    /** Shared text actions for station cards, map menus and the navigation sidebar. */
+    /** Shared controls for station cards, map menus and the navigation sidebar. */
     public static int action(GuiGraphics g, int x, int y, int w, int h, boolean paper,
                              boolean enabled, boolean hover, boolean selected) {
-        if (hover || selected) g.fill(x, y, x + w, y + h,
-                paper ? 0x409B4C1B : enabled ? HOVER : 0x20202020);
-        if (selected) g.fill(x, y + h - 1, x + w, y + h, paper ? Manuscript.RED : EDGE);
-        if (paper) return enabled ? (selected ? Manuscript.RED : Manuscript.INK) : 0xFF876E50;
+        if (paper) {
+            if (hover || selected) g.fill(x, y, x + w, y + h, 0x409B4C1B);
+            border(g, x, y, w, h, selected || hover ? Manuscript.RED : Manuscript.RULE);
+            return enabled ? (selected ? Manuscript.RED : Manuscript.INK) : 0xFF876E50;
+        }
+        int fill = !enabled ? 0xFF1C1725 : hover ? 0xFF52406D : selected ? 0xFF482E6A : 0xFF2A2239;
+        int stroke = !enabled ? 0xFF50465D : hover ? 0xFFF1DCFF : selected ? 0xFFC89BFF : 0xFF89769F;
+        g.fill(x, y, x + w, y + h, fill);
+        border(g, x, y, w, h, stroke);
         return enabled ? (selected ? TITLE : TEXT) : DISABLED;
     }
 

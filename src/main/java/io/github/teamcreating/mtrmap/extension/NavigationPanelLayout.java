@@ -14,10 +14,18 @@ final class NavigationPanelLayout {
         return null;
     }
 
-    static Rect fit(Rect safe, boolean collapsed, boolean board) {
-        int width = collapsed ? 128 : board ? 380 : 270;
-        int preferred = Math.max(205, safe.w() * (board ? 60 : 44) / 100);
-        return new Rect(safe.x(), safe.y(), Math.min(safe.w(), Math.min(width, preferred)),
-                Math.min(safe.h(), collapsed ? 20 : 430));
+    static final int HEADER = 24, FOOTER = 30;
+
+    // Only the host viewport and an explicit collapse may move the controls.
+    static Rect fit(Rect safe, boolean collapsed) {
+        int preferred = Math.clamp(safe.w() * 48 / 100, 240, 320);
+        int width = collapsed ? 144 : Math.min(preferred, Math.max(180, safe.w() - 72));
+        return new Rect(safe.x(), safe.y(), Math.min(safe.w(), width),
+                Math.min(safe.h(), collapsed ? HEADER : 430));
+    }
+
+    static float contentScale(Rect panel) {
+        int height = Math.max(1, panel.h() - HEADER - FOOTER);
+        return Math.min(1f, Math.min(panel.w() / 240f, height / 176f));
     }
 }

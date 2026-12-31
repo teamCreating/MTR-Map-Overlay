@@ -76,9 +76,9 @@ public abstract class SlideDrawer {
         // Header
         UiDraw.bold(g, title, panelBounds.x() + 12, panelBounds.y() + 13, panelBounds.width() - 48, UiTokens.TEXT_PRIMARY);
         boolean closeHover = closeBounds.contains(ctx.mouseX, ctx.mouseY);
-        if (closeHover) UiDraw.roundedRect(g, closeBounds, UiTokens.RADIUS_SM, UiTokens.SURFACE_ELEVATED);
-        UiIcons.CLOSE.draw(g, closeBounds.centerX() - 5, closeBounds.centerY() - 5, 10,
-                closeHover ? UiTokens.TEXT_PRIMARY : UiTokens.TEXT_SECONDARY);
+        int ink = io.github.teamcreating.mtrmap.extension.OverlayTheme.action(g, closeBounds.x(), closeBounds.y(),
+                closeBounds.width(), closeBounds.height(), UiDraw.paper(), true, closeHover, false);
+        UiIcons.CLOSE.draw(g, closeBounds.centerX() - 5, closeBounds.centerY() - 5, 10, ink);
         UiDraw.rect(g, panelBounds.x() + 1, panelBounds.y() + 33, panelBounds.width() - 2, 1, UiTokens.BORDER_SUBTLE);
         // Footer divider
         if (!footerBounds.isEmpty()) {
