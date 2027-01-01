@@ -14,6 +14,7 @@ public final class MTRMap implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        new io.github.teamcreating.mtrmap.navigation.platform.fabric.FabricNavigation().onInitialize();
         MTRMapConfig.load();
         MTRNetwork.registerServer();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> { io.github.teamcreating.mtrmap.train.ServerTrainStream.tick(server); io.github.teamcreating.mtrmap.extension.ServerOverlayService.tick(server); });

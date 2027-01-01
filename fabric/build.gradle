@@ -59,6 +59,7 @@ loom.mods {
 sourceSets.main.resources.exclude('META-INF/neoforge.mods.toml', 'mtrmap.mixins.json')
 
 compileJava.source(fileTree('../src/main/java') {
+    exclude 'io/github/teamcreating/mtrmap/navigation/platform/neoforge/**'
     exclude 'io/github/teamcreating/mtrmap/MTRMap.java'
     exclude 'io/github/teamcreating/mtrmap/MTRMapClient.java'
     exclude 'io/github/teamcreating/mtrmap/config/MTRMapConfig.java'

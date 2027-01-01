@@ -15,7 +15,7 @@ class StationProjectionTest {
 
     @Test void updatesByStableIdAndDeletesOnlyOnFullSnapshots() {
         var delta = StationProjection.diff(List.of(moved), previous, Set.of(), enabled, true);
-        assertEquals(Map.of("ab", new Station(-8, 5, 1, "West · 西")), delta.updates());
+        assertEquals(Map.of("ab", new Station(-8, 5, 1, "West  西")), delta.updates());
         assertEquals(Set.of("cd"), delta.removals());
         assertTrue(StationProjection.diff(List.of(moved), previous, Set.of(), enabled, false).removals().isEmpty());
         assertTrue(StationProjection.diff(List.of(moved), delta.updates(), Set.of(), enabled, true).updates().isEmpty());

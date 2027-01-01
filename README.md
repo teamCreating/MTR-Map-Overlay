@@ -6,10 +6,10 @@
   <p>Render Minecraft Transit Railway routes, physical tracks, live trains, vector station landmarks, and arrival boards directly on your fullscreen map.</p>
 
   <p>
-    <a href="README.md">English</a> ·
-    <a href="README.zh-CN.md">简体中文</a> ·
-    <a href="https://mtrmapoverlay.benli06.site/en/">Website &amp; Docs</a> ·
-    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0">v1.7.0 Latest Release</a> ·
+    <a href="README.md">English</a> &ensp;
+    <a href="README.zh-CN.md">简体中文</a> &ensp;
+    <a href="https://mtrmapoverlay.benli06.site/en/">Website &amp; Docs</a> &ensp;
+    <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0">v1.7.0 Latest Release</a> &ensp;
     <a href="https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/snapshot">Snapshots</a>
   </p>
 
@@ -41,7 +41,7 @@
 - **Unified HUD & Shared Layers Popover:** On Xaero's World Map, localized `Routes`, `Tracks`, and `MTR ▾` controls sit cleanly clear of HowToGo's `Map display` and Create toggles (`top_right` by default, or `left` via the popover or `/mtrmap config hudDock`). JourneyMap adds a native `LAYERS` toolbar button. Both share a floating popover for all 8 layer switches, PIDS theme selection, and HUD dock placement with immediate persistence.
 - **Redesigned Vector Landmarks & Zoom Scaling:** Crisp procedural vector geometry renders station roundels, multi-color interchange rings (up to 4 distinct routes; hollow gray rings for empty stations), route-colored chamfered platform stop badges (upgrading to compact numbered/labeled pill badges at close zoom `>=1.50x`), and amber depot diamonds. Overlapping platform markers tuck cleanly beneath parent stations until zoom separates them, never cluttering Xaero waypoints, compasses, or minimaps.
 - **Readable Interchanges & Line Styles:** Multiple routes sharing a single track sit side-by-side in parallel color bands instead of overlapping. Light rail renders at 70% width, while high-speed lines feature alternating route-color and white blocks with a continuous border.
-- **World-Scaled Whole-Network Live Trains:** When installed on both client and server, the map streams real-time train positions across the entire dimension (~4 Hz) and keeps full multi-car consists aligned along track headings at every zoom level. Hovering over a train displays its vehicle model, route, destination, and consist length; a dark bottom-left status pill (`MTR · All trains: N`) offers a three-line diagnostic tooltip.
+- **World-Scaled Whole-Network Live Trains:** When installed on both client and server, the map streams real-time train positions across the entire dimension (~4 Hz) and keeps full multi-car consists aligned along track headings at every zoom level. Hovering over a train displays its vehicle model, route, destination, and consist length; a dark bottom-left status pill (`MTR  All trains: N`) offers a three-line diagnostic tooltip.
 - **Interactive Station PIDS Boards:** Click any station or platform to pin its info card, then click **Expand** to view live upcoming departures by destination, line, and platform with colored route swatches, normalized `||`/`|` names, adaptive columns, `Terminating`/`Scheduled` labels, static terminus fallback, `…` truncation, and a compact 3px scrollbar. Switch between **British** (black/amber) and **European** (airport-style) themes in the layers popover or via `/mtrmap config pidsStyle british|european`.
 - **Client-Only Fallback:** Works on MTR servers without Overlay using nearby data sent by MTR. Installing the mod on the server unlocks full-dimension snapshots, global live trains, and live station arrivals.
 
@@ -77,15 +77,21 @@
 - **Surveyor (#35)** — publishes station landmarks (station pins only) to Surveyor frontends such as Hoofprint while preserving existing station providers.
 - **Xaero & JourneyMap** — keep their existing controls, styles, and all `v1.6.1` features across all 8 JARs (`1.20.1`, `1.20.4`, `1.21.1`, `1.21.4`).
 
-[Read the full v1.7.0 release notes →](docs/releases/v1.7.0.md) · [Antique Atlas screenshots](docs/validation/antique-atlas.md) · [Atlas & Surveyor validation](docs/validation/atlas-surveyor.md)
+[Read the full v1.7.0 release notes →](docs/releases/v1.7.0.md) &ensp; [Antique Atlas screenshots](docs/validation/antique-atlas.md) &ensp; [Atlas & Surveyor validation](docs/validation/atlas-surveyor.md)
 
-## Navigation Integration & Languages
+## Built-in navigation on 1.21.1 and 1.21.4
 
-Overlay provides the generic Navigate API; compatible third-party mods supply their own adapters and route planners. Only providers available for the selected station appear in the chooser, and availability is verified again on click. The interface follows Minecraft's language, while command names such as `/mtrmap config pidsStyle` remain unchanged. See the [Public API Guide](docs/api/overlay-api-v1.md) for integration details.
+This branch adds navigation to the NeoForge and Fabric builds. For testing, use an artifact from the pull request. Published 1.7.0 binaries predate this integration. Remove the separate `mtrnav` JAR before launching. Keep `mtrnav-client.properties`, `mtrnav.properties`, the personal and world walking libraries and [offline terrain](docs/navigation-terrain.md) in place.
+
+Press **N**, use `/mtrmap navigation` or `/mtrnav`, or open navigation from the map layers menu. The last supported map you used takes priority. Without a supported map, the planner uses Nav’s existing terrain view. Choose stations on the map or search by name. Select a journey for a preview, open its timeline and start guidance. Drag the title bar to move the panel, even when collapsed. Switching tabs keeps it in place until you close it. Collapse the panel with **−** to see more of the map. Close the map to follow the HUD.
+
+The five tabs cover routes, departures, the active journey, walking links and HUD settings. Set a departure alert 1–60 minutes ahead (default 9). An uncertain train identity or stale data pauses alerts. Server installation enables shared walking proposals and operator review. Personal links require consent before server queries can use them. Without the matching server component, available MTR client data supports local queries and manual guidance.
+
+Third-party planners can register alongside the built-in provider. See the [public API guide](docs/api/overlay-api-v1.md). The UI follows Minecraft’s language settings.
 
 ## Requirements & Installation
 
-| Minecraft | Loader | Java | MTR Version | Supported Map Mods (Choose one or more) |
+| Minecraft | Loader | Java | MTR Version | Supported map mods |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.21.4** | NeoForge 21.4.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map / JourneyMap `6.0.0-beta.47+` |
 | **1.21.1** | NeoForge 21.1.x / Fabric (+ Fabric API) | 21 | `4.1.0-beta.2` | Xaero's World Map `1.45.0+` / JourneyMap `6.0.8+` / Ember’s Atlas / Antique Atlas 4 |
@@ -95,7 +101,7 @@ Overlay provides the generic Navigate API; compatible third-party mods supply th
 *Notes: Xaero's Minimap is not required; if present, it is only used to clean up legacy `[MTR]` waypoints from older releases. On Forge/NeoForge, **Surveyor** and **Antique Atlas 4** require **Sinytra Connector** and **Forgified Fabric API** (NeoForge `21.1.262+` on `1.21.1`). Assign distinct keys if multiple maps bind `M`.*
 
 1. Download the JAR matching your exact Minecraft version and mod loader from [Releases v1.7.0](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.7.0) and drop it into your client's `mods` folder.
-2. Install the matching **MTR** build and a supported map for your Minecraft version. Fabric users must also install **Fabric API**.
+2. Install the matching **MTR** build. A supported map is optional for built-in navigation on 1.21.x. Fabric users must also install **Fabric API**.
 3. *(Optional, Recommended)* Install the matching **MTR Map Overlay** JAR on the server to enable full-dimension route snapshots, whole-map live trains, and live station boards. *(Note: Both sides use the `mtrmap` mod ID; remove any legacy `mtrsurveyor` JARs before upgrading.)*
 4. Open your fullscreen map. Use `Routes`, `Tracks`, and `MTR ▾` (Xaero or Ember’s Atlas), the left rail bookmark (Antique Atlas 4), `TRACKS` / `ROUTES` / `LAYERS` (JourneyMap), or client commands to customize layers.
 
@@ -168,7 +174,7 @@ Shared and NeoForge sources live under [`src/main/java/io/github/teamcreating/mt
 If MTR Map Overlay makes managing your transit network easier, consider supporting development on Ko-fi or Afdian:
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z8C424REOO)
-<a href="https://afdian.com/a/benli06"><img src="docs/assets/badges/afdian.svg" alt="Support me on Afdian · 爱发电" height="30"></a>
+<a href="https://afdian.com/a/benli06"><img src="docs/assets/badges/afdian.svg" alt="Support me on Afdian &ensp; 爱发电" height="30"></a>
 
 ## License & Attribution
 

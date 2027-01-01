@@ -9,6 +9,7 @@ import io.github.teamcreating.mtrmap.integration.journeymap.JourneyMapIntegratio
 import io.github.teamcreating.mtrmap.mapdata.*;
 import io.github.teamcreating.mtrmap.train.ClientTrainStream;
 import net.minecraft.ChatFormatting;
+import static io.github.teamcreating.mtrmap.extension.OverlayTheme.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,6 +26,49 @@ public final class OverlayUi {
         boolean contains(double mx, double my) { return mx >= x && my >= y && mx < x + w && my < y + h; }
     }
     private record Target(double x, double y, String station, MapLandmark marker, double hitRadius) {}
+
+    private static MapNavigation navigation;
+
+    private static MapNavigation showNavigation() {
+        stop();
+        selected = null;
+        layersMenuOpen = navigationChoices = false;
+        JourneyMapIntegration.refreshToolbar();
+        if (navigation == null) navigation = new MapNavigation(OverlayUi::closeNavigation);
+        return navigation;
+    }
+
+    public static boolean toggleNavigation() {
+        if (!valid()) return false;
+        if (navigation == null) showNavigation();
+        else closeNavigation();
+        return true;
+    }
+
+    static void closeNavigation() {
+        if (navigation != null) navigation.dispose();
+        navigation = null;
+    }
+
+    public static void openNavigationDrawer(io.github.teamcreating.mtrmap.navigation.client.ui.framework.SlideDrawer drawer) {
+        if (hasNavigation()) navigation.openDrawer(drawer);
+        else if (Minecraft.getInstance().screen instanceof NavigationMapScreen map) map.openDrawer(drawer);
+    }
+
+    public static boolean hasNavigation() { return navigation != null && valid(); }
+    public static boolean hasBoard() { return hasNavigation() && navigation.boardVisible(); }
+
+    public static boolean navigateTo(String dim, String id) {
+        if (!valid() || !Objects.equals(dim, dimension.replaceFirst(":", "/"))) return false;
+        showNavigation().navigate(dim, id);
+        return true;
+    }
+
+    public static boolean type(int codepoint, int modifiers) {
+        if (!hasNavigation() || !navigation.typing()) return false;
+        for (char c : Character.toChars(codepoint)) navigation.type(c, modifiers);
+        return true;
+    }
 
     private static final List<Button> buttons = new ArrayList<>();
     private static final List<Target> targets = new ArrayList<>(), choices = new ArrayList<>();
@@ -62,7 +106,7 @@ public final class OverlayUi {
     private static Component text(String key, Object... args) { return Component.translatable("mtrmap.ui." + key, args); }
     private static String clean(String value) { return MtrNameFormat.format(value); }
 
-    public static boolean live() { return valid() && expanded && selected != null && MTRMapConfig.INSTANCE.enabled.get(); }
+    public static boolean live() { return valid() && (navigation != null || expanded && selected != null && MTRMapConfig.INSTANCE.enabled.get()); }
     public static boolean isLayersMenuOpen() { return valid() && layersMenuOpen; }
     public static void toggleLayersMenu() {
         if (!valid()) return;
@@ -74,7 +118,7 @@ public final class OverlayUi {
     private static boolean valid() { return screen != null && Minecraft.getInstance().screen == screen && System.nanoTime() - lastSeen < 2_000_000_000L; }
 
     public static boolean blocks(double x, double y) {
-        return valid() && (buttons.stream().anyMatch(b -> b.contains(x, y)) || layersMenuOpen || !choices.isEmpty() || navigationChoices
+        return valid() && (navigation != null && navigation.contains(x, y) || buttons.stream().anyMatch(b -> b.contains(x, y)) || layersMenuOpen || !choices.isEmpty() || navigationChoices
                 || (hostLayout != null && hostLayout.statusPill().contains(x, y))
                 || (selected != null && x >= panelX && x < panelX + panelW && y >= panelY && y < panelY + panelH));
     }
@@ -142,6 +186,7 @@ public final class OverlayUi {
         boolean wasBlocked = blocks(mouseX, mouseY);
         lastSeen = System.nanoTime(); width = g.guiWidth(); height = g.guiHeight(); buttons.clear(); targets.clear();
         pendingTooltip = null;
+        if (NavigationMaps.rendered(host)) showNavigation();
 
         var runtime = ClientOverlayRuntime.INSTANCE;
         var worldRef = runtime.world(dim.replaceFirst("/", ":")).orElse(null);
@@ -271,6 +316,13 @@ public final class OverlayUi {
             g.flush();
             g.pose().translate(0, 0, 50);
 
+            if (navigation != null) {
+                if (paper) io.github.teamcreating.mtrmap.navigation.client.ui.theme.UiDraw.withPaper(
+                        () -> navigation.render(g, NavigationPanelLayout.viewport(hostLayout), mouseX, mouseY, true));
+                else navigation.render(g, NavigationPanelLayout.viewport(hostLayout), mouseX, mouseY, false);
+                g.flush();
+                g.pose().translate(0, 0, 20);
+            }
             if (selected != null && MTRMapConfig.INSTANCE.enabled.get()) {
                 renderPanel(g, mouseX, mouseY);
             }
@@ -446,7 +498,7 @@ public final class OverlayUi {
     private static void renderLayersMenu(GuiGraphics g, boolean markers) {
         var c = MTRMapConfig.INSTANCE;
         var bounds = hostLayout.safePanelBounds();
-        int rowCount = markers ? 9 : 10; // 8 toggles + PIDS style (+ dock on Xaero)
+        int rowCount = markers ? 10 : 11; // layers, navigation, style and optional dock
         int maxMenuH = Math.max(120, bounds.h());
         int rowH = Math.min(18, Math.max(13, (maxMenuH - 18) / rowCount));
         int menuH = rowCount * rowH + 18; // +5 top pad + 2*4 dividers + 5 bottom pad
@@ -497,6 +549,8 @@ public final class OverlayUi {
         });
         g.fill(mx + 6, y + 1, mx + menuW - 6, y + 2, paper ? Manuscript.RULE : 0xFF39304B); y += 4;
 
+        action(g, mx + 4, y, menuW - 8, rowH, text("navigate"), true, () -> showNavigation().switchTab(MapNavigation.Tab.PLAN));
+        y += rowH;
         var currentStyle = PidsStyle.parse(c.pidsStyle.get());
         Component styleLabel = text("pids_style", Component.translatable("mtrmap.pids_style." + currentStyle.key));
         action(g, mx + 4, y, menuW - 8, rowH, styleLabel, true, () -> {
@@ -546,7 +600,7 @@ public final class OverlayUi {
         for (var target : List.copyOf(choices).subList(0, rowCount)) {
             String title = clean(target.marker.name());
             if (!target.marker.description().isEmpty()) {
-                title = title + " · " + clean(target.marker.description().split(", ", 2)[0]);
+                title = title + "  " + clean(target.marker.description().split(", ", 2)[0]);
             }
             action(g, x + 4, rowY, w - 8, 20, Component.literal(title), true, () -> select(target));
             rowY += 20;
@@ -585,38 +639,11 @@ public final class OverlayUi {
         return result;
     }
 
-    private static void frame(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFF100C18);
-        g.fill(x, y, x + w, y + 1, 0xFF503080); g.fill(x, y + h - 1, x + w, y + h, 0xFF302040);
-        g.fill(x, y, x + 1, y + h, 0xFF503080); g.fill(x + w - 1, y, x + w, y + h, 0xFF302040);
-    }
-
-    private static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
-        g.fill(x, y, x + w, y + 1, color);
-        g.fill(x, y + h - 1, x + w, y + h, color);
-        g.fill(x, y, x + 1, y + h, color);
-        g.fill(x + w - 1, y, x + w, y + h, color);
-    }
-
-    static void labelEllipsis(GuiGraphics g, Component value, int x, int y, int maxWidth, int color) {
-        if (maxWidth <= 0) return;
-        var font = Minecraft.getInstance().font;
-        if (font.width(value) <= maxWidth) {
-            g.drawString(font, Language.getInstance().getVisualOrder(value), x, y, color, false);
-            return;
-        }
-        int ellW = font.width("…");
-        if (maxWidth <= ellW) return;
-        var clipped = font.substrByWidth(value, maxWidth - ellW);
-        var rendered = net.minecraft.network.chat.FormattedText.composite(clipped, Component.literal("…"));
-        g.drawString(font, Language.getInstance().getVisualOrder(rendered), x, y, color, false);
-    }
-
     private static void action(GuiGraphics g, int x, int y, int w, int h, Component value, boolean enabled, Runnable action) {
         var button = new Button(x, y, w, h, value, enabled, action); buttons.add(button);
         var mc = Minecraft.getInstance(); double mx = mc.mouseHandler.xpos() / mc.getWindow().getGuiScale(), my = mc.mouseHandler.ypos() / mc.getWindow().getGuiScale();
-        if (button.contains(mx, my) || focus == buttons.size() - 1) g.fill(x, y, x + w, y + h, paper ? 0x409B4C1B : enabled ? 0x503A304C : 0x20202020);
-        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, paper ? (enabled ? Manuscript.INK : 0xFF876E50) : enabled ? 0xDDDDDD : 0x777777);
+        int ink = OverlayTheme.action(g, x, y, w, h, paper, enabled, button.contains(mx, my) || focus == buttons.size() - 1, false);
+        labelEllipsis(g, value, x + 3, y + (h - 9) / 2, w - 6, ink);
     }
 
     private static void renderPanel(GuiGraphics g, int mouseX, int mouseY) {
@@ -632,9 +659,9 @@ public final class OverlayUi {
         int rowHeight = paper && rows.stream().noneMatch(row -> row.scheduled() || row.terminating()) ? 17 : ROW_HEIGHT;
         int available = Math.max(80, bounds.h());
         int tableFixed = 32 + (board != null && board.status() != Status.READY ? 12 : 0);
-        visibleRows = expanded ? Math.max(1, Math.min(6, (available - metadataHeight - tableFixed - 25) / rowHeight)) : 0;
+        visibleRows = expanded ? Math.max(1, Math.min(6, (available - metadataHeight - tableFixed - 43) / rowHeight)) : 0;
         if (paper && expanded) visibleRows = Math.min(visibleRows, Math.max(3, rows.size()));
-        panelH = metadataHeight + (expanded ? tableFixed + visibleRows * rowHeight : 5) + 24;
+        panelH = metadataHeight + (expanded ? tableFixed + visibleRows * rowHeight : 5) + 42;
         panelX = Math.max(bounds.x(), Math.min(bounds.right() - panelW, anchorX));
         panelY = Math.max(bounds.y(), Math.min(bounds.bottom() - panelH, anchorY));
         if (paper) {
@@ -666,6 +693,14 @@ public final class OverlayUi {
         if (expanded) renderBoard(g, left, y + 6, content, mouseX, mouseY, rowHeight);
 
         int footer = panelY + panelH - 22;
+        String station = selected;
+        int third = content / 3;
+        action(g, left, footer - 18, third, 17, Component.translatable("mtrnav.origin"), true,
+                () -> showNavigation().openPlanWithStation(station, true));
+        action(g, left + third, footer - 18, third, 17, Component.translatable("mtrnav.destination"), true,
+                () -> showNavigation().openPlanWithStation(station, false));
+        action(g, left + third * 2, footer - 18, third, 17, Component.translatable("mtrnav.reminder_short"), true,
+                () -> showNavigation().openStationBoard(station));
         g.fill(left, footer, panelX + panelW - PAD, footer + 1, paper ? Manuscript.RULE : 0xFF49424F);
         action(g, left - 2, footer + 2, content / 2, 18, text(expanded ? "collapse" : "expand"), true, () -> { expanded = !expanded; scroll = 0; stop(); });
 
@@ -675,11 +710,16 @@ public final class OverlayUi {
         if (providers.isEmpty()) navigationChoices = false;
         int navX = left + content / 2;
         int navW = content - content / 2 + 2;
-        action(g, navX, footer + 2, navW, 18, text("navigate"), !providers.isEmpty(), () -> {
+        boolean local = world == null && station != null;
+        action(g, navX, footer + 2, navW, 18, text("navigate"), local || !providers.isEmpty(), () -> {
+            if (local) {
+                showNavigation().navigate(dimension.replaceFirst(":", "/"), station);
+                return;
+            }
             if (providers.size() == 1) navigate(providers.getFirst());
             else navigationChoices = !navigationChoices;
         });
-        if (providers.isEmpty() && !layersMenuOpen && mouseX >= navX && mouseX < navX + navW && mouseY >= footer + 2 && mouseY < footer + 20) {
+        if (!local && providers.isEmpty() && !layersMenuOpen && mouseX >= navX && mouseX < navX + navW && mouseY >= footer + 2 && mouseY < footer + 20) {
             queueTooltip(List.of(text("navigation_unavailable")), mouseX, footer - 6);
         }
         if (navigationChoices) {
@@ -838,6 +878,13 @@ public final class OverlayUi {
 
     public static boolean down(double x, double y, int button) {
         if (!valid() || button != 0) return false;
+        if (navigation != null && !layersMenuOpen && choices.isEmpty() && !navigationChoices
+                && !(selected != null && x >= panelX && x < panelX + panelW && y >= panelY && y < panelY + panelH)
+                && navigation.down(x, y, button)) {
+            selected = null;
+            stop();
+            return true;
+        }
         press = true; dragged = false; pressX = x; pressY = y;
         pressed = buttons.stream().filter(b -> b.contains(x, y)).reduce((a, b) -> b).orElse(null);
         uiPress = blocks(x, y);
@@ -845,10 +892,12 @@ public final class OverlayUi {
     }
 
     public static void pointer(double x, double y) {
+        if (navigation != null) navigation.pointer(x, y);
         if (press && Math.hypot(x - pressX, y - pressY) > 4) dragged = true;
     }
 
     public static boolean up(double x, double y, int button) {
+        if (hasNavigation() && navigation.up(x, y, button)) return true;
         if (!valid() || button != 0 || !press) return false;
         pointer(x, y); press = false; boolean consumed = uiPress;
         if (!dragged) {
@@ -879,6 +928,7 @@ public final class OverlayUi {
 
     public static boolean wheel(double x, double y, double amount) {
         if (!blocks(x, y)) return false;
+        if (navigation != null && selected == null && !layersMenuOpen && choices.isEmpty() && navigation.wheel(x, y, amount)) return true;
         if (selected != null && expanded && x >= panelX && x < panelX + panelW && y >= panelY && y < panelY + panelH) {
             scroll = Math.max(0, Math.min(Math.max(0, rows.size() - visibleRows), scroll - (int) Math.signum(amount) * 3));
         }
@@ -887,6 +937,8 @@ public final class OverlayUi {
 
     public static boolean key(int key, int modifiers) {
         if (!valid()) return false;
+        if ((navigation == null || !navigation.typing()) && io.github.teamcreating.mtrmap.navigation.client.NavigationClient.isOpenKey.test(key, 0)) return toggleNavigation();
+        if (navigation != null && selected == null && !layersMenuOpen && choices.isEmpty() && navigation.key(key, modifiers)) return true;
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             if (layersMenuOpen || !choices.isEmpty() || navigationChoices) {
                 layersMenuOpen = false; choices.clear(); navigationChoices = false;
@@ -917,6 +969,10 @@ public final class OverlayUi {
     }
 
     public static void tick() {
+        if (hasNavigation()) {
+            navigation.tick();
+            if (navigation != null && hostLayout != null) navigation.frameSelection(dimension, NavigationPanelLayout.viewport(hostLayout));
+        }
         if (!valid() || !MTRMapConfig.INSTANCE.enabled.get()) {
             if (subscription != null) stop();
             if (!valid() && screen != null) clear();
@@ -935,6 +991,7 @@ public final class OverlayUi {
     }
 
     public static void clear() {
+        closeNavigation();
         paper = stationTip = false;
         stop(); screen = null; dimension = selected = null; marker = null;
         targetCatalog = null; cachedColorData = null; platformStations = Map.of(); routeDestinations = Map.of(); routeColorIndex = LandmarkStyle.RouteColorIndex.EMPTY;

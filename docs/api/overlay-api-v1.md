@@ -30,6 +30,8 @@ For finer control, construct a ViewRequest with `spanStyles` and `unmatchedOpaci
 
 ## Reserved navigation entry
 
+The 1.21.1 and 1.21.4 builds on this branch register a built-in provider. Register your own provider once using a unique ID. Keep the registration across world changes and return availability for the selected station. Existing integrations can keep using the v1 API. The legacy `io.github.teamcreating.mtrnav.api.NavigationApi` and `JourneySelection` entry points remain available in the Overlay JAR.
+
 ```java
 // Register once. Keep and close the returned registration when unloading the integration.
 var registration = client.registerNavigation(

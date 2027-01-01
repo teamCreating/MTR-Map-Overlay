@@ -248,17 +248,17 @@ public final class LandmarkStyle {
                 if (byPrefix != null) {
                     return byPrefix;
                 }
-                final int dot = prefix.indexOf(" · ");
-                if (dot > 0) {
-                    final Integer byBase = byName.get(prefix.substring(0, dot).trim());
+                final int branch = prefix.indexOf(MtrNameFormat.BRANCH_GAP);
+                if (branch > 0) {
+                    final Integer byBase = byName.get(prefix.substring(0, branch).trim());
                     if (byBase != null) {
                         return byBase;
                     }
                 }
             }
-            final int dot = cleanedLabel.indexOf(" · ");
-            if (dot > 0) {
-                final Integer byBase = byName.get(cleanedLabel.substring(0, dot).trim());
+            final int branch = cleanedLabel.indexOf(MtrNameFormat.BRANCH_GAP);
+            if (branch > 0) {
+                final Integer byBase = byName.get(cleanedLabel.substring(0, branch).trim());
                 if (byBase != null) {
                     return byBase;
                 }

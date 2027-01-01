@@ -1,5 +1,15 @@
 # STATE.md — 项目权威状态
 
+- Codex, 2027-01-01 01:47 +08:00. PR #43 at 1e15a62. Drag the navigation title bar on the open map. Verified dragging on NeoForge 1.21.1 with Xaero and the built-in terrain map, including folded movement, tab switching and picking another journey after moving right. Java tests passed (270 passed, one skipped).
+
+- Codex, 2026-12-31 21:10 +08:00. PR #43 at 145b5da. The navigation sidebar now keeps the same bounds across results, details and tabs. Buttons and fields have persistent borders. Checked 12 captures at 1440 x 900 on NeoForge 1.21.1, including Xaero and terrain at GUI scales 2 (both) and 3 (terrain). Local tests passed (267 Java, one skipped). Both local Fabric builds passed.
+
+- Codex, 2026-12-31 20:46 +08:00. PR #43 at 5c9fda8. Map and navigation labels use spacing between fields. Branch color tests passed. Refreshed four game captures on NeoForge 1.21.1. Local JUnit results were 265 passed and one skipped.
+
+- Codex, 2026-12-31 17:07 +08:00. PR #43 now shares the station-card action renderer with navigation. Route choices open details directly. Field validation and confirmations replace persistent rule text. Refreshed in-game captures from NeoForge 1.21.1.
+
+- Codex, 2026-12-31 16:39 +08:00. Draft PR #43, feat/builtin-navigation at 2092ca0. N opens the preferred map with a shared planner panel, falling back to Nav terrain. NeoForge 1.21.1 in-game checks covered Xaero and standalone. Local tests passed (264 Java, one skipped, 28 Python). Both Fabric builds passed locally. JourneyMap, Ember, Antique and multiplayer game checks remain open. No release or 1.20.x changes.
+
 - Gemini, 2026-12-27T23:33:00+08:00 (UTC+08:00): Added 4 compressed v1.7.0 WebP screenshots under `docs/assets/screenshots/` (`antique-atlas-board.webp`, `antique-atlas-layers.webp`, `embers-atlas-board.webp`, `surveyor-hoofprint.webp`), refreshed bilingual `README.md` / `README.zh-CN.md`, and created `docs/distribution/1.7.0/` (`modrinth.md`, `modrinth.zh-CN.md`, `curseforge.html`, `curseforge.zh-CN.html`, `summaries.md`, `README.md`) with EML §8 AI disclosure and public `raw.githubusercontent.com` image URLs on branch `docs/v1.7.0-refresh`. Docs/assets only; no mod code, version, or live release/store listings changed.
 
 - Codex, 2026-12-27T23:29:12+08:00 (UTC+08:00). Distribute accepts notes_sha256 to select separately reviewed store copy after candidate verification. The GitHub release and tags stay unchanged.

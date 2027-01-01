@@ -116,7 +116,9 @@ def verify_jar(path, target, version, license_bytes):
                      'neoforge': (b'net/fabricmc/', b'net/minecraftforge/')}[loader]
         for name in classes:
             data = jar.read(name)
-            require(name.startswith(PREFIX), f'Unexpected class namespace: {name}')
+            nav_api = mc.startswith('1.21.') and re.fullmatch(
+                r'io/github/teamcreating/mtrnav/api/(?:NavigationApi|JourneySelection)(?:\$[\w]+)?\.class', name)
+            require(name.startswith(PREFIX) or bool(nav_api), f'Unexpected class namespace: {name}')
             require(data[:4] == b'\xca\xfe\xba\xbe' and len(data) >= 8, f'Invalid class: {name}')
             public_api = name.startswith(PREFIX + 'api/')
             require(struct.unpack('>H', data[6:8])[0] == (61 if public_api else major), f'Wrong bytecode: {name}')

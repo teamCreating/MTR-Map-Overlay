@@ -92,12 +92,18 @@ dependencies {
 
     // RoutePathfinder unit tests run against the pure mtr-core data layer
     testImplementation mtr
+    testImplementation 'com.google.code.gson:gson:2.10.1'
     testImplementation platform("org.junit:junit-bom:5.10.2")
     testImplementation "org.junit.jupiter:junit-jupiter"
 }
 
 test {
     useJUnitPlatform()
+    // These generators write QA saves and must never be run by a normal build.
+    ['generateFixture': 'RuntimeFixtureTest', 'generateVehicleFixture': 'VehicleRuntimeFixtureTest'].each { flag, generator ->
+        if (project.hasProperty(flag)) systemProperty 'mtrnav.' + flag, 'true'
+        else exclude '**/navigation/' + generator + '.class'
+    }
     // Generating a save is an explicit developer action, never part of build/test.
     systemProperty 'mtrmap.generateTestWorld', project.hasProperty('generateTestWorld')
 }

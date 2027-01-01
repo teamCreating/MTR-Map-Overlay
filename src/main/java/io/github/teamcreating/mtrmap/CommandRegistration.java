@@ -16,7 +16,8 @@ import java.util.function.Supplier;
 
 public class CommandRegistration {
         public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-                LiteralArgumentBuilder<CommandSourceStack> rootNode = Commands.literal("mtrmap");
+                LiteralArgumentBuilder<CommandSourceStack> rootNode = Commands.literal("mtrmap")
+                        .then(Commands.literal("navigation").executes(context -> { io.github.teamcreating.mtrmap.navigation.client.NavigationClient.open(); return 1; }));
 
                 // /mtrmap mode station|platform
                 LiteralArgumentBuilder<CommandSourceStack> modeNode = Commands.literal("mode");
