@@ -163,7 +163,7 @@ Minecraft 1.21.1, MTR 4.1.0-beta.2, and the v5 network snapshot protocol remain 
 
 # v1.4.6 Release Notes (2026-09-23)
 
-相较上一正式发布版 [v1.4.4](https://github.com/teamCreating/MTR-Xareo-Mapper/releases/tag/v1.4.4)：
+相较上一正式发布版 [v1.4.4](https://github.com/teamCreating/MTR-Map-Overlay/releases/tag/v1.4.4)：
 
 - **新增 Fabric 1.21.1 构建**：与 NeoForge 版分别出包；两者共用地图数据、绘图逻辑和 v5 快照协议，Fabric 单独实现入口、客户端命令、配置及网络适配。Fabric 需要 Fabric API 与同平台的 MTR 4.1.0-beta.2。
 - **地标不再是普通 Xaero 路标**：站点、站台、车辆段改为仅在全屏地图内绘制的小图标，不进入路标列表、指南针、Minimap 或世界 HUD；旧版留下的 `[MTR]` 路标会自动清理。JourneyMap 地标也限定在全屏地图显示。
@@ -172,7 +172,7 @@ Minecraft 1.21.1, MTR 4.1.0-beta.2, and the v5 network snapshot protocol remain 
 
 请按加载器只安装一个 JAR。NeoForge 使用 `config/mtrmap.toml`，Fabric 使用 `config/mtrmap.properties`。两平台构建及 NeoForge 单元测试通过；未自动启动 Minecraft，Fabric 地图显示与联机同步仍待手动验证。
 
-[查看 v1.4.4 到 v1.4.6 的完整差异](https://github.com/teamCreating/MTR-Xareo-Mapper/compare/v1.4.4...v1.4.6)
+[查看 v1.4.4 到 v1.4.6 的完整差异](https://github.com/teamCreating/MTR-Map-Overlay/compare/v1.4.4...v1.4.6)
 
 ---
 
